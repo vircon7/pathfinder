@@ -5,54 +5,93 @@ import JobSearchLinks from "../components/JobSearchLinks.astro";
 import { getAllTracks } from "../lib/content";
 
 const tracks = getAllTracks();
+const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
 ---
 <BaseLayout title="Learner Dashboard">
-  <h1 style="margin:0 0 0.5rem;">My Learning Dashboard</h1>
-  <p style="margin:0 0 1.25rem; color:var(--muted);">
-    Tracks your progress locally first and merges with Supabase automatically when you sign in.
-  </p>
+  <section class="panel" style="padding:1.6rem; margin-bottom:1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
+    <div>
+      <span class="mono" style="font-size:0.76rem; color:var(--accent); font-weight:600;">LEARNER WORKSPACE</span>
+      <h1 style="margin:0.2rem 0 0.4rem; font-size:1.75rem; letter-spacing:-0.015em;">My Learning Dashboard</h1>
+      <p style="margin:0; color:var(--muted); max-width:58ch; font-size:0.92rem;">
+        Check off modules on any track roadmap, tune your weekly study pace, and sync across devices with OAuth sign-in.
+      </p>
+    </div>
+
+    <div style="display:flex; align-items:center; gap:1rem; background:var(--surface-2); border:1px solid var(--border); padding:0.85rem 1.1rem; border-radius:0.8rem;">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="6" />
+        <circle
+          id="overall-ring"
+          cx="32"
+          cy="32"
+          r="26"
+          fill="none"
+          stroke="var(--accent)"
+          stroke-width="6"
+          stroke-linecap="round"
+          transform="rotate(-90 32 32)"
+          stroke-dasharray="163.36"
+          stroke-dashoffset="163.36"
+        />
+      </svg>
+      <div>
+        <div id="overall-pct" class="mono" style="font-size:1.25rem; font-weight:700;">0%</div>
+        <div id="overall-sub" style="font-size:0.8rem; color:var(--muted);">0 / {totalAllModules} modules</div>
+      </div>
+    </div>
+  </section>
 
   <AuthPanel />
 
-  <div style="margin-bottom:1.5rem; padding:1.25rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem; display:flex; flex-wrap:wrap; align-items:center; gap:1rem;">
-    <label for="weekly-hrs" style="font-weight:600;">Weekly study pace (hours/week):</label>
-    <input id="weekly-hrs" type="number" min="1" max="80" value="8" style="width:80px; padding:0.4rem; border-radius:0.4rem; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
-    <span style="font-size:0.9rem; color:var(--muted);">ETAs update below based on your weekly hours.</span>
+  <div class="panel" style="margin-bottom:1.5rem; padding:1.15rem 1.35rem; display:flex; flex-wrap:wrap; align-items:center; gap:1rem;">
+    <label for="weekly-hrs" style="font-weight:600; font-size:0.92rem;">Weekly study pace (hours/week):</label>
+    <input
+      id="weekly-hrs"
+      type="number"
+      min="1"
+      max="80"
+      value="8"
+      class="mono"
+      style="width:82px; padding:0.42rem 0.55rem; border-radius:0.45rem; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text);"
+    />
+    <span style="font-size:0.86rem; color:var(--muted);">Remaining week estimates update automatically for every track below.</span>
   </div>
 
   <div id="track-cards" style="display:grid; gap:1rem;">
     {tracks.map((track) => (
       <div
-        class="dash-track"
+        class="panel dash-track"
         data-hours={track.totalHours}
         data-modules={JSON.stringify(track.stages.flatMap((s) => s.modules.map((m) => ({ id: m.id, hours: m.hours }))))}
-        style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.25rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"
+        style="padding:1.25rem 1.4rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"
       >
-        <div>
-          <span style="font-size:0.8rem; font-weight:700; color:var(--accent);">{track.ecosystem}</span>
-          <h2 style="margin:0.2rem 0 0.35rem; font-size:1.15rem;">{track.title}</h2>
-          <p class="dash-stats" style="margin:0; font-size:0.88rem; color:var(--muted);">Loading progress...</p>
+        <div style="flex:1; min-width:240px;">
+          <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.25rem;">
+            <span style="font-size:0.78rem; font-weight:700; color:var(--accent);">{track.ecosystem}</span>
+            <span class="mono" style="font-size:0.74rem; color:var(--muted);">{track.domain.toUpperCase()}</span>
+          </div>
+          <h2 style="margin:0 0 0.3rem; font-size:1.12rem;">{track.title}</h2>
+          <p class="dash-stats" style="margin:0; font-size:0.86rem; color:var(--muted);">Loading progress...</p>
         </div>
-        <a href={`/tracks/${track.slug}`} style="padding:0.5rem 0.9rem; border-radius:0.45rem; border:1px solid var(--accent); font-weight:600; font-size:0.9rem;">
-          Continue Track →
-        </a>
+        <a href={`/tracks/${track.slug}`} class="btn-ghost">Continue Track →</a>
       </div>
     ))}
   </div>
 
-  <section style="margin-top:1.5rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.25rem;">
-    <h2 style="margin:0 0 0.45rem; font-size:1.1rem;">Share Milestone on LinkedIn</h2>
-    <p style="margin:0 0 0.85rem; font-size:0.88rem; color:var(--muted);">
-      Copy a milestone summary of your completed modules and hours to share with your network.
+  <section class="panel" style="margin-top:1.5rem; padding:1.35rem;">
+    <h2 style="margin:0 0 0.35rem; font-size:1.12rem;">Share Milestone on LinkedIn</h2>
+    <p style="margin:0 0 0.85rem; font-size:0.86rem; color:var(--muted);">
+      Copy a concise summary of your completed modules and study hours to post on LinkedIn.
     </p>
-    <textarea id="milestone-text" rows="3" readonly style="width:100%; padding:0.65rem; border-radius:0.45rem; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:0.88rem;"></textarea>
+    <textarea
+      id="milestone-text"
+      rows="3"
+      readonly
+      style="width:100%; padding:0.7rem; border-radius:0.5rem; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:0.88rem;"
+    ></textarea>
     <div style="margin-top:0.75rem; display:flex; flex-wrap:wrap; gap:0.65rem;">
-      <button type="button" id="copy-milestone-btn" style="padding:0.45rem 0.85rem; border-radius:0.45rem; background:var(--accent); color:#04101f; border:none; font-weight:700; font-size:0.85rem; cursor:pointer;">
-        Copy Milestone Post
-      </button>
-      <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" style="padding:0.45rem 0.85rem; border-radius:0.45rem; border:1px solid var(--border); font-weight:600; font-size:0.85rem;">
-        Open LinkedIn ↗
-      </a>
+      <button type="button" id="copy-milestone-btn" class="btn-primary">Copy Milestone Post</button>
+      <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" class="btn-ghost">Open LinkedIn ↗</a>
     </div>
   </section>
 
@@ -64,6 +103,11 @@ const tracks = getAllTracks();
     const paceInput = document.getElementById("weekly-hrs") as HTMLInputElement | null;
     const milestoneBox = document.getElementById("milestone-text") as HTMLTextAreaElement | null;
     const copyBtn = document.getElementById("copy-milestone-btn");
+    const ring = document.getElementById("overall-ring") as SVGCircleElement | null;
+    const overallPct = document.getElementById("overall-pct");
+    const overallSub = document.getElementById("overall-sub");
+
+    const circumference = 2 * Math.PI * 26;
 
     if (paceInput) {
       paceInput.value = String(getLocalWeeklyHours());
@@ -74,6 +118,7 @@ const tracks = getAllTracks();
       const weekly = getLocalWeeklyHours();
       let totalCompletedModules = 0;
       let totalCompletedHours = 0;
+      let totalCatalogModules = 0;
 
       document.querySelectorAll<HTMLElement>(".dash-track").forEach((card) => {
         const totalHours = Number(card.dataset.hours || 0);
@@ -83,6 +128,7 @@ const tracks = getAllTracks();
         const remainingHours = Math.max(0, totalHours - completedHours);
         const etaWeeks = Math.ceil(remainingHours / weekly);
 
+        totalCatalogModules += modules.length;
         totalCompletedModules += completedMods.length;
         totalCompletedHours += completedHours;
 
@@ -91,6 +137,14 @@ const tracks = getAllTracks();
           statsEl.textContent = `${completedMods.length}/${modules.length} modules · ${completedHours}h / ${totalHours}h completed · ~${etaWeeks} week(s) remaining at ${weekly}h/wk`;
         }
       });
+
+      const pct = totalCatalogModules > 0 ? Math.round((totalCompletedModules / totalCatalogModules) * 100) : 0;
+      if (overallPct) overallPct.textContent = `${pct}%`;
+      if (overallSub) overallSub.textContent = `${totalCompletedModules} / ${totalCatalogModules} modules (${totalCompletedHours}h)`;
+      if (ring) {
+        const offset = circumference - (pct / 100) * circumference;
+        ring.style.strokeDashoffset = String(offset);
+      }
 
       if (milestoneBox) {
         milestoneBox.value = `Progress update on my Forward Deployed Engineer (FDE) learning journey: completed ${totalCompletedModules} modules (${totalCompletedHours}h logged) at ~${weekly}h/week across cloud/AI engineering, field scoping, and certification prep.`;
