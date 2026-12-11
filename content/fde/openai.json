@@ -1,0 +1,96 @@
+{
+  "id": "fde-openai-platform",
+  "domain": "fde",
+  "ecosystem": "OpenAI",
+  "title": "OpenAI FDE: APIs, Agents, Evals & Applied Delivery",
+  "lastVerified": "2026-12-11",
+  "stages": [
+    {
+      "id": "foundations",
+      "title": "1. OpenAI APIs, Tool Calling & Structured Schemas",
+      "pillar": "Technical Foundations",
+      "modules": [
+        {
+          "id": "oai-api-schemas",
+          "title": "OpenAI APIs, Structured Outputs, and Tool/Function Calling",
+          "provider": "OpenAI Academy",
+          "url": "https://academy.openai.com/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "platform-mastery",
+      "title": "2. Agents, Evals & Production Reliability",
+      "pillar": "Platform Mastery",
+      "modules": [
+        {
+          "id": "oai-agents-eval-suites",
+          "title": "Agentic Workflows, Evals, and Guardrail Verification",
+          "provider": "OpenAI Academy",
+          "url": "https://academy.openai.com/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "fde-field-execution",
+      "title": "3. Customer Discovery, Scoping & Field Delivery",
+      "pillar": "FDE Field Execution",
+      "modules": [
+        {
+          "id": "oai-fde-discovery-debug",
+          "title": "Discovery Sessions, Stakeholder Demos, and Field Troubleshooting",
+          "provider": "FDE Pathfinder Playbook",
+          "url": "https://github.com/",
+          "hours": 14,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "capstone-delivery",
+      "title": "4. Capstone & Field Portfolio",
+      "pillar": "Capstone & Proof",
+      "modules": [
+        {
+          "id": "oai-capstone-pilot",
+          "title": "Build & Document an End-to-End OpenAI Workflow",
+          "provider": "FDE Pathfinder Capstone",
+          "url": "https://github.com/",
+          "hours": 12,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "code": "OAI-CRED-VERIFY",
+      "name": "OpenAI Academy Course Badge / Certification Status",
+      "issuer": "OpenAI",
+      "status": "verify",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    }
+  ],
+  "outcomes": {
+    "targetRoles": [
+      "Forward Deployed Engineer",
+      "Applied AI Engineer",
+      "Solutions Engineer (AI)"
+    ],
+    "capstoneChecklist": [
+      "Deployed workflow with automated eval checks and fallback logic",
+      "Token/latency telemetry and architecture summary",
+      "Recorded walkthrough and handoff notes"
+    ]
+  }
+}

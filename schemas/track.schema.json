@@ -1,0 +1,68 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FDE Track",
+  "type": "object",
+  "required": ["id", "domain", "ecosystem", "title", "lastVerified", "stages", "certifications", "outcomes"],
+  "properties": {
+    "id": { "type": "string" },
+    "domain": { "type": "string" },
+    "ecosystem": { "type": "string" },
+    "title": { "type": "string" },
+    "lastVerified": { "type": "string" },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "pillar", "modules"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "pillar": { "type": "string" },
+          "modules": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["id", "title", "provider", "url", "hours", "hourSource", "lastVerified"],
+              "properties": {
+                "id": { "type": "string" },
+                "title": { "type": "string" },
+                "provider": { "type": "string" },
+                "url": { "type": "string" },
+                "hours": { "type": "number", "minimum": 0 },
+                "hourSource": { "enum": ["official", "estimate"] },
+                "lastVerified": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "certifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "name", "issuer", "status", "required", "lastVerified"],
+        "properties": {
+          "code": { "type": "string" },
+          "name": { "type": "string" },
+          "issuer": { "type": "string" },
+          "status": { "enum": ["active", "beta", "retired", "verify"] },
+          "replacedBy": { "type": "string" },
+          "prerequisites": { "type": "array", "items": { "type": "string" } },
+          "required": { "type": "boolean" },
+          "lastVerified": { "type": "string" }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "object",
+      "required": ["targetRoles", "capstoneChecklist"],
+      "properties": {
+        "targetRoles": { "type": "array", "items": { "type": "string" } },
+        "capstoneChecklist": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

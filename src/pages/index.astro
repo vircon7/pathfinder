@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getAllFdeTracks, getAllQuantumTracks, getAllTracks, getBrand, getIndustryNews } from "../lib/content";
+
+const brand = getBrand();
+const fdeTracks = getAllFdeTracks();
+const quantumTracks = getAllQuantumTracks();
+const allTracks = getAllTracks();
+const news = getIndustryNews();
+const totalModules = allTracks.reduce((sum, t) => sum + t.moduleCount, 0);
+---
+<BaseLayout title="AI, Cloud Security & Quantum Learning Paths">
+  <section style="background:var(--navy); color:#f8fafc; padding:2.5rem 2rem; border-radius:0.9rem; margin-bottom:2rem; border:1px solid #1e293b;">
+    <p style="text-transform:uppercase; letter-spacing:0.08em; font-size:0.78rem; color:var(--accent); margin:0 0 0.5rem;">
+      Open-Source · Community-Curated · Zero-Cost
+    </p>
+    <h1 style="margin:0 0 0.75rem; font-size:2rem; line-height:1.2;">{brand.tagline}</h1>
+    <p style="margin:0; color:#cbd5e1; max-width:66ch;">
+      Explore curated Forward Deployed Engineer (Developer & Cloud Security tiers) and beginner-to-practitioner Quantum Computing paths, verify active certifications, and track your progress.
+    </p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:1rem; margin-top:1.75rem; padding-top:1.25rem; border-top:1px solid #1e293b;">
+      <div><strong style="font-size:1.35rem; display:block;">100% Free</strong><span style="color:#94a3b8; font-size:0.85rem;">For every learner</span></div>
+      <div><strong style="font-size:1.35rem; display:block;">{allTracks.length} Learning Paths</strong><span style="color:#94a3b8; font-size:0.85rem;">FDE, Security & Quantum</span></div>
+      <div><strong style="font-size:1.35rem; display:block;">{totalModules} Modules</strong><span style="color:#94a3b8; font-size:0.85rem;">Schema-validated</span></div>
+      <div><strong style="font-size:1.35rem; display:block;">Open Source</strong><span style="color:#94a3b8; font-size:0.85rem;">PR-driven updates</span></div>
+    </div>
+  </section>
+
+  <h2 style="margin:0 0 0.35rem;">Forward Deployed Engineer (FDE) & Cloud Security Paths</h2>
+  <p style="margin:0 0 1rem; color:var(--muted); font-size:0.92rem;">
+    Includes both AI/App Developer FDE tracks and Cloud & Security Engineer certification tiers.
+  </p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1.25rem; margin-bottom:2.25rem;">
+    {fdeTracks.map((track) => (
+      <article style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+            <span style="font-size:0.8rem; font-weight:700; color:var(--accent);">{track.ecosystem}</span>
+            <span style="font-size:0.8rem; color:var(--muted);">{track.totalHours}h · {track.moduleCount} modules</span>
+          </div>
+          <h3 style="margin:0 0 0.6rem; font-size:1.15rem;">{track.title}</h3>
+          <p style="margin:0 0 1rem; font-size:0.88rem; color:var(--muted);">
+            Stages: {track.stages.map((s) => s.pillar).join(" → ")}
+          </p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.85rem; border-top:1px solid var(--border);">
+          <span style="font-size:0.78rem; color:var(--muted);">Verified {track.lastVerified}</span>
+          <a href={`/tracks/${track.slug}`} style="font-weight:600; font-size:0.9rem;">Open Roadmap →</a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <h2 style="margin:0 0 0.35rem;">Quantum Computing Learning Path (Beginner to Practitioner)</h2>
+  <p style="margin:0 0 1rem; color:var(--muted); font-size:0.92rem;">
+    Start from zero with qubits, Qiskit circuits, quantum algorithms, and Post-Quantum Cryptography (PQC).
+  </p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1.25rem; margin-bottom:2.25rem;">
+    {quantumTracks.map((track) => (
+      <article style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem; display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+            <span style="font-size:0.8rem; font-weight:700; color:#a855f7;">{track.ecosystem}</span>
+            <span style="font-size:0.8rem; color:var(--muted);">{track.totalHours}h · {track.moduleCount} modules</span>
+          </div>
+          <h3 style="margin:0 0 0.6rem; font-size:1.15rem;">{track.title}</h3>
+          <p style="margin:0 0 1rem; font-size:0.88rem; color:var(--muted);">
+            Stages: {track.stages.map((s) => s.pillar).join(" → ")}
+          </p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; padding-top:0.85rem; border-top:1px solid var(--border);">
+          <span style="font-size:0.78rem; color:var(--muted);">Verified {track.lastVerified}</span>
+          <a href={`/tracks/${track.slug}`} style="font-weight:600; font-size:0.9rem;">Start Quantum Path →</a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <section style="background:var(--card); border:1px solid var(--border); border-radius:0.8rem; padding:1.35rem;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+      <h2 style="margin:0; font-size:1.2rem;">Latest AI & Cloud Industry Updates for Learners</h2>
+      <a href="/news" style="font-size:0.88rem; font-weight:600;">View All Updates →</a>
+    </div>
+    <div style="display:grid; gap:0.75rem;">
+      {news.items.slice(0, 2).map((item) => (
+        <div style="padding:0.85rem; border:1px solid var(--border); border-radius:0.6rem;">
+          <div style="font-size:0.78rem; color:var(--accent); font-weight:700;">{item.vendor} · {item.date}</div>
+          <strong style="display:block; margin:0.2rem 0;">{item.title}</strong>
+          <p style="margin:0; font-size:0.86rem; color:var(--muted);">{item.summary}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

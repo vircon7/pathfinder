@@ -1,0 +1,45 @@
+{
+  "lastUpdated": "2026-12-11",
+  "items": [
+    {
+      "id": "news-agent-interop-2026-12",
+      "vendor": "NVIDIA · OpenAI · Microsoft · Anthropic · Google",
+      "category": "Agent Interoperability",
+      "date": "2026-12-11",
+      "title": "Industry Working Group Pushes Connected AI Agent Standards (MCP & Agent2Agent)",
+      "summary": "NVIDIA, OpenAI, Microsoft, and Notion launched an open consortium supporting Anthropic's Model Context Protocol (MCP) and Google's Agent2Agent (A2A) protocol so enterprise agents share context across platforms.",
+      "whyItMattersForLearners": "FDEs rarely deploy single-vendor silos. Knowing MCP tool servers and cross-platform agent handoffs is now a core architectural skill.",
+      "sourceUrl": "https://www.techtarget.com/"
+    },
+    {
+      "id": "news-model-lifecycle-2026-12",
+      "vendor": "OpenAI · Anthropic · Google",
+      "category": "Model Lifecycle & Migrations",
+      "date": "2026-12-11",
+      "title": "December 2026 Model Retirements & Routing Changes Across OpenAI, Claude, and Gemini",
+      "summary": "OpenAI shut down legacy GPT-5 and o3 snapshots on Dec 11, 2026; Anthropic retired Claude Sonnet 4.5 in favor of newer Claude releases; and Google routed Gemini 2.5 Pro/Flash traffic to newer Gemini 3.x endpoints.",
+      "whyItMattersForLearners": "Never hardcode model snapshot IDs without automated eval suites and fallback routing—model deprecation migrations are frequent FDE field tasks.",
+      "sourceUrl": "https://platform.openai.com/docs/deprecations"
+    },
+    {
+      "id": "news-ms-cert-refresh-2026",
+      "vendor": "Microsoft",
+      "category": "Certifications",
+      "date": "2026-12-11",
+      "title": "Microsoft Role-Based AI & Security Credentials: AI-103, SC-500, and AB-100",
+      "summary": "Microsoft updated its role-based tracks with AI-103 (Azure AI Apps & Agents), SC-500 (Cloud and AI Security Engineer replacing AZ-500), and AB-100 (Agentic AI Business Solutions Architect Expert).",
+      "whyItMattersForLearners": "Both developer FDEs and Cloud/Security engineers now have dedicated Microsoft credentials aligned to agentic AI and workload security.",
+      "sourceUrl": "https://learn.microsoft.com/en-us/credentials/"
+    },
+    {
+      "id": "news-aws-ai-track-2026",
+      "vendor": "AWS",
+      "category": "Certifications",
+      "date": "2026-12-11",
+      "title": "AWS Three-Tier AI Path: AIF-C01, MLA-C01, and AIP-C01 Alongside Security SCS-C02",
+      "summary": "AWS structured its AI certification roadmap into Foundational (AIF-C01), ML Engineer Associate (MLA-C01), and Generative AI Developer Professional (AIP-C01), pairing with SCS-C02 for cloud security.",
+      "whyItMattersForLearners": "Gives students a clear step-by-step ladder from foundational GenAI concepts to production Bedrock agents and IAM/KMS security.",
+      "sourceUrl": "https://aws.amazon.com/certification/"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "fde-pathfinder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node ./scripts/validate.mjs",
+    "dev": "astro dev",
+    "build": "node ./scripts/validate.mjs && astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "astro": "^5.0.0"
+  }
+}

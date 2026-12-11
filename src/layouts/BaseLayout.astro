@@ -1,0 +1,120 @@
+---
+import { getBrand } from "../lib/content";
+
+interface Props {
+  title?: string;
+}
+
+const brand = getBrand();
+const { title } = Astro.props;
+const pageTitle = title ? `${title} · ${brand.name}` : brand.name;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <style define:vars={{ accent: brand.theme.accentHex, navy: brand.theme.surfaceDarkHex }}>
+      :root {
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #e2e8f0;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060d1a;
+          --card: #0f172a;
+          --text: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #1e293b;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.55;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      header {
+        background: var(--navy);
+        color: #f8fafc;
+        border-bottom: 1px solid #1e293b;
+        padding: 1rem 1.5rem;
+      }
+      .nav-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.1rem;
+      }
+      .mark {
+        display: inline-grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.45rem;
+        background: var(--accent);
+        color: #04101f;
+        font-weight: 800;
+        font-size: 0.9rem;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem 4rem;
+      }
+      footer {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 1.5rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="nav-inner">
+        <a href="/" class="brand">
+          <span class="mark">{brand.shortMark}</span>
+          <span>{brand.name}</span>
+        </a>
+        <nav style="display:flex; flex-wrap:wrap; gap:1.05rem; font-size:0.9rem;">
+          <a href="/start-here" style="color:#e2e8f0;">Start Here</a>
+          <a href="/" style="color:#e2e8f0;">Learning Paths</a>
+          <a href="/certifications" style="color:#e2e8f0;">Cert Radar</a>
+          <a href="/news" style="color:#e2e8f0;">AI & Tech News</a>
+          <a href="/playbook" style="color:#e2e8f0;">FDE Playbook</a>
+          <a href="/capstones" style="color:#e2e8f0;">Capstones</a>
+          <a href="/dashboard" style="color:#e2e8f0;">Dashboard</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer>
+      <p style="margin:0 0 0.4rem;">{brand.disclaimer}</p>
+      <p style="margin:0;"><a href="/privacy">Privacy & Neutrality Notice</a></p>
+    </footer>
+  </body>
+</html>

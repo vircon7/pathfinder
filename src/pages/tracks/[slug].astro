@@ -1,0 +1,153 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AuthPanel from "../../components/AuthPanel.astro";
+import JobSearchLinks from "../../components/JobSearchLinks.astro";
+import { getAllTracks, type TrackData } from "../../lib/content";
+
+export function getStaticPaths() {
+  return getAllTracks().map((track) => ({
+    params: { slug: track.slug },
+    props: { track }
+  }));
+}
+
+interface Props {
+  track: TrackData;
+}
+
+const { track } = Astro.props;
+const primaryRole = track.outcomes.targetRoles[0] || "Forward Deployed Engineer";
+---
+<BaseLayout title={track.title}>
+  <a href="/" style="font-size:0.9rem;">← All FDE Tracks</a>
+
+  <div style="margin:1rem 0 1.25rem; padding:1.5rem; background:var(--card); border:1px solid var(--border); border-radius:0.8rem;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; align-items:center;">
+      <div>
+        <span style="color:var(--accent); font-weight:700; font-size:0.85rem;">{track.ecosystem}</span>
+        <h1 style="margin:0.25rem 0 0.4rem; font-size:1.75rem;">{track.title}</h1>
+        <p style="margin:0; color:var(--muted); font-size:0.9rem;">
+          Computed total: <strong>{track.totalHours}h</strong> across {track.moduleCount} modules · Last verified {track.lastVerified}
+        </p>
+      </div>
+      <div style="min-width:210px;">
+        <div style="font-size:0.85rem; margin-bottom:0.35rem;">
+          Progress: <strong id="progress-label">0 / {track.moduleCount} completed</strong>
+        </div>
+        <div style="height:10px; background:var(--border); border-radius:999px; overflow:hidden;">
+          <div id="progress-bar" style="height:100%; width:0%; background:var(--accent); transition:width 0.2s;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <AuthPanel />
+
+  {track.stages.map((stage) => (
+    <section style="margin-bottom:1.5rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+      <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent); font-weight:700;">
+        {stage.pillar}
+      </div>
+      <h2 style="margin:0.2rem 0 1rem; font-size:1.2rem;">{stage.title}</h2>
+
+      <div style="display:grid; gap:0.85rem;">
+        {stage.modules.map((mod) => (
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem; padding:0.9rem; border:1px solid var(--border); border-radius:0.6rem;">
+            <label style="display:flex; align-items:flex-start; gap:0.7rem; cursor:pointer; flex:1; min-width:240px;">
+              <input type="checkbox" class="mod-check" data-module-id={mod.id} style="margin-top:0.25rem; width:1.05rem; height:1.05rem;" />
+              <span>
+                <strong style="display:block;">{mod.title}</strong>
+                <span style="font-size:0.83rem; color:var(--muted);">
+                  {mod.provider} · {mod.hours}h ({mod.hourSource}) · Verified {mod.lastVerified}
+                </span>
+              </span>
+            </label>
+            <a
+              href={mod.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              style="padding:0.45rem 0.85rem; border-radius:0.45rem; background:var(--accent); color:#04101f; font-weight:700; font-size:0.85rem;"
+            >
+              Launch ↗
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+
+  <section style="margin-bottom:1.5rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+    <h2 style="margin:0 0 0.85rem; font-size:1.2rem;">Certifications & Credential Status</h2>
+    <div style="display:grid; gap:0.75rem;">
+      {track.certifications.map((cert) => (
+        <div style="padding:0.85rem; border:1px solid var(--border); border-radius:0.6rem;">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+            <strong>{cert.code} — {cert.name}</strong>
+            <span style="font-size:0.78rem; padding:0.15rem 0.55rem; border-radius:999px; border:1px solid var(--border); text-transform:uppercase;">
+              {cert.status} · {cert.required ? "Required" : "Optional"}
+            </span>
+          </div>
+          <p style="margin:0.35rem 0 0; font-size:0.85rem; color:var(--muted);">
+            Issuer: {cert.issuer} · Verified {cert.lastVerified}
+            {cert.replacedBy ? ` · Replaced by: ${cert.replacedBy}` : ""}
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+    <h2 style="margin:0 0 0.85rem; font-size:1.2rem;">Outcomes & Capstone Readiness</h2>
+    <p style="margin:0 0 0.5rem;"><strong>Target Roles:</strong> {track.outcomes.targetRoles.join(" · ")}</p>
+    <ul style="margin:0.5rem 0 0; padding-left:1.25rem;">
+      {track.outcomes.capstoneChecklist.map((item) => (
+        <li style="margin-bottom:0.35rem;">{item}</li>
+      ))}
+    </ul>
+  </section>
+
+  <JobSearchLinks roleQuery={`${primaryRole} ${track.ecosystem}`} />
+
+  <script define:vars={{ trackId: track.id, totalModules: track.moduleCount }}>
+    window.__FDE_TRACK_META__ = { trackId, totalModules };
+  </script>
+  <script>
+    import { getLocalCompletedIds, setModuleCompletionCloud } from "../../lib/supabaseClient";
+
+    const meta = (window as unknown as { __FDE_TRACK_META__?: { trackId: string; totalModules: number } })
+      .__FDE_TRACK_META__ ?? { trackId: "fde-general", totalModules: 0 };
+
+    const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>(".mod-check"));
+    const bar = document.getElementById("progress-bar");
+    const label = document.getElementById("progress-label");
+
+    function applyCompletedSet(ids: string[]) {
+      const done = new Set(ids);
+      let count = 0;
+      for (const cb of checkboxes) {
+        const modId = cb.dataset.moduleId;
+        cb.checked = Boolean(modId && done.has(modId));
+        if (cb.checked) count += 1;
+      }
+      const pct = meta.totalModules > 0 ? Math.round((count / meta.totalModules) * 100) : 0;
+      if (bar) bar.style.width = pct + "%";
+      if (label) label.textContent = `${count} / ${meta.totalModules} completed (${pct}%)`;
+    }
+
+    for (const cb of checkboxes) {
+      cb.addEventListener("change", async () => {
+        const modId = cb.dataset.moduleId;
+        if (!modId) return;
+        const nextIds = await setModuleCompletionCloud(modId, cb.checked, meta.trackId);
+        applyCompletedSet(nextIds);
+      });
+    }
+
+    window.addEventListener("fde:progress-updated", (ev: Event) => {
+      const detail = (ev as CustomEvent<{ completedIds?: string[] }>).detail;
+      applyCompletedSet(detail?.completedIds ?? getLocalCompletedIds());
+    });
+
+    applyCompletedSet(getLocalCompletedIds());
+  </script>
+</BaseLayout>

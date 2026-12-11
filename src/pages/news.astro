@@ -1,0 +1,60 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getIndustryNews } from "../lib/content";
+
+const feed = getIndustryNews();
+const categories = [...new Set(feed.items.map((i) => i.category))];
+---
+<BaseLayout title="AI, Cloud & Quantum Industry News Radar">
+  <section style="background:var(--navy); color:#f8fafc; padding:2rem; border-radius:0.85rem; margin-bottom:1.5rem; border:1px solid #1e293b;">
+    <p style="text-transform:uppercase; letter-spacing:0.08em; font-size:0.78rem; color:var(--accent); margin:0 0 0.45rem;">
+      Learner Industry Briefing · Updated {feed.lastUpdated}
+    </p>
+    <h1 style="margin:0 0 0.6rem; font-size:1.85rem;">What NVIDIA, Microsoft, Google, Claude & OpenAI Are Building</h1>
+    <p style="margin:0; color:#cbd5e1; max-width:68ch; font-size:0.95rem;">
+      Curated engineering updates—new model releases, API deprecations, agent interoperability protocols (MCP & A2A), and certification refreshes—translated into practical takeaways for learners.
+    </p>
+  </section>
+
+  <div style="margin-bottom:1.25rem; padding:1rem 1.25rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem;">
+    <label style="font-size:0.88rem; font-weight:600;">
+      Filter by Topic:
+      <select id="news-cat-filter" style="margin-left:0.45rem; padding:0.35rem 0.55rem; border-radius:0.4rem; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+        <option value="all">All Topics ({feed.items.length})</option>
+        {categories.map((cat) => (
+          <option value={cat}>{cat}</option>
+        ))}
+      </select>
+    </label>
+  </div>
+
+  <div style="display:grid; gap:1rem;">
+    {feed.items.map((item) => (
+      <article class="news-card" data-category={item.category} style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--accent);">{item.vendor}</span>
+          <span style="font-size:0.78rem; color:var(--muted);">{item.category} · {item.date}</span>
+        </div>
+        <h2 style="margin:0 0 0.5rem; font-size:1.18rem;">{item.title}</h2>
+        <p style="margin:0 0 0.75rem; font-size:0.92rem; color:var(--text);">{item.summary}</p>
+        <div style="padding:0.75rem 0.9rem; border-radius:0.5rem; background:var(--bg); border:1px solid var(--border); font-size:0.86rem; margin-bottom:0.75rem;">
+          <strong>Why it matters for your learning path:</strong> {item.whyItMattersForLearners}
+        </div>
+        <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" style="font-size:0.86rem; font-weight:600;">
+          Read Official Documentation / Source ↗
+        </a>
+      </article>
+    ))}
+  </div>
+
+  <script>
+    const sel = document.getElementById("news-cat-filter") as HTMLSelectElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".news-card"));
+    sel?.addEventListener("change", () => {
+      const val = sel.value;
+      for (const card of cards) {
+        card.style.display = val === "all" || card.dataset.category === val ? "block" : "none";
+      }
+    });
+  </script>
+</BaseLayout>

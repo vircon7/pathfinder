@@ -1,0 +1,132 @@
+{
+  "id": "fde-aws-bedrock-ai",
+  "domain": "fde",
+  "ecosystem": "AWS",
+  "title": "AWS FDE: Amazon Bedrock, GenAI Developer & Security Specialty",
+  "lastVerified": "2026-12-11",
+  "stages": [
+    {
+      "id": "foundations",
+      "title": "1. Python, AWS SDK/CLI & Security Foundations",
+      "pillar": "Technical Foundations",
+      "modules": [
+        {
+          "id": "aws-foundations-sdk-iam",
+          "title": "Python Boto3, AWS CLI, IAM Policies, and API Basics",
+          "provider": "AWS Skill Builder",
+          "url": "https://skillbuilder.aws/",
+          "hours": 14,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "platform-mastery",
+      "title": "2. Amazon Bedrock, GenAI Developer & AWS Security",
+      "pillar": "Platform & Security Mastery",
+      "modules": [
+        {
+          "id": "aws-bedrock-agents-guardrails",
+          "title": "Amazon Bedrock Knowledge Bases, Agents, and Guardrails (AIP-C01 Path)",
+          "provider": "AWS Skill Builder",
+          "url": "https://skillbuilder.aws/",
+          "hours": 26,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        },
+        {
+          "id": "aws-security-controls",
+          "title": "IAM, KMS Encryption, GuardDuty & VPC Protection (SCS-C02 Path)",
+          "provider": "AWS Skill Builder",
+          "url": "https://skillbuilder.aws/",
+          "hours": 20,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "fde-field-execution",
+      "title": "3. Customer Discovery, Scoping & Field Delivery",
+      "pillar": "FDE Field Execution",
+      "modules": [
+        {
+          "id": "aws-fde-discovery-debug",
+          "title": "Discovery Workshops, Rapid POCs, and Client Environment Debugging",
+          "provider": "FDE Pathfinder Playbook",
+          "url": "https://github.com/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "capstone-delivery",
+      "title": "4. Capstone & Field Portfolio",
+      "pillar": "Capstone & Proof",
+      "modules": [
+        {
+          "id": "aws-capstone-pilot",
+          "title": "Build & Document an End-to-End AWS Bedrock Solution",
+          "provider": "FDE Pathfinder Capstone",
+          "url": "https://github.com/",
+          "hours": 17,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "code": "AIF-C01",
+      "name": "AWS Certified AI Practitioner (Foundational)",
+      "issuer": "Amazon Web Services",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "code": "MLA-C01",
+      "name": "AWS Certified Machine Learning Engineer – Associate",
+      "issuer": "Amazon Web Services",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "code": "AIP-C01",
+      "name": "AWS Certified Generative AI Developer – Professional (Builder Tier)",
+      "issuer": "Amazon Web Services",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "code": "SCS-C02",
+      "name": "AWS Certified Security – Specialty (Cloud & Security Track)",
+      "issuer": "Amazon Web Services",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    }
+  ],
+  "outcomes": {
+    "targetRoles": [
+      "Forward Deployed Engineer",
+      "GenAI Solutions Architect",
+      "Cloud Security & AI Implementation Engineer"
+    ],
+    "capstoneChecklist": [
+      "Working AWS AI workflow with guardrails and observability",
+      "Cost, latency, and IAM/KMS security-boundary documentation",
+      "5-minute recorded walkthrough and deployment runbook"
+    ]
+  }
+}

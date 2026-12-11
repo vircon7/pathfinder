@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="FDE Field Playbook">
+  <h1 style="margin:0 0 0.45rem;">Forward Deployed Engineer Field Playbook</h1>
+  <p style="margin:0 0 1.5rem; color:var(--muted); max-width:68ch;">
+    Vendor certifications verify platform knowledge. Forward Deployed Engineer roles also test how you work with real customers, scope ambiguous problems, run live demos, and debug production issues under time pressure.
+  </p>
+
+  <div style="display:grid; gap:1.15rem;">
+    <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+      <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">1. Customer Discovery & Problem Framing</h2>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Start with the business metric and workflow bottleneck—not the model name. Clarify data sensitivity, latency budgets, human-in-the-loop checkpoints, and what "success after 2 weeks" looks like for the team.
+      </p>
+    </section>
+
+    <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+      <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">2. Scoping a 2-Week Proof of Concept (POC)</h2>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Write down explicit in-scope workflows, non-goals, required sample data/credentials, and exit criteria before writing application code. Keep scope tight so you ship a working slice early.
+      </p>
+    </section>
+
+    <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+      <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">3. Live Demos & Client Environment Debugging</h2>
+      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
+        Prepare deterministic fallback fixtures in case live APIs or customer VPNs stall during a demo. When debugging in a customer environment, isolate variables systematically: auth/permissions → network/firewall → payload/schema → model/tool behavior.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,105 @@
+{
+  "id": "quantum-ibm-qiskit-path",
+  "domain": "quantum",
+  "ecosystem": "IBM Quantum & Qiskit",
+  "title": "Quantum Computing Foundations: Qubits, Qiskit & Quantum Security",
+  "lastVerified": "2026-12-11",
+  "stages": [
+    {
+      "id": "quantum-foundations",
+      "title": "1. Beginner Foundations: Qubits, Superposition & Linear Algebra",
+      "pillar": "Quantum Foundations",
+      "modules": [
+        {
+          "id": "q-basics-info",
+          "title": "Basics of Quantum Information & Superposition",
+          "provider": "IBM Quantum Learning",
+          "url": "https://quantum.cloud.ibm.com/learning",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        },
+        {
+          "id": "q-first-circuit",
+          "title": "Use a Quantum Computer Today (Python & Qiskit Intro)",
+          "provider": "IBM Quantum Learning",
+          "url": "https://quantum.cloud.ibm.com/learning",
+          "hours": 10,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "quantum-algorithms",
+      "title": "2. Core Quantum Algorithms & Optimization",
+      "pillar": "Algorithms & Circuits",
+      "modules": [
+        {
+          "id": "q-algo-dev",
+          "title": "Quantum Algorithm Development, Entanglement & Variational Methods",
+          "provider": "IBM Quantum Learning",
+          "url": "https://quantum.cloud.ibm.com/learning",
+          "hours": 20,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "quantum-security",
+      "title": "3. Quantum Key Distribution & Post-Quantum Cryptography (PQC)",
+      "pillar": "Quantum Security",
+      "modules": [
+        {
+          "id": "q-qkd-pqc",
+          "title": "Quantum Teleportation, QKD & Post-Quantum Security Readiness",
+          "provider": "IBM Quantum Learning",
+          "url": "https://quantum.cloud.ibm.com/learning",
+          "hours": 12,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "quantum-capstone",
+      "title": "4. Quantum Notebook Capstone",
+      "pillar": "Capstone & Proof",
+      "modules": [
+        {
+          "id": "q-capstone-notebook",
+          "title": "Build & Document a Reproducible Qiskit Simulation or Optimization Notebook",
+          "provider": "FDE Pathfinder Capstone",
+          "url": "https://github.com/",
+          "hours": 12,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "code": "IBM-QISKIT-VERIFY",
+      "name": "IBM Quantum / Qiskit Developer Credential",
+      "issuer": "IBM Quantum",
+      "status": "verify",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    }
+  ],
+  "outcomes": {
+    "targetRoles": [
+      "Quantum Computing Research & Application Associate",
+      "Quantum Algorithm Developer",
+      "Post-Quantum Cryptography (PQC) Migration Engineer"
+    ],
+    "capstoneChecklist": [
+      "Reproducible Qiskit Jupyter notebook with circuit diagrams and simulator results",
+      "Plain-English explanation of problem formulation and noise/shot-count tradeoffs",
+      "5-minute recorded walkthrough of results"
+    ]
+  }
+}

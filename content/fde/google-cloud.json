@@ -1,0 +1,132 @@
+{
+  "id": "fde-google-cloud-ai",
+  "domain": "fde",
+  "ecosystem": "Google Cloud",
+  "title": "Google Cloud FDE: Gemini Enterprise, Vertex AI & Cloud Security",
+  "lastVerified": "2026-12-11",
+  "stages": [
+    {
+      "id": "foundations",
+      "title": "1. Python, Cloud CLI & IAM Foundations",
+      "pillar": "Technical Foundations",
+      "modules": [
+        {
+          "id": "gcp-foundations-cli-api",
+          "title": "Python APIs, gcloud CLI, and Resource Hierarchy IAM",
+          "provider": "Google Cloud Skills",
+          "url": "https://cloud.google.com/learn/certification",
+          "hours": 14,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "platform-mastery",
+      "title": "2. Gemini Agent Platform, Vertex AI & Cloud Security",
+      "pillar": "Platform & Security Mastery",
+      "modules": [
+        {
+          "id": "gcp-vertex-rag-agents",
+          "title": "Vertex AI / Gemini Enterprise Agent Platform, Grounding & Evals",
+          "provider": "Google Cloud Skills",
+          "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
+          "hours": 24,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        },
+        {
+          "id": "gcp-security-engineer-path",
+          "title": "VPC Service Controls, BeyondCorp Zero Trust & Cloud Security",
+          "provider": "Google Cloud Skills",
+          "url": "https://cloud.google.com/learn/certification/cloud-security-engineer",
+          "hours": 22,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "fde-field-execution",
+      "title": "3. Customer Discovery, Scoping & Field Delivery",
+      "pillar": "FDE Field Execution",
+      "modules": [
+        {
+          "id": "gcp-fde-discovery-debug",
+          "title": "Customer Scoping, Live Demos, and Production Troubleshooting",
+          "provider": "FDE Pathfinder Playbook",
+          "url": "https://github.com/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "capstone-delivery",
+      "title": "4. Capstone & Field Portfolio",
+      "pillar": "Capstone & Proof",
+      "modules": [
+        {
+          "id": "gcp-capstone-pilot",
+          "title": "Build & Document an End-to-End Google Cloud AI Prototype",
+          "provider": "FDE Pathfinder Capstone",
+          "url": "https://github.com/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "code": "GCP-CDL",
+      "name": "Google Cloud Digital Leader (Foundational)",
+      "issuer": "Google Cloud",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "code": "GCP-PMLE",
+      "name": "Google Cloud Professional Machine Learning Engineer (AI/FDE Track)",
+      "issuer": "Google Cloud",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "code": "GCP-PCSE",
+      "name": "Google Cloud Professional Cloud Security Engineer (Cloud & Security Track)",
+      "issuer": "Google Cloud",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    },
+    {
+      "code": "GCP-PCA",
+      "name": "Google Cloud Professional Cloud Architect (Infrastructure Architect Tier)",
+      "issuer": "Google Cloud",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    }
+  ],
+  "outcomes": {
+    "targetRoles": [
+      "Forward Deployed Engineer",
+      "Applied AI Engineer",
+      "Cloud Security & AI Solutions Architect"
+    ],
+    "capstoneChecklist": [
+      "End-to-end prototype deployed on Google Cloud with live demo",
+      "IAM perimeter, grounding quality, latency, and cost benchmark notes",
+      "Customer handoff runbook and architecture overview"
+    ]
+  }
+}

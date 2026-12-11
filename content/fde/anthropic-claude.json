@@ -1,0 +1,96 @@
+{
+  "id": "fde-anthropic-claude",
+  "domain": "fde",
+  "ecosystem": "Anthropic (Claude)",
+  "title": "Claude FDE: API, MCP, Tool Use & Applied Workflows",
+  "lastVerified": "2026-12-11",
+  "stages": [
+    {
+      "id": "foundations",
+      "title": "1. Claude API, Prompting & Tool Foundations",
+      "pillar": "Technical Foundations",
+      "modules": [
+        {
+          "id": "claude-api-tool-use",
+          "title": "Claude API, Structured Outputs, Tool Use, and MCP Basics",
+          "provider": "Anthropic Academy",
+          "url": "https://anthropic.skilljar.com/",
+          "hours": 18,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "platform-mastery",
+      "title": "2. Agentic Coding, Evaluation & Reliability",
+      "pillar": "Platform Mastery",
+      "modules": [
+        {
+          "id": "claude-evals-reliability",
+          "title": "Multi-Step Workflows, Test Evals, and Fallback Handling",
+          "provider": "Anthropic Academy",
+          "url": "https://anthropic.skilljar.com/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "fde-field-execution",
+      "title": "3. Customer Discovery, Scoping & Field Delivery",
+      "pillar": "FDE Field Execution",
+      "modules": [
+        {
+          "id": "claude-fde-discovery-debug",
+          "title": "Customer Problem Framing, Live Demos, and Client Debugging",
+          "provider": "FDE Pathfinder Playbook",
+          "url": "https://github.com/",
+          "hours": 14,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    },
+    {
+      "id": "capstone-delivery",
+      "title": "4. Capstone & Field Portfolio",
+      "pillar": "Capstone & Proof",
+      "modules": [
+        {
+          "id": "claude-capstone-pilot",
+          "title": "Build & Document a Claude-Powered Workflow or MCP Tool",
+          "provider": "FDE Pathfinder Capstone",
+          "url": "https://github.com/",
+          "hours": 12,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-11"
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "code": "CLAUDE-CRED-VERIFY",
+      "name": "Anthropic Academy Course Completion / Credential Status",
+      "issuer": "Anthropic",
+      "status": "verify",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-11"
+    }
+  ],
+  "outcomes": {
+    "targetRoles": [
+      "Forward Deployed Engineer",
+      "Applied AI Engineer",
+      "AI Solutions Engineer"
+    ],
+    "capstoneChecklist": [
+      "Working Claude API / MCP integration solving a clear workflow",
+      "Eval results, edge-case handling, and cost/latency notes",
+      "Recorded walkthrough and setup guide"
+    ]
+  }
+}

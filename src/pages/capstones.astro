@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Capstones & Portfolio Standard">
+  <h1 style="margin:0 0 0.45rem;">Capstone & Portfolio Standard</h1>
+  <p style="margin:0 0 1.5rem; color:var(--muted); max-width:68ch;">
+    Every learner track ends with a customer-style capstone project so recruiters and hiring managers can inspect real engineering work rather than only course completion checkboxes.
+  </p>
+
+  <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem; margin-bottom:1.25rem;">
+    <h2 style="margin:0 0 0.65rem; font-size:1.15rem;">What Every Capstone Repository Should Include</h2>
+    <ul style="margin:0; padding-left:1.25rem; font-size:0.92rem;">
+      <li style="margin-bottom:0.4rem;"><strong>Problem & Scope:</strong> Who the simulated customer is, the manual workflow replaced, and clear boundaries.</li>
+      <li style="margin-bottom:0.4rem;"><strong>Architecture & Data Flow:</strong> How prompts/tools/retrieval or cloud services connect, including failure fallbacks.</li>
+      <li style="margin-bottom:0.4rem;"><strong>Evaluation & Cost/Latency Notes:</strong> Test cases, observed failure modes, and approximate token/compute cost per run.</li>
+      <li><strong>Walkthrough & Runbook:</strong> Local setup steps and a short recorded demo showing end-to-end behavior.</li>
+    </ul>
+  </section>
+
+  <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
+    <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">Starter Capstone README Outline</h2>
+    <pre style="margin:0; padding:1rem; border-radius:0.5rem; background:var(--bg); border:1px solid var(--border); overflow-x:auto; font-size:0.84rem;"># [Project Title] — FDE Capstone
+
+## 1. Customer Scenario & Goal
+## 2. Architecture Overview
+## 3. Setup & Local Run Instructions
+## 4. Evals, Guardrails & Failure Handling
+## 5. Demo Link & Lessons Learned</pre>
+  </section>
+</BaseLayout>

@@ -1,0 +1,39 @@
+name: Weekly Content Link & Freshness Check
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+jobs:
+  check-links-and-dates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node ./scripts/validate.mjs
+      - name: Check module URLs & lastVerified dates
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const dir = path.join(process.cwd(), "content", "fde");
+            const files = fs.readdirSync(dir).filter(f => f.endsWith(".json"));
+            for (const f of files) {
+              const data = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+              const daysOld = Math.floor((Date.now() - Date.parse(data.lastVerified)) / 86400000);
+              if (daysOld > 90) {
+                console.warn(`WARN ${f}: track lastVerified is ${daysOld} days old (${data.lastVerified})`);
+              }
+              for (const st of data.stages || []) {
+                for (const m of st.modules || []) {
+                  if (!/^https?:\/\//.test(m.url)) {
+                    throw new Error(`Invalid URL in ${f} -> ${m.id}: ${m.url}`);
+                  }
+                }
+              }
+            }
+            console.log("Link and freshness scan completed.");
+          '

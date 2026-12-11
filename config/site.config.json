@@ -1,0 +1,19 @@
+{
+  "name": "FDE Pathfinder",
+  "shortName": "Pathfinder",
+  "logoText": "FP",
+  "logoImage": null,
+  "accentHue": 215,
+  "tagline": "Find your path into AI engineering.",
+  "description": "Free, open-source learning paths, certifications and projects for Forward Deployed Engineers and applied-AI roles.",
+  "footer": "Independent community project, not affiliated with or endorsed by any vendor named.",
+  "repositoryUrl": "https://github.com/YOUR-ORG/fde-pathfinder",
+  "contactUrl": null,
+  "defaultTheme": "system",
+  "features": {
+    "linkedinSignIn": true,
+    "examReadiness": true,
+    "certificationRadar": true,
+    "deals": true
+  }
+}

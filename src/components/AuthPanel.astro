@@ -1,0 +1,134 @@
+<div
+  id="oauth-panel"
+  style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.15rem 1.35rem; margin-bottom:1.5rem;"
+>
+  <div id="signed-out-view" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+    <div>
+      <strong style="display:block; font-size:0.98rem;">Sync Progress Across Devices (Optional OAuth)</strong>
+      <span id="auth-hint" style="font-size:0.85rem; color:var(--muted);">
+        Your browser progress is saved locally. Sign in with an OAuth provider to back it up to Supabase.
+      </span>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+      <button type="button" class="oauth-btn" data-provider="google">Google</button>
+      <button type="button" class="oauth-btn" data-provider="github">GitHub</button>
+      <button type="button" class="oauth-btn" data-provider="azure">Microsoft</button>
+      <button type="button" class="oauth-btn" data-provider="linkedin_oidc">LinkedIn</button>
+    </div>
+  </div>
+
+  <div id="signed-in-view" style="display:none; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+    <div>
+      <strong style="display:block; font-size:0.98rem;">
+        Signed in as <span id="user-display">Learner</span>
+      </strong>
+      <span id="sync-status" style="font-size:0.84rem; color:var(--accent);">Synced with Supabase</span>
+    </div>
+    <button
+      type="button"
+      id="sign-out-btn"
+      style="padding:0.45rem 0.85rem; border-radius:0.45rem; border:1px solid var(--border); background:transparent; color:var(--text); cursor:pointer; font-weight:600; font-size:0.85rem;"
+    >
+      Sign out
+    </button>
+  </div>
+</div>
+
+<style>
+  .oauth-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .oauth-btn:hover {
+    border-color: var(--accent);
+  }
+</style>
+
+<script>
+  import { getSupabaseClient, syncLocalToSupabase } from "../lib/supabaseClient";
+
+  const supabase = getSupabaseClient();
+  const signedOutView = document.getElementById("signed-out-view");
+  const signedInView = document.getElementById("signed-in-view");
+  const userDisplay = document.getElementById("user-display");
+  const syncStatus = document.getElementById("sync-status");
+  const authHint = document.getElementById("auth-hint");
+  const signOutBtn = document.getElementById("sign-out-btn");
+
+  function setAuthUI(user: { email?: string; user_metadata?: Record<string, unknown> } | null) {
+    if (!signedOutView || !signedInView) return;
+    if (user) {
+      signedOutView.style.display = "none";
+      signedInView.style.display = "flex";
+      const metaName =
+        (user.user_metadata?.full_name as string | undefined) ||
+        (user.user_metadata?.name as string | undefined) ||
+        user.email ||
+        "Learner";
+      if (userDisplay) userDisplay.textContent = metaName;
+    } else {
+      signedOutView.style.display = "flex";
+      signedInView.style.display = "none";
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>(".oauth-btn").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const provider = btn.dataset.provider as "google" | "github" | "azure" | "linkedin_oidc" | undefined;
+      if (!provider) return;
+
+      if (!supabase) {
+        if (authHint) {
+          authHint.textContent =
+            "Set PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY in a .env file to enable OAuth sign-in.";
+        }
+        return;
+      }
+
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error && authHint) {
+        authHint.textContent = `Sign-in error: ${error.message}`;
+      }
+    });
+  });
+
+  signOutBtn?.addEventListener("click", async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setAuthUI(null);
+  });
+
+  if (supabase) {
+    supabase.auth.getSession().then(async ({ data }) => {
+      const user = data.session?.user ?? null;
+      setAuthUI(user);
+      if (user) {
+        if (syncStatus) syncStatus.textContent = "Syncing local & cloud progress...";
+        await syncLocalToSupabase(user.id);
+        if (syncStatus) syncStatus.textContent = "Synced with Supabase";
+      }
+    });
+
+    supabase.auth.onAuthStateChange(async (event, session) => {
+      const user = session?.user ?? null;
+      setAuthUI(user);
+      if (user && (event === "SIGNED_IN" || event === "INITIAL_SESSION")) {
+        if (syncStatus) syncStatus.textContent = "Syncing local & cloud progress...";
+        await syncLocalToSupabase(user.id);
+        if (syncStatus) syncStatus.textContent = "Synced with Supabase";
+      }
+    });
+  }
+</script>

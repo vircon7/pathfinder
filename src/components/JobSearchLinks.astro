@@ -1,0 +1,28 @@
+---
+interface Props {
+  roleQuery?: string;
+}
+
+const { roleQuery = "Forward Deployed Engineer AI" } = Astro.props;
+const encoded = encodeURIComponent(roleQuery);
+const linkedinUrl = `https://www.linkedin.com/jobs/search/?keywords=${encoded}`;
+const indeedUrl = `https://www.indeed.com/jobs?q=${encoded}`;
+const naukriUrl = `https://www.naukri.com/${encodeURIComponent(roleQuery.toLowerCase().replace(/\s+/g, "-"))}-jobs`;
+---
+<div style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.25rem; margin-top:1.25rem;">
+  <h3 style="margin:0 0 0.35rem; font-size:1.05rem;">Explore Open Roles for "{roleQuery}"</h3>
+  <p style="margin:0 0 0.9rem; font-size:0.86rem; color:var(--muted);">
+    Pre-filled job search launchers on external boards (no scraping or account lock-in required).
+  </p>
+  <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+    <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" style="padding:0.45rem 0.85rem; border-radius:0.45rem; background:var(--accent); color:#04101f; font-weight:700; font-size:0.85rem;">
+      LinkedIn Jobs ↗
+    </a>
+    <a href={indeedUrl} target="_blank" rel="noopener noreferrer" style="padding:0.45rem 0.85rem; border-radius:0.45rem; border:1px solid var(--border); font-weight:600; font-size:0.85rem;">
+      Indeed ↗
+    </a>
+    <a href={naukriUrl} target="_blank" rel="noopener noreferrer" style="padding:0.45rem 0.85rem; border-radius:0.45rem; border:1px solid var(--border); font-weight:600; font-size:0.85rem;">
+      Naukri ↗
+    </a>
+  </div>
+</div>

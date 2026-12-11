@@ -1,0 +1,144 @@
+# Certification registry. One entry per credential. Tracks refer to these by id.
+# status: active | beta | retiring | retired | announced | unconfirmed
+# Always cite the official page in official_url and update last_verified when you re-check.
+# Prices, exam length and prerequisites change often, so they are deliberately not stored here:
+# readiness pages link to the official page instead.
+
+- id: ms-ai-901
+  code: AI-901
+  name: Azure AI fundamentals exam (replaces AI-900)
+  issuer: Microsoft
+  level: foundational
+  status: active
+  official_url: null
+  last_verified: 2026-12-07
+  notes: Exact title to be confirmed from the official page.
+
+- id: ms-ai-900
+  code: AI-900
+  name: Azure AI Fundamentals
+  issuer: Microsoft
+  level: foundational
+  status: retired
+  retirement_date: 2026-06-30
+  replaced_by: ms-ai-901
+  last_verified: 2026-12-07
+
+- id: ms-ai-103
+  code: AI-103
+  name: Azure AI Apps and Agents Developer Associate
+  issuer: Microsoft
+  level: associate
+  status: active
+  official_url: https://learn.microsoft.com/credentials/certifications/exams/ai-103/
+  last_verified: 2026-12-07
+  notes: Replaces AI-102. Confirm the exact certification title and whether the exam is still in beta.
+
+- id: ms-ai-102
+  code: AI-102
+  name: Azure AI Engineer Associate
+  issuer: Microsoft
+  level: associate
+  status: retired
+  retirement_date: 2026-06-30
+  replaced_by: ms-ai-103
+  last_verified: 2026-12-07
+  notes: Earned credentials stay on a transcript but do not convert.
+
+- id: ms-gh-300
+  code: GH-300
+  name: GitHub Copilot
+  issuer: GitHub (Microsoft)
+  level: specialty
+  status: active
+  official_url: https://learn.microsoft.com/credentials/certifications/resources/study-guides/gh-300
+  last_verified: 2026-12-07
+  notes: No formal prerequisites at the time of checking.
+
+- id: ms-ab-100
+  code: AB-100
+  name: Agentic AI Business Solutions Architect
+  issuer: Microsoft
+  level: expert
+  status: active
+  official_url: null
+  last_verified: 2026-12-07
+  notes: Requires at least one qualifying associate-level certification. Copy the qualifying list from the official page.
+
+- id: gc-gail
+  code: Generative AI Leader
+  name: Generative AI Leader
+  issuer: Google Cloud
+  level: foundational
+  status: active
+  official_url: https://cloud.google.com/learn/certification/generative-ai-leader
+  last_verified: 2026-12-07
+
+- id: gc-ace
+  code: ACE
+  name: Associate Cloud Engineer
+  issuer: Google Cloud
+  level: associate
+  status: active
+  official_url: null
+  last_verified: 2026-12-07
+  notes: Official URL to be added from the Google Cloud certification page.
+
+- id: gc-pmle
+  code: PMLE
+  name: Professional Machine Learning Engineer
+  issuer: Google Cloud
+  level: professional
+  status: active
+  official_url: https://cloud.google.com/learn/certification/machine-learning-engineer
+  last_verified: 2026-12-07
+  notes: Google recommends several years of hands-on experience, so treat as a stretch goal.
+
+- id: aws-aif-c01
+  code: AIF-C01
+  name: AWS Certified AI Practitioner
+  issuer: AWS
+  level: foundational
+  status: active
+  official_url: https://aws.amazon.com/certification/certified-ai-practitioner/
+  last_verified: 2026-12-07
+
+- id: aws-mla-c01
+  code: MLA-C01
+  name: AWS Certified Machine Learning Engineer - Associate
+  issuer: AWS
+  level: associate
+  status: active
+  official_url: null
+  last_verified: 2026-12-07
+  notes: Official URL to be added from the AWS certification page.
+
+- id: aws-aip-c01
+  code: AIP-C01
+  name: AWS Certified Generative AI Developer - Professional
+  issuer: AWS
+  level: professional
+  status: active
+  official_url: https://aws.amazon.com/certification/certified-generative-ai-developer-professional
+  last_verified: 2026-12-07
+  notes: Newer exam. Recheck status and prerequisites before publishing.
+
+- id: ant-cca
+  code: CCA
+  name: Claude Certified Architect
+  issuer: Anthropic
+  level: unknown
+  status: unconfirmed
+  official_url: null
+  last_verified: 2026-12-07
+  notes: Sources disagree on the format (proctored exam versus partner programme). Confirm on Anthropic's site before listing as active.
+
+- id: oa-certification
+  code: OpenAI Certification
+  name: OpenAI Certification
+  issuer: OpenAI
+  level: unknown
+  status: announced
+  official_url: https://help.openai.com/en/articles/20001270-openai-academy-courses
+  last_verified: 2026-12-07
+  notes: Academy badges are not formal certifications. Check availability before listing as active.

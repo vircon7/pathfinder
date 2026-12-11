@@ -1,0 +1,11 @@
+{
+  "name": "FDE Pathfinder",
+  "shortMark": "FP",
+  "tagline": "Curated Forward Deployed Engineer learning paths, certifications, and role readiness",
+  "nonProfit": true,
+  "disclaimer": "Community-curated learning roadmap. Not affiliated with or endorsed by Microsoft, Google, AWS, Anthropic, or OpenAI. Verify exam codes, prerequisites, and hours on official vendor portals.",
+  "theme": {
+    "accentHex": "#0ea5e9",
+    "surfaceDarkHex": "#071120"
+  }
+}
