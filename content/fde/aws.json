@@ -2,47 +2,38 @@
   "id": "fde-aws-bedrock-ai",
   "domain": "fde",
   "ecosystem": "AWS",
-  "title": "AWS FDE: Amazon Bedrock, GenAI Developer & Security Specialty",
-  "lastVerified": "2026-12-11",
+  "title": "AWS FDE: Amazon Bedrock & Enterprise Delivery",
+  "lastVerified": "2026-12-12",
   "stages": [
     {
       "id": "foundations",
-      "title": "1. Python, AWS SDK/CLI & Security Foundations",
+      "title": "1. Python, AWS SDK/CLI & API Basics",
       "pillar": "Technical Foundations",
       "modules": [
         {
           "id": "aws-foundations-sdk-iam",
-          "title": "Python Boto3, AWS CLI, IAM Policies, and API Basics",
+          "title": "Python Boto3, AWS CLI, and Foundation Model APIs",
           "provider": "AWS Skill Builder",
           "url": "https://skillbuilder.aws/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
     {
       "id": "platform-mastery",
-      "title": "2. Amazon Bedrock, GenAI Developer & AWS Security",
-      "pillar": "Platform & Security Mastery",
+      "title": "2. Amazon Bedrock, Knowledge Bases & Agents",
+      "pillar": "Platform Mastery",
       "modules": [
         {
           "id": "aws-bedrock-agents-guardrails",
-          "title": "Amazon Bedrock Knowledge Bases, Agents, and Guardrails (AIP-C01 Path)",
+          "title": "Amazon Bedrock Knowledge Bases, Agents, and Guardrails",
           "provider": "AWS Skill Builder",
           "url": "https://skillbuilder.aws/",
           "hours": 26,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
-        },
-        {
-          "id": "aws-security-controls",
-          "title": "IAM, KMS Encryption, GuardDuty & VPC Protection (SCS-C02 Path)",
-          "provider": "AWS Skill Builder",
-          "url": "https://skillbuilder.aws/",
-          "hours": 20,
-          "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
@@ -58,7 +49,7 @@
           "url": "https://github.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
@@ -74,58 +65,31 @@
           "url": "https://github.com/",
           "hours": 17,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "AIF-C01",
-      "name": "AWS Certified AI Practitioner (Foundational)",
+      "code": "AWS-AI-CRED-VERIFY",
+      "name": "AWS AI Practitioner / Machine Learning Credential",
       "issuer": "Amazon Web Services",
-      "status": "active",
+      "status": "verify",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "MLA-C01",
-      "name": "AWS Certified Machine Learning Engineer – Associate",
-      "issuer": "Amazon Web Services",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "AIP-C01",
-      "name": "AWS Certified Generative AI Developer – Professional (Builder Tier)",
-      "issuer": "Amazon Web Services",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "SCS-C02",
-      "name": "AWS Certified Security – Specialty (Cloud & Security Track)",
-      "issuer": "Amazon Web Services",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-12"
     }
   ],
   "outcomes": {
     "targetRoles": [
       "Forward Deployed Engineer",
       "GenAI Solutions Architect",
-      "Cloud Security & AI Implementation Engineer"
+      "AI Implementation Engineer"
     ],
     "capstoneChecklist": [
       "Working AWS AI workflow with guardrails and observability",
-      "Cost, latency, and IAM/KMS security-boundary documentation",
+      "Cost, latency, and permission-boundary documentation",
       "5-minute recorded walkthrough and deployment runbook"
     ]
   }

@@ -198,7 +198,7 @@ if (brand) {
 
 for (const t of tracks) {
   const pillars = (t.raw.stages || []).map((s) => String(s.pillar || "").toLowerCase());
-  const hasFieldPillar = pillars.some((p) => p.includes("field") || p.includes("discovery") || p.includes("scoping") || p.includes("security"));
+  const hasFieldPillar = pillars.some((p) => p.includes("field") || p.includes("discovery") || p.includes("scoping") || p.includes("delivery"));
   const hasCapstone = (t.raw.stages || []).some((s) => String(s.id || "").includes("capstone")) ||
     Boolean(t.raw.outcomes?.capstoneChecklist?.length);
 

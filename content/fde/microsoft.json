@@ -2,8 +2,8 @@
   "id": "fde-microsoft-azure-ai",
   "domain": "fde",
   "ecosystem": "Microsoft",
-  "title": "Microsoft FDE: Azure AI, Copilot & Cloud Security Delivery",
-  "lastVerified": "2026-12-11",
+  "title": "Microsoft FDE: Azure AI, Copilot & Enterprise Delivery",
+  "lastVerified": "2026-12-12",
   "stages": [
     {
       "id": "foundations",
@@ -17,41 +17,41 @@
           "url": "https://learn.microsoft.com/en-us/training/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         },
         {
           "id": "ms-foundations-git-containers",
-          "title": "Git Workflows, Entra Identity Basics, and Containers",
+          "title": "Git Workflows, Environment Config, and Container Basics",
           "provider": "GitHub Skills",
           "url": "https://skills.github.com/",
           "hours": 8,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
     {
       "id": "platform-mastery",
-      "title": "2. Microsoft Foundry, Copilot & AI Security Controls",
-      "pillar": "Platform & Security Mastery",
+      "title": "2. Azure AI & GitHub Copilot Platform Mastery",
+      "pillar": "Platform Mastery",
       "modules": [
         {
           "id": "ms-azure-ai-foundry",
-          "title": "Develop Generative AI Apps & Agents on Azure (AI-103 Path)",
+          "title": "Azure AI Models, Grounding, Agents, and Evaluation",
           "provider": "Microsoft Learn",
-          "url": "https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-apps-and-agents-developer-associate/",
-          "hours": 30,
-          "hourSource": "official",
-          "lastVerified": "2026-12-11"
+          "url": "https://learn.microsoft.com/en-us/training/browse/?terms=AI",
+          "hours": 24,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-12"
         },
         {
-          "id": "ms-cloud-ai-security",
-          "title": "End-to-End Security Controls for Cloud & AI Workloads (SC-500 Path)",
-          "provider": "Microsoft Learn",
-          "url": "https://learn.microsoft.com/en-us/credentials/certifications/cloud-and-ai-security-engineer-associate/",
-          "hours": 28,
-          "hourSource": "official",
-          "lastVerified": "2026-12-11"
+          "id": "ms-gh-copilot-workflows",
+          "title": "GitHub Copilot & Developer Workflow Acceleration",
+          "provider": "GitHub Skills",
+          "url": "https://skills.github.com/",
+          "hours": 10,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-12"
         }
       ]
     },
@@ -67,16 +67,16 @@
           "url": "https://github.com/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         },
         {
           "id": "ms-fde-client-debugging",
-          "title": "Debugging Permissions, Private Endpoints, and Latency in Client Tenants",
+          "title": "Debugging Permissions, Networking, and Latency in Customer Environments",
           "provider": "FDE Pathfinder Playbook",
           "url": "https://github.com/",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
@@ -87,92 +87,55 @@
       "modules": [
         {
           "id": "ms-capstone-pilot",
-          "title": "Build & Document an End-to-End Secured Customer AI Pilot",
+          "title": "Build & Document an End-to-End Customer AI Pilot",
           "provider": "FDE Pathfinder Capstone",
           "url": "https://github.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "AI-103",
-      "name": "Microsoft Certified: Azure AI Apps and Agents Developer Associate",
-      "issuer": "Microsoft",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "SC-500",
-      "name": "Microsoft Certified: Cloud and AI Security Engineer Associate (Cloud & Security Track)",
-      "issuer": "Microsoft",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
       "code": "GH-300",
       "name": "GitHub Copilot Certification",
       "issuer": "GitHub",
-      "status": "active",
+      "status": "verify",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-12"
     },
     {
       "code": "AB-100",
-      "name": "Microsoft Certified: Agentic AI Business Solutions Architect Expert",
+      "name": "Agentic AI / AI Solution Architect Track",
       "issuer": "Microsoft",
-      "status": "active",
-      "prerequisites": ["One qualifying associate credential such as AI-103, AI-300, AB-620, or AB-410"],
+      "status": "verify",
+      "prerequisites": ["Verify qualifying associate credential requirements on Microsoft Learn"],
       "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "SC-100",
-      "name": "Microsoft Certified: Cybersecurity Architect Expert (Security Architect Tier)",
-      "issuer": "Microsoft",
-      "status": "active",
-      "prerequisites": ["One qualifying associate credential: SC-500, SC-200, or SC-300"],
-      "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "AZ-500",
-      "name": "Microsoft Certified: Azure Security Engineer Associate",
-      "issuer": "Microsoft",
-      "status": "retired",
-      "replacedBy": "SC-500 (Cloud and AI Security Engineer Associate)",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-12"
     },
     {
       "code": "AI-102",
       "name": "Designing and Implementing a Microsoft Azure AI Solution",
       "issuer": "Microsoft",
       "status": "retired",
-      "replacedBy": "AI-103 (Azure AI Apps and Agents Developer Associate)",
+      "replacedBy": "AI-103 (verify current status on Microsoft Learn)",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-12"
     }
   ],
   "outcomes": {
     "targetRoles": [
       "Forward Deployed Engineer",
       "AI Solutions Architect",
-      "Cloud & AI Security Forward Deployed Engineer"
+      "Applied AI Implementation Engineer"
     ],
     "capstoneChecklist": [
       "Deployed working prototype solving a concrete business workflow",
-      "Architecture diagram, Entra ID/Key Vault RBAC notes, and latency/token cost table",
+      "Architecture diagram, failure/fallback notes, and latency/cost observations",
       "5-minute recorded walkthrough and deployment runbook"
     ]
   }

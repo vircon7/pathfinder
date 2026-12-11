@@ -2,47 +2,38 @@
   "id": "fde-google-cloud-ai",
   "domain": "fde",
   "ecosystem": "Google Cloud",
-  "title": "Google Cloud FDE: Gemini Enterprise, Vertex AI & Cloud Security",
-  "lastVerified": "2026-12-11",
+  "title": "Google Cloud FDE: Vertex AI & Applied Delivery",
+  "lastVerified": "2026-12-12",
   "stages": [
     {
       "id": "foundations",
-      "title": "1. Python, Cloud CLI & IAM Foundations",
+      "title": "1. Python, Cloud CLI & API Foundations",
       "pillar": "Technical Foundations",
       "modules": [
         {
           "id": "gcp-foundations-cli-api",
-          "title": "Python APIs, gcloud CLI, and Resource Hierarchy IAM",
-          "provider": "Google Cloud Skills",
-          "url": "https://cloud.google.com/learn/certification",
+          "title": "Python APIs, gcloud CLI, and Generative AI API Basics",
+          "provider": "Google Cloud Skills Boost",
+          "url": "https://www.cloudskillsboost.google/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
     {
       "id": "platform-mastery",
-      "title": "2. Gemini Agent Platform, Vertex AI & Cloud Security",
-      "pillar": "Platform & Security Mastery",
+      "title": "2. Vertex AI & Applied GenAI Workflows",
+      "pillar": "Platform Mastery",
       "modules": [
         {
           "id": "gcp-vertex-rag-agents",
-          "title": "Vertex AI / Gemini Enterprise Agent Platform, Grounding & Evals",
-          "provider": "Google Cloud Skills",
-          "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
+          "title": "Vertex AI Model Deployment, Grounding, Agents, and Evals",
+          "provider": "Google Cloud Skills Boost",
+          "url": "https://www.cloudskillsboost.google/",
           "hours": 24,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
-        },
-        {
-          "id": "gcp-security-engineer-path",
-          "title": "VPC Service Controls, BeyondCorp Zero Trust & Cloud Security",
-          "provider": "Google Cloud Skills",
-          "url": "https://cloud.google.com/learn/certification/cloud-security-engineer",
-          "hours": 22,
-          "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
@@ -58,7 +49,7 @@
           "url": "https://github.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     },
@@ -74,58 +65,31 @@
           "url": "https://github.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-12"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "GCP-CDL",
-      "name": "Google Cloud Digital Leader (Foundational)",
+      "code": "GCP-AI-CRED-VERIFY",
+      "name": "Google Cloud AI / Cloud Digital Leader Credential",
       "issuer": "Google Cloud",
-      "status": "active",
+      "status": "verify",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "GCP-PMLE",
-      "name": "Google Cloud Professional Machine Learning Engineer (AI/FDE Track)",
-      "issuer": "Google Cloud",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "GCP-PCSE",
-      "name": "Google Cloud Professional Cloud Security Engineer (Cloud & Security Track)",
-      "issuer": "Google Cloud",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
-    },
-    {
-      "code": "GCP-PCA",
-      "name": "Google Cloud Professional Cloud Architect (Infrastructure Architect Tier)",
-      "issuer": "Google Cloud",
-      "status": "active",
-      "prerequisites": [],
-      "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-12"
     }
   ],
   "outcomes": {
     "targetRoles": [
       "Forward Deployed Engineer",
       "Applied AI Engineer",
-      "Cloud Security & AI Solutions Architect"
+      "Cloud AI Solutions Architect"
     ],
     "capstoneChecklist": [
       "End-to-end prototype deployed on Google Cloud with live demo",
-      "IAM perimeter, grounding quality, latency, and cost benchmark notes",
+      "Grounding quality, latency, and cost benchmark notes",
       "Customer handoff runbook and architecture overview"
     ]
   }
