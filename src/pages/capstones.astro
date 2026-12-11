@@ -2,29 +2,32 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout title="Capstones & Portfolio Standard">
-  <h1 style="margin:0 0 0.45rem;">Capstone & Portfolio Standard</h1>
-  <p style="margin:0 0 1.5rem; color:var(--muted); max-width:68ch;">
-    Every learner track ends with a customer-style capstone project so recruiters and hiring managers can inspect real engineering work rather than only course completion checkboxes.
-  </p>
+  <div class="page-head">
+    <p class="page-eyebrow">Portfolio Standard</p>
+    <h1 class="page-title">Capstone Project Structure</h1>
+    <p class="page-lead">
+      A consistent structure for capstone repositories so hiring teams can inspect real implementation decisions, evaluation notes, and walkthroughs.
+    </p>
+  </div>
 
-  <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem; margin-bottom:1.25rem;">
-    <h2 style="margin:0 0 0.65rem; font-size:1.15rem;">What Every Capstone Repository Should Include</h2>
-    <ul style="margin:0; padding-left:1.25rem; font-size:0.92rem;">
-      <li style="margin-bottom:0.4rem;"><strong>Problem & Scope:</strong> Who the simulated customer is, the manual workflow replaced, and clear boundaries.</li>
-      <li style="margin-bottom:0.4rem;"><strong>Architecture & Data Flow:</strong> How prompts/tools/retrieval or cloud services connect, including failure fallbacks.</li>
-      <li style="margin-bottom:0.4rem;"><strong>Evaluation & Cost/Latency Notes:</strong> Test cases, observed failure modes, and approximate token/compute cost per run.</li>
-      <li><strong>Walkthrough & Runbook:</strong> Local setup steps and a short recorded demo showing end-to-end behavior.</li>
+  <section class="bento-card" style="margin-bottom: 1.25rem;">
+    <h2 style="margin: 0 0 0.75rem; font-size: 1.18rem; font-weight: 700;">Required Capstone Sections</h2>
+    <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.94rem; color: var(--text-secondary); display: grid; gap: 0.5rem;">
+      <li><strong>Problem &amp; Scope:</strong> Target workflow, in-scope deliverables, and explicit non-goals.</li>
+      <li><strong>Architecture &amp; Data Flow:</strong> System components, external tools/APIs, and fallback behavior.</li>
+      <li><strong>Evaluation &amp; Cost/Latency Notes:</strong> Test results, failure modes observed, and approximate run cost/latency.</li>
+      <li><strong>Runbook &amp; Walkthrough:</strong> Setup instructions and a short recorded end-to-end demo.</li>
     </ul>
   </section>
 
-  <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
-    <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">Starter Capstone README Outline</h2>
-    <pre style="margin:0; padding:1rem; border-radius:0.5rem; background:var(--bg); border:1px solid var(--border); overflow-x:auto; font-size:0.84rem;"># [Project Title] — FDE Capstone
+  <section class="bento-card">
+    <h2 style="margin: 0 0 0.65rem; font-size: 1.18rem; font-weight: 700;">Starter README Template</h2>
+    <pre style="margin: 0; padding: 1.1rem; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border); overflow-x: auto; font-size: 0.84rem; line-height: 1.55;"># [Project Title] — Capstone
 
-## 1. Customer Scenario & Goal
+## 1. Problem &amp; Scope
 ## 2. Architecture Overview
-## 3. Setup & Local Run Instructions
-## 4. Evals, Guardrails & Failure Handling
-## 5. Demo Link & Lessons Learned</pre>
+## 3. Setup &amp; Local Run Steps
+## 4. Evaluations, Fallbacks &amp; Cost/Latency Notes
+## 5. Walkthrough &amp; Handoff Notes</pre>
   </section>
 </BaseLayout>

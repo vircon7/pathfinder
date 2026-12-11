@@ -5,18 +5,21 @@ import { getBrand } from "../lib/content";
 const brand = getBrand();
 ---
 <BaseLayout title="Privacy & Neutrality Notice">
-  <h1 style="margin:0 0 0.5rem;">Privacy & Neutrality Notice</h1>
-  <p style="margin:0 0 1.25rem; color:var(--muted);">{brand.disclaimer}</p>
+  <div class="page-head">
+    <p class="page-eyebrow">Privacy &amp; Neutrality</p>
+    <h1 class="page-title">How Data &amp; Content Are Handled</h1>
+    <p class="page-lead">{brand.disclaimer}</p>
+  </div>
 
-  <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem; display:grid; gap:0.85rem; font-size:0.92rem;">
+  <div class="bento-card" style="display: grid; gap: 1rem; font-size: 0.94rem; color: var(--text-secondary);">
     <div>
-      <strong>1. Local-First & Minimal Data:</strong> Module completion, weekly hours, and certification tracking work in your browser's local storage first. If you sign in with OAuth via Supabase, only your account identifier and progress rows are synced.
+      <strong style="color: var(--text-primary);">Local-First Progress:</strong> Module completion, weekly pace, and certification status are stored in browser local storage by default.
     </div>
     <div>
-      <strong>2. No Ad or Credential Resale:</strong> This learning hub is free and non-profit in intent. We do not sell learner data or claim official vendor certification authority.
+      <strong style="color: var(--text-primary);">Optional OAuth Sync:</strong> Signing in via Supabase syncs only your account identifier and progress rows across devices.
     </div>
     <div>
-      <strong>3. Data Control:</strong> You can clear browser storage anytime or request account/data removal from the project maintainer repository.
+      <strong style="color: var(--text-primary);">Non-Affiliated Open Hub:</strong> Course links, hour estimates, and exam notes are community-curated and do not represent official hiring or certification guarantees.
     </div>
-  </section>
+  </div>
 </BaseLayout>

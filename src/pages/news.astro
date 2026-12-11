@@ -5,21 +5,23 @@ import { getIndustryNews } from "../lib/content";
 const feed = getIndustryNews();
 const categories = [...new Set(feed.items.map((i) => i.category))];
 ---
-<BaseLayout title="AI, Cloud & Quantum Industry News Radar">
-  <section style="background:var(--navy); color:#f8fafc; padding:2rem; border-radius:0.85rem; margin-bottom:1.5rem; border:1px solid #1e293b;">
-    <p style="text-transform:uppercase; letter-spacing:0.08em; font-size:0.78rem; color:var(--accent); margin:0 0 0.45rem;">
-      Learner Industry Briefing · Updated {feed.lastUpdated}
+<BaseLayout title="Industry News">
+  <div class="page-head">
+    <p class="page-eyebrow">Industry Briefings</p>
+    <h1 class="page-title">AI, Cloud &amp; Platform Updates</h1>
+    <p class="page-lead">
+      Concise briefings on model releases, lifecycle changes, agent interoperability standards, and certification updates across major ecosystems.
     </p>
-    <h1 style="margin:0 0 0.6rem; font-size:1.85rem;">What NVIDIA, Microsoft, Google, Claude & OpenAI Are Building</h1>
-    <p style="margin:0; color:#cbd5e1; max-width:68ch; font-size:0.95rem;">
-      Curated engineering updates—new model releases, API deprecations, agent interoperability protocols (MCP & A2A), and certification refreshes—translated into practical takeaways for learners.
-    </p>
-  </section>
+    <div class="meta-row mono" style="margin-top: 1rem;">
+      <span>{feed.items.length} briefings</span>
+      <span>Last updated {feed.lastUpdated}</span>
+    </div>
+  </div>
 
-  <div style="margin-bottom:1.25rem; padding:1rem 1.25rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem;">
-    <label style="font-size:0.88rem; font-weight:600;">
-      Filter by Topic:
-      <select id="news-cat-filter" style="margin-left:0.45rem; padding:0.35rem 0.55rem; border-radius:0.4rem; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+  <div class="bento-card" style="padding: 1.1rem 1.4rem; margin-bottom: 1.5rem;">
+    <label style="font-size: 0.88rem; font-weight: 600;">
+      Topic Filter:
+      <select id="news-cat-filter" style="margin-left: 0.45rem; padding: 0.4rem 0.65rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary);">
         <option value="all">All Topics ({feed.items.length})</option>
         {categories.map((cat) => (
           <option value={cat}>{cat}</option>
@@ -28,20 +30,21 @@ const categories = [...new Set(feed.items.map((i) => i.category))];
     </label>
   </div>
 
-  <div style="display:grid; gap:1rem;">
+  <div style="display: grid; gap: 1.1rem;">
     {feed.items.map((item) => (
-      <article class="news-card" data-category={item.category} style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;">
-          <span style="font-size:0.8rem; font-weight:700; color:var(--accent);">{item.vendor}</span>
-          <span style="font-size:0.78rem; color:var(--muted);">{item.category} · {item.date}</span>
+      <article class="bento-card news-card" data-category={item.category} style="padding: 1.6rem;">
+        <div class="meta-row mono" style="margin-bottom: 0.4rem;">
+          <span style="color: var(--accent); font-weight: 600;">{item.vendor}</span>
+          <span>{item.category}</span>
+          <span>{item.date}</span>
         </div>
-        <h2 style="margin:0 0 0.5rem; font-size:1.18rem;">{item.title}</h2>
-        <p style="margin:0 0 0.75rem; font-size:0.92rem; color:var(--text);">{item.summary}</p>
-        <div style="padding:0.75rem 0.9rem; border-radius:0.5rem; background:var(--bg); border:1px solid var(--border); font-size:0.86rem; margin-bottom:0.75rem;">
-          <strong>Why it matters for your learning path:</strong> {item.whyItMattersForLearners}
+        <h2 style="margin: 0 0 0.55rem; font-size: 1.2rem; font-weight: 700; line-height: 1.32;">{item.title}</h2>
+        <p style="margin: 0 0 1rem; font-size: 0.94rem; color: var(--text-secondary);">{item.summary}</p>
+        <div style="padding: 0.85rem 1rem; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border); font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          <strong>Learner Takeaway:</strong> {item.whyItMattersForLearners}
         </div>
-        <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" style="font-size:0.86rem; font-weight:600;">
-          Read Official Documentation / Source ↗
+        <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" style="font-size: 0.88rem; font-weight: 600;">
+          Read source documentation ↗
         </a>
       </article>
     ))}

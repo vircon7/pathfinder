@@ -23,28 +23,26 @@ const ecosystems = [...new Set(allCerts.map((c) => c.ecosystem))];
 const retiredCount = allCerts.filter((c) => c.status === "retired").length;
 const verifyCount = allCerts.filter((c) => c.status === "verify").length;
 ---
-<BaseLayout title="Certification Radar & Exam Readiness">
-  <section style="background:var(--navy); color:#f8fafc; padding:2rem; border-radius:0.85rem; margin-bottom:1.5rem; border:1px solid #1e293b;">
-    <p style="text-transform:uppercase; letter-spacing:0.08em; font-size:0.78rem; color:var(--accent); margin:0 0 0.45rem;">
-      Certification Radar · Community-Verified Status
+<BaseLayout title="Certification Radar">
+  <div class="page-head">
+    <p class="page-eyebrow">Certification Radar</p>
+    <h1 class="page-title">Credential Status, Retirements &amp; Readiness</h1>
+    <p class="page-lead">
+      Review mapped credentials across tracks, check retirement/replacement notes before booking exams, and log your personal status locally or via OAuth sync.
     </p>
-    <h1 style="margin:0 0 0.6rem; font-size:1.85rem;">Certification Status, Retirements & Exam Readiness</h1>
-    <p style="margin:0; color:#cbd5e1; max-width:68ch; font-size:0.95rem;">
-      Cloud and AI exams change frequently. Track active credentials, spot retired exam codes and their replacements before booking, and log your personal exam status locally or via OAuth sync.
-    </p>
-    <div style="display:flex; flex-wrap:wrap; gap:1.5rem; margin-top:1.25rem; padding-top:1rem; border-top:1px solid #1e293b; font-size:0.88rem;">
-      <span><strong>{allCerts.length}</strong> Tracked Credentials</span>
-      <span><strong>{retiredCount}</strong> Retired / Replaced</span>
-      <span><strong>{verifyCount}</strong> Pending Live Portal Verification</span>
+    <div class="meta-row mono" style="margin-top: 1rem;">
+      <span>{allCerts.length} credentials</span>
+      <span>{retiredCount} retired</span>
+      <span>{verifyCount} pending verification</span>
     </div>
-  </section>
+  </div>
 
   <AuthPanel />
 
-  <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-bottom:1.25rem; padding:1rem 1.25rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem;">
-    <label style="font-size:0.88rem; font-weight:600;">
+  <div class="bento-card" style="padding: 1.15rem 1.4rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
+    <label style="font-size: 0.88rem; font-weight: 600;">
       Ecosystem:
-      <select id="filter-eco" style="margin-left:0.4rem; padding:0.35rem 0.5rem; border-radius:0.4rem; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+      <select id="filter-eco" style="margin-left: 0.45rem; padding: 0.4rem 0.65rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary);">
         <option value="all">All Ecosystems</option>
         {ecosystems.map((eco) => (
           <option value={eco}>{eco}</option>
@@ -52,111 +50,73 @@ const verifyCount = allCerts.filter((c) => c.status === "verify").length;
       </select>
     </label>
 
-    <label style="font-size:0.88rem; font-weight:600;">
+    <label style="font-size: 0.88rem; font-weight: 600;">
       Status:
-      <select id="filter-status" style="margin-left:0.4rem; padding:0.35rem 0.5rem; border-radius:0.4rem; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+      <select id="filter-status" style="margin-left: 0.45rem; padding: 0.4rem 0.65rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary);">
         <option value="all">All Statuses</option>
         <option value="active">Active</option>
         <option value="beta">Beta</option>
-        <option value="verify">Verify on Vendor Portal</option>
+        <option value="verify">Verify</option>
         <option value="retired">Retired</option>
       </select>
     </label>
   </div>
 
-  <div id="cert-list" style="display:grid; gap:1rem;">
+  <div id="cert-list" style="display: grid; gap: 1rem;">
     {allCerts.map((cert) => (
       <article
-        class="cert-card"
+        class="bento-card cert-card"
         data-ecosystem={cert.ecosystem}
         data-status={cert.status}
-        style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;"
+        style="padding: 1.5rem;"
       >
-        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.75rem;">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem;">
           <div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.3rem;">
-              <span style="font-size:0.8rem; font-weight:700; color:var(--accent);">{cert.ecosystem}</span>
-              <span style="font-size:0.78rem; color:var(--muted);">· Issuer: {cert.issuer}</span>
-              <span
-                class={`status-pill status-${cert.status}`}
-                style="font-size:0.74rem; font-weight:700; padding:0.15rem 0.55rem; border-radius:999px; text-transform:uppercase; border:1px solid var(--border);"
-              >
-                {cert.status}
-              </span>
-              <span style="font-size:0.76rem; color:var(--muted);">
-                {cert.required ? "Required" : "Optional"}
-              </span>
+            <div class="meta-row mono" style="margin-bottom: 0.35rem;">
+              <span style="color: var(--accent); font-weight: 600;">{cert.ecosystem}</span>
+              <span>Issuer: {cert.issuer}</span>
+              <span>Status: {cert.status.toUpperCase()}</span>
+              <span>{cert.required ? "Required" : "Optional"}</span>
             </div>
-            <h2 style="margin:0; font-size:1.18rem;">
-              {cert.code} — {cert.name}
+            <h2 style="margin: 0; font-size: 1.18rem; font-weight: 700;">
+              <span class="mono" style="color: var(--accent);">{cert.code}</span> — {cert.name}
             </h2>
           </div>
 
-          <div style="display:flex; align-items:center; gap:0.5rem;">
-            <label style="font-size:0.83rem; color:var(--muted);">
-              My Status:
-              <select
-                class="cert-progress-select"
-                data-cert-code={cert.code}
-                style="margin-left:0.35rem; padding:0.35rem 0.5rem; border-radius:0.4rem; border:1px solid var(--border); background:var(--bg); color:var(--text);"
-              >
-                <option value="none">Not Started</option>
-                <option value="planned">Planned</option>
-                <option value="scheduled">Exam Scheduled</option>
-                <option value="passed">Passed</option>
-              </select>
-            </label>
-          </div>
+          <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-secondary);">
+            My Status:
+            <select
+              class="cert-progress-select"
+              data-cert-code={cert.code}
+              style="margin-left: 0.4rem; padding: 0.38rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary);"
+            >
+              <option value="none">Not Started</option>
+              <option value="planned">Planned</option>
+              <option value="scheduled">Exam Scheduled</option>
+              <option value="passed">Passed</option>
+            </select>
+          </label>
         </div>
 
         {cert.replacedBy && (
-          <div style="margin-top:0.85rem; padding:0.7rem 0.9rem; border-radius:0.5rem; background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.35); font-size:0.88rem;">
-            <strong>Retirement / Replacement Notice:</strong> {cert.replacedBy}
+          <div style="margin-top: 0.95rem; padding: 0.8rem 1rem; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border-strong); font-size: 0.88rem; color: var(--text-secondary);">
+            <strong>Replacement Note:</strong> {cert.replacedBy}
           </div>
         )}
 
-        <div style="margin-top:0.85rem; font-size:0.86rem; color:var(--muted); display:grid; gap:0.3rem;">
-          <div>
+        <div class="meta-row" style="margin-top: 0.95rem; padding-top: 0.85rem; border-top: 1px solid var(--border);">
+          <span>
             <strong>Prerequisites:</strong>{" "}
             {cert.prerequisites && cert.prerequisites.length > 0
               ? cert.prerequisites.join("; ")
-              : "None listed (confirm on official vendor exam page)"}
-          </div>
-          <div>
-            <strong>Last Verified:</strong> {cert.lastVerified} ·{" "}
-            <a href={`/tracks/${cert.trackSlug}`}>View in {cert.trackTitle} →</a>
-          </div>
+              : "None listed"}
+          </span>
+          <span class="mono">Verified {cert.lastVerified}</span>
+          <a href={`/tracks/${cert.trackSlug}`} style="font-weight: 600;">View in {cert.trackTitle} →</a>
         </div>
       </article>
     ))}
   </div>
-
-  <section style="margin-top:2rem; background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
-    <h2 style="margin:0 0 0.65rem; font-size:1.15rem;">Before Booking Any Vendor Exam</h2>
-    <ul style="margin:0; padding-left:1.25rem; font-size:0.9rem; color:var(--muted);">
-      <li style="margin-bottom:0.35rem;">Confirm the exact exam code, retirement date, and language availability directly on the official vendor portal (Microsoft Learn, Google Cloud, AWS Skill Builder, Anthropic, or OpenAI).</li>
-      <li style="margin-bottom:0.35rem;">Verify government ID name-matching rules and run the Pearson VUE / PSI system test at least 48 hours before an online proctored session.</li>
-      <li>Check whether your employer, university, or vendor virtual training day offers a free or discounted exam voucher before paying full price.</li>
-    </ul>
-  </section>
-
-  <style>
-    .status-retired {
-      background: rgba(239, 68, 68, 0.14);
-      color: #ef4444;
-      border-color: rgba(239, 68, 68, 0.4) !important;
-    }
-    .status-verify {
-      background: rgba(245, 158, 11, 0.14);
-      color: #d97706;
-      border-color: rgba(245, 158, 11, 0.4) !important;
-    }
-    .status-active {
-      background: rgba(16, 185, 129, 0.14);
-      color: #10b981;
-      border-color: rgba(16, 185, 129, 0.4) !important;
-    }
-  </style>
 
   <script>
     import { getLocalCertMap, setCertStageCloud, type LearnerCertStage } from "../lib/supabaseClient";

@@ -36,59 +36,77 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
       :root {
         --bg-primary: #ffffff;
         --bg-secondary: #f5f5f7;
-        --bg-tertiary: #fbfbfd;
         --surface: #ffffff;
-        --text-primary: #1d1d1f;
-        --text-secondary: #424245;
-        --text-muted: #6e6e73;
-        --border: rgba(0, 0, 0, 0.08);
-        --border-strong: rgba(0, 0, 0, 0.16);
+        --surface-muted: #f9fafb;
+        --text-primary: #111827;
+        --text-secondary: #374151;
+        --text-muted: #6b7280;
+        --border: #e5e7eb;
+        --border-strong: #d1d5db;
         --accent: #0071e3;
-        --accent-hover: #0077ed;
+        --accent-hover: #0062c4;
         --accent-soft: rgba(0, 113, 227, 0.08);
-        --nav-bg: rgba(255, 255, 255, 0.78);
-        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.08);
-        --radius-lg: 20px;
-        --radius-md: 12px;
+        --nav-bg: rgba(255, 255, 255, 0.84);
+        --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+        --shadow-md: 0 12px 28px -12px rgba(17, 24, 39, 0.12);
+        --radius-card: 16px;
+        --radius-item: 10px;
       }
 
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) {
           --bg-primary: #000000;
           --bg-secondary: #111215;
-          --bg-tertiary: #16181d;
-          --surface: #16181d;
-          --text-primary: #f5f5f7;
-          --text-secondary: #d2d2d7;
-          --text-muted: #86868b;
-          --border: rgba(255, 255, 255, 0.1);
-          --border-strong: rgba(255, 255, 255, 0.2);
+          --surface: #14171f;
+          --surface-muted: #191d27;
+          --text-primary: #f9fafb;
+          --text-secondary: #d1d5db;
+          --text-muted: #9ca3af;
+          --border: #1f2937;
+          --border-strong: #374151;
           --accent: #2997ff;
-          --accent-hover: #47a6ff;
+          --accent-hover: #4ba9ff;
           --accent-soft: rgba(41, 151, 255, 0.14);
-          --nav-bg: rgba(0, 0, 0, 0.78);
-          --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-          --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.65);
+          --nav-bg: rgba(0, 0, 0, 0.82);
+          --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+          --shadow-md: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
         }
       }
 
       :root[data-theme="dark"] {
         --bg-primary: #000000;
         --bg-secondary: #111215;
-        --bg-tertiary: #16181d;
-        --surface: #16181d;
-        --text-primary: #f5f5f7;
-        --text-secondary: #d2d2d7;
-        --text-muted: #86868b;
-        --border: rgba(255, 255, 255, 0.1);
-        --border-strong: rgba(255, 255, 255, 0.2);
+        --surface: #14171f;
+        --surface-muted: #191d27;
+        --text-primary: #f9fafb;
+        --text-secondary: #d1d5db;
+        --text-muted: #9ca3af;
+        --border: #1f2937;
+        --border-strong: #374151;
         --accent: #2997ff;
-        --accent-hover: #47a6ff;
+        --accent-hover: #4ba9ff;
         --accent-soft: rgba(41, 151, 255, 0.14);
-        --nav-bg: rgba(0, 0, 0, 0.78);
-        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
-        --shadow-md: 0 16px 40px rgba(0, 0, 0, 0.65);
+        --nav-bg: rgba(0, 0, 0, 0.82);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+        --shadow-md: 0 16px 36px -14px rgba(0, 0, 0, 0.75);
+      }
+
+      :root[data-theme="light"] {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f5f5f7;
+        --surface: #ffffff;
+        --surface-muted: #f9fafb;
+        --text-primary: #111827;
+        --text-secondary: #374151;
+        --text-muted: #6b7280;
+        --border: #e5e7eb;
+        --border-strong: #d1d5db;
+        --accent: #0071e3;
+        --accent-hover: #0062c4;
+        --accent-soft: rgba(0, 113, 227, 0.08);
+        --nav-bg: rgba(255, 255, 255, 0.84);
+        --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+        --shadow-md: 0 12px 28px -12px rgba(17, 24, 39, 0.12);
       }
 
       *, *::before, *::after { box-sizing: border-box; }
@@ -100,9 +118,8 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
         background: var(--bg-primary);
         color: var(--text-primary);
         font-size: 16px;
-        line-height: 1.58;
+        line-height: 1.6;
         -webkit-font-smoothing: antialiased;
-        text-rendering: optimizeLegibility;
       }
 
       code, pre, .mono {
@@ -112,7 +129,6 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
       a { color: var(--accent); text-decoration: none; }
       a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-      /* Apple-style Translucent Global Bar */
       .global-nav {
         position: sticky;
         top: 0;
@@ -124,13 +140,14 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
       }
 
       .global-nav-inner {
-        max-width: 1200px;
+        max-width: 1180px;
         margin: 0 auto;
-        height: 52px;
-        padding: 0 1.5rem;
+        min-height: 54px;
+        padding: 0.45rem 1.5rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        flex-wrap: wrap;
         gap: 1rem;
       }
 
@@ -140,40 +157,35 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
         gap: 0.6rem;
         color: var(--text-primary);
         font-weight: 700;
-        font-size: 0.95rem;
-        letter-spacing: -0.015em;
+        font-size: 0.96rem;
       }
-      .brand-mark:hover { text-decoration: none; opacity: 0.85; }
+      .brand-mark:hover { text-decoration: none; opacity: 0.88; }
 
       .brand-icon {
-        width: 24px;
-        height: 24px;
-        border-radius: 6px;
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
         display: inline-grid;
         place-items: center;
         background: var(--text-primary);
         color: var(--bg-primary);
-        font-size: 0.7rem;
+        font-size: 0.72rem;
         font-weight: 800;
       }
 
       .nav-list {
         display: flex;
         align-items: center;
-        gap: 0.2rem;
-        overflow-x: auto;
-        scrollbar-width: none;
+        flex-wrap: wrap;
+        gap: 0.25rem;
       }
-      .nav-list::-webkit-scrollbar { display: none; }
 
       .nav-link {
         color: var(--text-secondary);
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         font-weight: 500;
-        padding: 0.35rem 0.68rem;
+        padding: 0.36rem 0.7rem;
         border-radius: 999px;
-        white-space: nowrap;
-        transition: color 0.15s ease, background-color 0.15s ease;
       }
       .nav-link:hover {
         color: var(--text-primary);
@@ -183,46 +195,109 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
 
       .theme-pill {
         appearance: none;
-        background: transparent;
-        color: var(--text-muted);
+        background: var(--surface);
+        color: var(--text-secondary);
         border: 1px solid var(--border-strong);
         border-radius: 999px;
-        padding: 0.25rem 0.65rem;
-        font-size: 0.75rem;
+        padding: 0.28rem 0.72rem;
+        font-size: 0.76rem;
         font-weight: 600;
         cursor: pointer;
-        white-space: nowrap;
       }
       .theme-pill:hover { color: var(--text-primary); }
 
-      /* Layout Containers */
       .wrap {
-        max-width: 1200px;
+        max-width: 1180px;
         margin: 0 auto;
         padding: 0 1.5rem;
       }
 
       .standard-main {
-        max-width: 1200px;
+        max-width: 1180px;
         margin: 0 auto;
-        padding: 3rem 1.5rem 6rem;
+        padding: 3rem 1.5rem 5.5rem;
       }
 
-      /* Buttons */
+      .page-head {
+        margin-bottom: 2.25rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .page-eyebrow {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.76rem;
+        font-weight: 600;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin: 0 0 0.45rem;
+      }
+      .page-title {
+        margin: 0 0 0.55rem;
+        font-size: clamp(1.85rem, 3.6vw, 2.6rem);
+        font-weight: 800;
+        line-height: 1.14;
+        letter-spacing: -0.025em;
+      }
+      .page-lead {
+        margin: 0;
+        max-width: 68ch;
+        font-size: 1rem;
+        color: var(--text-secondary);
+        line-height: 1.65;
+      }
+
+      .section-head {
+        margin-bottom: 1.35rem;
+      }
+      .section-title {
+        margin: 0 0 0.35rem;
+        font-size: clamp(1.4rem, 2.6vw, 1.85rem);
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+      }
+      .section-desc {
+        margin: 0;
+        max-width: 68ch;
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+      }
+
+      .bento-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 1.65rem;
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+      .bento-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+        border-color: var(--border-strong);
+      }
+
+      .meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+        font-size: 0.84rem;
+        color: var(--text-muted);
+      }
+
       .pill-primary {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         gap: 0.4rem;
-        padding: 0.72rem 1.4rem;
+        padding: 0.68rem 1.35rem;
         border-radius: 999px;
         background: var(--accent);
         color: #ffffff;
         font-weight: 600;
-        font-size: 0.92rem;
+        font-size: 0.9rem;
         border: none;
         cursor: pointer;
-        transition: background-color 0.15s ease, transform 0.15s ease;
       }
       .pill-primary:hover { background: var(--accent-hover); text-decoration: none; }
 
@@ -231,57 +306,40 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
         align-items: center;
         justify-content: center;
         gap: 0.4rem;
-        padding: 0.7rem 1.35rem;
+        padding: 0.66rem 1.3rem;
         border-radius: 999px;
-        background: transparent;
-        color: var(--accent);
-        font-weight: 600;
-        font-size: 0.92rem;
-        border: 1px solid var(--accent);
-        cursor: pointer;
-        transition: background-color 0.15s ease;
-      }
-      .pill-secondary:hover { background: var(--accent-soft); text-decoration: none; }
-
-      /* Bento & Content Cards */
-      .bento-card {
         background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        padding: 1.75rem;
-        box-shadow: var(--shadow-sm);
-        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 1px solid var(--border-strong);
+        cursor: pointer;
       }
-      .bento-card:hover {
-        transform: translateY(-3px);
-        box-shadow: var(--shadow-md);
-        border-color: var(--border-strong);
-      }
+      .pill-secondary:hover { background: var(--bg-secondary); text-decoration: none; }
 
-      /* Apple-style Multi-Column Footer */
       .site-footer {
         background: var(--bg-secondary);
         border-top: 1px solid var(--border);
         color: var(--text-muted);
-        font-size: 0.8rem;
+        font-size: 0.82rem;
       }
       .footer-wrap {
-        max-width: 1200px;
+        max-width: 1180px;
         margin: 0 auto;
         padding: 2.5rem 1.5rem 3rem;
       }
       .footer-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
         gap: 1.75rem;
         padding-bottom: 1.75rem;
         border-bottom: 1px solid var(--border);
         margin-bottom: 1.25rem;
       }
       .footer-col h4 {
-        margin: 0 0 0.6rem;
-        font-size: 0.78rem;
-        font-weight: 600;
+        margin: 0 0 0.65rem;
+        font-size: 0.8rem;
+        font-weight: 700;
         color: var(--text-primary);
       }
       .footer-col ul {
@@ -289,7 +347,7 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
         margin: 0;
         padding: 0;
         display: grid;
-        gap: 0.42rem;
+        gap: 0.45rem;
       }
       .footer-col a { color: var(--text-muted); }
       .footer-col a:hover { color: var(--text-primary); }
@@ -311,7 +369,7 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
           <span>{brand.name}</span>
         </a>
 
-        <div style="display:flex; align-items:center; gap:0.75rem; min-width:0;">
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.75rem;">
           <nav class="nav-list" aria-label="Global Navigation">
             <a href="/" class="nav-link">Overview</a>
             <a href="/start-here" class="nav-link">Compass</a>
@@ -322,7 +380,7 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
             <a href="/dashboard" class="nav-link">Dashboard</a>
           </nav>
           <button type="button" id="theme-toggle" class="theme-pill" aria-label="Switch color theme">
-            Auto
+            Theme: Auto
           </button>
         </div>
       </div>
@@ -342,7 +400,7 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
       <div class="footer-wrap">
         <div class="footer-grid">
           <div class="footer-col">
-            <h4>Learning Tracks</h4>
+            <h4>Learning Paths</h4>
             <ul>
               <li><a href="/tracks/microsoft">Microsoft FDE</a></li>
               <li><a href="/tracks/google-cloud">Google Cloud FDE</a></li>
@@ -371,13 +429,12 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
           </div>
         </div>
         <p style="margin:0 0 0.4rem; line-height:1.55;">{brand.disclaimer}</p>
-        <p style="margin:0;">{brand.name} · Open-source community learning platform.</p>
+        <p style="margin:0;">{brand.name} · Free, open-source community hub.</p>
       </div>
     </footer>
 
     <script>
       const modes = ["system", "light", "dark"];
-      const labels: Record<string, string> = { system: "Auto", light: "Light", dark: "Dark" };
       const btn = document.getElementById("theme-toggle");
 
       function setMode(mode: string) {
@@ -387,7 +444,8 @@ const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
           document.documentElement.removeAttribute("data-theme");
         }
         localStorage.setItem("fde_pathfinder_theme_v1", mode);
-        if (btn) btn.textContent = labels[mode] || "Auto";
+        const label = mode[0].toUpperCase() + mode.slice(1);
+        if (btn) btn.textContent = `Theme: ${label}`;
       }
 
       const initial = localStorage.getItem("fde_pathfinder_theme_v1") || "system";

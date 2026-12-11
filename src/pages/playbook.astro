@@ -2,30 +2,36 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout title="FDE Field Playbook">
-  <h1 style="margin:0 0 0.45rem;">Forward Deployed Engineer Field Playbook</h1>
-  <p style="margin:0 0 1.5rem; color:var(--muted); max-width:68ch;">
-    Vendor certifications verify platform knowledge. Forward Deployed Engineer roles also test how you work with real customers, scope ambiguous problems, run live demos, and debug production issues under time pressure.
-  </p>
+  <div class="page-head">
+    <p class="page-eyebrow">Field Playbook</p>
+    <h1 class="page-title">Forward Deployed Engineer Practices</h1>
+    <p class="page-lead">
+      Practical field workflows for customer discovery, 2-week proof-of-concept scoping, live demonstrations, and troubleshooting in client environments.
+    </p>
+  </div>
 
-  <div style="display:grid; gap:1.15rem;">
-    <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
-      <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">1. Customer Discovery & Problem Framing</h2>
-      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
-        Start with the business metric and workflow bottleneck—not the model name. Clarify data sensitivity, latency budgets, human-in-the-loop checkpoints, and what "success after 2 weeks" looks like for the team.
+  <div style="display: grid; gap: 1.15rem;">
+    <section class="bento-card">
+      <div class="mono" style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">01 · DISCOVERY</div>
+      <h2 style="margin: 0 0 0.45rem; font-size: 1.18rem; font-weight: 700;">Customer Discovery &amp; Problem Framing</h2>
+      <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary);">
+        Anchor every conversation on the target business workflow, data sensitivity rules, latency expectations, and human-in-the-loop review points before proposing an architecture.
       </p>
     </section>
 
-    <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
-      <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">2. Scoping a 2-Week Proof of Concept (POC)</h2>
-      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
-        Write down explicit in-scope workflows, non-goals, required sample data/credentials, and exit criteria before writing application code. Keep scope tight so you ship a working slice early.
+    <section class="bento-card">
+      <div class="mono" style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">02 · POC SCOPING</div>
+      <h2 style="margin: 0 0 0.45rem; font-size: 1.18rem; font-weight: 700;">Scoping a 2-Week Proof of Concept</h2>
+      <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary);">
+        Document explicit in-scope scenarios, non-goals, test data requirements, and completion criteria upfront so stakeholders share a clear expectation of what the pilot proves.
       </p>
     </section>
 
-    <section style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.35rem;">
-      <h2 style="margin:0 0 0.5rem; font-size:1.15rem;">3. Live Demos & Client Environment Debugging</h2>
-      <p style="margin:0; color:var(--muted); font-size:0.92rem;">
-        Prepare deterministic fallback fixtures in case live APIs or customer VPNs stall during a demo. When debugging in a customer environment, isolate variables systematically: auth/permissions → network/firewall → payload/schema → model/tool behavior.
+    <section class="bento-card">
+      <div class="mono" style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">03 · FIELD DELIVERY</div>
+      <h2 style="margin: 0 0 0.45rem; font-size: 1.18rem; font-weight: 700;">Live Demos &amp; Client Environment Debugging</h2>
+      <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary);">
+        Keep deterministic sample fixtures ready for live walkthroughs, and isolate client issues methodically across identity/permissions, network/firewall access, request payloads, and model responses.
       </p>
     </section>
   </div>

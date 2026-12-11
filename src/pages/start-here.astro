@@ -4,43 +4,44 @@ import { getAllTracks } from "../lib/content";
 
 const tracks = getAllTracks();
 ---
-<BaseLayout title="Start Here · Career Compass">
-  <h1 style="margin:0 0 0.45rem;">Start Here: Choose Your FDE Path</h1>
-  <p style="margin:0 0 1.5rem; color:var(--muted); max-width:68ch;">
-    Forward Deployed Engineers combine software/cloud engineering with customer discovery, rapid prototyping, and live troubleshooting. Answer three quick questions to pick an ecosystem track and estimate your timeline.
-  </p>
+<BaseLayout title="Career Compass">
+  <div class="page-head">
+    <p class="page-eyebrow">Career Compass</p>
+    <h1 class="page-title">Select Your Starting Path &amp; Weekly Pace</h1>
+    <p class="page-lead">
+      Choose your current background, target ecosystem, and weekly study hours to estimate completion weeks and jump straight into a track.
+    </p>
+  </div>
 
-  <div style="background:var(--card); border:1px solid var(--border); border-radius:0.8rem; padding:1.5rem; display:grid; gap:1rem;">
-    <label style="display:grid; gap:0.35rem; font-weight:600;">
-      1. Your current background
-      <select id="bg-select" style="padding:0.55rem; border-radius:0.45rem; border:1px solid var(--border); background:var(--bg); color:var(--text);">
-        <option value="student">Student / New to AI & Cloud</option>
+  <div class="bento-card" style="display: grid; gap: 1.15rem; max-width: 780px;">
+    <label style="display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.92rem;">
+      1. Background
+      <select id="bg-select" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary); font-size: 0.92rem;">
+        <option value="student">Student / New to AI &amp; Cloud</option>
         <option value="developer">Software Developer (APIs, Git, coding)</option>
-        <option value="infra">Cloud / Infra / Platform Engineer</option>
+        <option value="infra">Cloud / Infrastructure Engineer</option>
         <option value="career-switcher">Working Professional / Career Switcher</option>
       </select>
     </label>
 
-    <label style="display:grid; gap:0.35rem; font-weight:600;">
-      2. Primary AI / Cloud ecosystem you want to target first
-      <select id="track-select" style="padding:0.55rem; border-radius:0.45rem; border:1px solid var(--border); background:var(--bg); color:var(--text);">
+    <label style="display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.92rem;">
+      2. Target Ecosystem Path
+      <select id="track-select" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary); font-size: 0.92rem;">
         {tracks.map((t) => (
           <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem}>{t.title} ({t.totalHours}h)</option>
         ))}
       </select>
     </label>
 
-    <label style="display:grid; gap:0.35rem; font-weight:600;">
-      3. Hours per week you can study consistently
-      <input id="pace-input" type="number" min="2" max="50" value="8" style="max-width:140px; padding:0.5rem; border-radius:0.45rem; border:1px solid var(--border); background:var(--bg); color:var(--text);" />
+    <label style="display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.92rem;">
+      3. Weekly Study Hours
+      <input id="pace-input" type="number" min="1" max="60" value="8" class="mono" style="max-width: 140px; padding: 0.55rem 0.75rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary); font-size: 0.92rem;" />
     </label>
 
-    <div id="recommendation-box" style="margin-top:0.5rem; padding:1.15rem; border-radius:0.65rem; background:var(--bg); border:1px solid var(--border);">
-      <strong style="display:block; margin-bottom:0.3rem; color:var(--accent);">Recommended Starting Plan</strong>
-      <p id="rec-text" style="margin:0 0 0.85rem; font-size:0.92rem;"></p>
-      <a id="rec-link" href="/tracks/microsoft" style="display:inline-block; padding:0.5rem 0.95rem; border-radius:0.45rem; background:var(--accent); color:#04101f; font-weight:700; font-size:0.88rem;">
-        Launch Selected Track →
-      </a>
+    <div style="margin-top: 0.4rem; padding: 1.25rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border);">
+      <div class="mono" style="font-size: 0.75rem; font-weight: 600; color: var(--accent); margin-bottom: 0.3rem;">RECOMMENDED PLAN</div>
+      <p id="rec-text" style="margin: 0 0 1rem; font-size: 0.94rem; color: var(--text-secondary);"></p>
+      <a id="rec-link" href="/tracks/microsoft" class="pill-primary">Open Track →</a>
     </div>
   </div>
 
@@ -51,11 +52,11 @@ const tracks = getAllTracks();
     const recText = document.getElementById("rec-text");
     const recLink = document.getElementById("rec-link") as HTMLAnchorElement | null;
 
-    const bgAdvice: Record<string, string> = {
-      student: "Prioritize Stage 1 foundations first, then build one end-to-end capstone repo you can demo live.",
-      developer: "Move briskly through API/Git basics, focus on agent/RAG architecture, customer scoping, and production debugging.",
-      infra: "Leverage your cloud/networking/IAM strengths early, and spend extra practice on live demos and problem framing.",
-      "career-switcher": "Pair structured weekly study blocks with hands-on POCs and verify exam codes on official vendor portals before booking."
+    const bgNotes: Record<string, string> = {
+      student: "Start with Stage 1 foundations, complete every module in order, and finish with a documented capstone repository.",
+      developer: "Move quickly through API/Git basics and focus on agent/RAG architecture, POC scoping, and client debugging.",
+      infra: "Build on your cloud/CLI strengths and practice customer discovery, live demos, and problem framing.",
+      "career-switcher": "Keep a steady weekly cadence, verify certification details on official portals, and build one end-to-end project."
     };
 
     function updateRec() {
@@ -68,7 +69,7 @@ const tracks = getAllTracks();
       const weeks = Math.ceil(hours / pace);
 
       if (recText) {
-        recText.textContent = `${eco} track (${hours}h total) takes ~${weeks} weeks at ${pace}h/week. ${bgAdvice[bg] || ""}`;
+        recText.textContent = `${eco} (${hours}h) takes ~${weeks} week(s) at ${pace}h/week. ${bgNotes[bg] || ""}`;
       }
       if (recLink) {
         recLink.href = `/tracks/${slug}`;
