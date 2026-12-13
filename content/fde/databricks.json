@@ -1,0 +1,105 @@
+{
+  "id": "fde-databricks-genai",
+  "domain": "fde",
+  "ecosystem": "Databricks",
+  "title": "Databricks FDE: Lakehouse AI, RAG, Context Engineering & Delivery",
+  "lastVerified": "2026-12-13",
+  "stages": [
+    {
+      "id": "foundations",
+      "title": "1. Lakehouse Data Pipelines & Generative AI Fundamentals",
+      "pillar": "Technical Foundations",
+      "modules": [
+        {
+          "id": "dbx-genai-fundamentals",
+          "title": "Unstructured Data Prep, Embeddings, and Vector Search Foundations",
+          "provider": "Databricks Academy",
+          "url": "https://www.databricks.com/learn/training",
+          "hours": 14,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "platform-mastery",
+      "title": "2. Agent Chains, Context Engineering, MLflow & Model Serving",
+      "pillar": "Platform Mastery",
+      "modules": [
+        {
+          "id": "dbx-agents-mlflow-serving",
+          "title": "RAG Pipelines, Context Engineering, MLflow Evaluations, and Model Serving",
+          "provider": "Databricks Academy",
+          "url": "https://www.databricks.com/learn/certification/generative-ai-engineer-associate",
+          "hours": 24,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "fde-field-execution",
+      "title": "3. Customer Discovery, Scoping & Field Delivery",
+      "pillar": "FDE Field Execution",
+      "modules": [
+        {
+          "id": "dbx-fde-scoping-debug",
+          "title": "Customer Data Discovery, 2-Week Pilot Scoping, and Pipeline Debugging",
+          "provider": "FDE Pathfinder Playbook",
+          "url": "https://www.databricks.com/learn/training",
+          "hours": 14,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "capstone-delivery",
+      "title": "4. Capstone & Field Portfolio",
+      "pillar": "Capstone & Proof",
+      "modules": [
+        {
+          "id": "dbx-capstone-pilot",
+          "title": "Build & Evaluate an End-to-End Lakehouse RAG / Agent Prototype",
+          "provider": "FDE Pathfinder Capstone",
+          "url": "https://www.databricks.com/learn/training",
+          "hours": 14,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "code": "DBX-GENAI-ASSOC",
+      "name": "Databricks Certified Generative AI Engineer Associate",
+      "issuer": "Databricks",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "DBX-CONTEXT-ASSOC",
+      "name": "Databricks Certified Context Engineer Associate",
+      "issuer": "Databricks",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    }
+  ],
+  "outcomes": {
+    "targetRoles": [
+      "Forward Deployed Engineer",
+      "Field AI Solutions Architect",
+      "Applied Generative AI Engineer"
+    ],
+    "capstoneChecklist": [
+      "Working RAG or agent workflow using vector search and structured evaluation",
+      "MLflow evaluation trace, latency/cost notes, and schema fallbacks",
+      "5-minute recorded walkthrough and deployment runbook"
+    ]
+  }
+}

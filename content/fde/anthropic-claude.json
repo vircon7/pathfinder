@@ -3,7 +3,7 @@
   "domain": "fde",
   "ecosystem": "Anthropic (Claude)",
   "title": "Claude FDE: API, MCP, Tool Use & Applied Workflows",
-  "lastVerified": "2026-12-11",
+  "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
@@ -17,7 +17,7 @@
           "url": "https://anthropic.skilljar.com/",
           "hours": 18,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -28,12 +28,12 @@
       "modules": [
         {
           "id": "claude-evals-reliability",
-          "title": "Multi-Step Workflows, Test Evals, and Fallback Handling",
+          "title": "Multi-Step Workflows, Test Evals, and Fallback Handling (CCAR-F Prep)",
           "provider": "Anthropic Academy",
           "url": "https://anthropic.skilljar.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -46,10 +46,10 @@
           "id": "claude-fde-discovery-debug",
           "title": "Customer Problem Framing, Live Demos, and Client Debugging",
           "provider": "FDE Pathfinder Playbook",
-          "url": "https://github.com/",
+          "url": "https://anthropic.skilljar.com/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -62,23 +62,32 @@
           "id": "claude-capstone-pilot",
           "title": "Build & Document a Claude-Powered Workflow or MCP Tool",
           "provider": "FDE Pathfinder Capstone",
-          "url": "https://github.com/",
+          "url": "https://anthropic.skilljar.com/",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "CLAUDE-CRED-VERIFY",
-      "name": "Anthropic Academy Course Completion / Credential Status",
+      "code": "CCAR-F",
+      "name": "Claude Certified Architect – Foundations",
+      "issuer": "Anthropic (via Pearson VUE / Claude Partner Network)",
+      "status": "active",
+      "prerequisites": ["Registered Claude Partner Network access; verify exam eligibility on Anthropic Partner Academy"],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "CCAR-P",
+      "name": "Claude Certified Architect – Professional",
       "issuer": "Anthropic",
       "status": "verify",
-      "prerequisites": [],
+      "prerequisites": ["Confirm availability and prerequisites on Anthropic Certification Program / Pearson VUE"],
       "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-13"
     }
   ],
   "outcomes": {

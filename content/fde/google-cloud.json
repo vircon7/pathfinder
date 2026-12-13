@@ -3,7 +3,7 @@
   "domain": "fde",
   "ecosystem": "Google Cloud",
   "title": "Google Cloud FDE: Vertex AI & Applied Delivery",
-  "lastVerified": "2026-12-12",
+  "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
@@ -17,7 +17,7 @@
           "url": "https://www.cloudskillsboost.google/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -30,10 +30,10 @@
           "id": "gcp-vertex-rag-agents",
           "title": "Vertex AI Model Deployment, Grounding, Agents, and Evals",
           "provider": "Google Cloud Skills Boost",
-          "url": "https://www.cloudskillsboost.google/",
+          "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
           "hours": 24,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -46,10 +46,10 @@
           "id": "gcp-fde-discovery-debug",
           "title": "Customer Scoping, Live Demos, and Production Troubleshooting",
           "provider": "FDE Pathfinder Playbook",
-          "url": "https://github.com/",
+          "url": "https://www.cloudskillsboost.google/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -62,23 +62,41 @@
           "id": "gcp-capstone-pilot",
           "title": "Build & Document an End-to-End Google Cloud AI Prototype",
           "provider": "FDE Pathfinder Capstone",
-          "url": "https://github.com/",
+          "url": "https://www.cloudskillsboost.google/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "GCP-AI-CRED-VERIFY",
-      "name": "Google Cloud AI / Cloud Digital Leader Credential",
+      "code": "GAIL",
+      "name": "Google Cloud Generative AI Leader",
       "issuer": "Google Cloud",
-      "status": "verify",
+      "status": "active",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-12"
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "ACE",
+      "name": "Google Cloud Associate Cloud Engineer",
+      "issuer": "Google Cloud",
+      "status": "active",
+      "prerequisites": ["Recommended 6+ months hands-on experience on Google Cloud"],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "PMLE",
+      "name": "Google Cloud Professional Machine Learning Engineer",
+      "issuer": "Google Cloud",
+      "status": "active",
+      "prerequisites": ["Recommended 3+ years industry experience including 1+ year on Google Cloud"],
+      "required": false,
+      "lastVerified": "2026-12-13"
     }
   ],
   "outcomes": {

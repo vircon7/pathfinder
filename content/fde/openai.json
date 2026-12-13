@@ -3,7 +3,7 @@
   "domain": "fde",
   "ecosystem": "OpenAI",
   "title": "OpenAI FDE: APIs, Agents, Evals & Applied Delivery",
-  "lastVerified": "2026-12-11",
+  "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
@@ -17,7 +17,7 @@
           "url": "https://academy.openai.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -33,7 +33,7 @@
           "url": "https://academy.openai.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -46,10 +46,10 @@
           "id": "oai-fde-discovery-debug",
           "title": "Discovery Sessions, Stakeholder Demos, and Field Troubleshooting",
           "provider": "FDE Pathfinder Playbook",
-          "url": "https://github.com/",
+          "url": "https://academy.openai.com/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -62,23 +62,32 @@
           "id": "oai-capstone-pilot",
           "title": "Build & Document an End-to-End OpenAI Workflow",
           "provider": "FDE Pathfinder Capstone",
-          "url": "https://github.com/",
+          "url": "https://academy.openai.com/",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "OAI-CRED-VERIFY",
-      "name": "OpenAI Academy Course Badge / Certification Status",
+      "code": "OAI-ACADEMY",
+      "name": "OpenAI Academy Course Completion Badges & Certificates",
+      "issuer": "OpenAI Academy",
+      "status": "active",
+      "prerequisites": ["Free ChatGPT account; 80%+ assessment score per OpenAI Academy course"],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "OAI-CERT-VERIFY",
+      "name": "OpenAI Formal Certification Program",
       "issuer": "OpenAI",
       "status": "verify",
-      "prerequisites": [],
+      "prerequisites": ["Verify standalone proctored certification availability on OpenAI Help / Academy"],
       "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-13"
     }
   ],
   "outcomes": {

@@ -6,13 +6,12 @@
 
 - id: ms-ai-901
   code: AI-901
-  name: Azure AI fundamentals exam (replaces AI-900)
+  name: Azure AI Fundamentals (replaces AI-900)
   issuer: Microsoft
   level: foundational
   status: active
-  official_url: null
-  last_verified: 2026-12-07
-  notes: Exact title to be confirmed from the official page.
+  official_url: https://learn.microsoft.com/en-us/credentials/
+  last_verified: 2026-12-13
 
 - id: ms-ai-900
   code: AI-900
@@ -22,7 +21,7 @@
   status: retired
   retirement_date: 2026-06-30
   replaced_by: ms-ai-901
-  last_verified: 2026-12-07
+  last_verified: 2026-12-13
 
 - id: ms-ai-103
   code: AI-103
@@ -30,20 +29,20 @@
   issuer: Microsoft
   level: associate
   status: active
-  official_url: https://learn.microsoft.com/credentials/certifications/exams/ai-103/
-  last_verified: 2026-12-07
-  notes: Replaces AI-102. Confirm the exact certification title and whether the exam is still in beta.
+  official_url: https://learn.microsoft.com/en-us/credentials/certifications/exams/ai-103/
+  last_verified: 2026-12-13
+  notes: Replaces AI-102. Focuses on Microsoft Foundry, Azure AI apps, and agents.
 
 - id: ms-ai-102
   code: AI-102
-  name: Azure AI Engineer Associate
+  name: Designing and Implementing a Microsoft Azure AI Solution
   issuer: Microsoft
   level: associate
   status: retired
   retirement_date: 2026-06-30
   replaced_by: ms-ai-103
-  last_verified: 2026-12-07
-  notes: Earned credentials stay on a transcript but do not convert.
+  last_verified: 2026-12-13
+  notes: Retired June 30, 2026; earned credentials stay on transcript until expiration.
 
 - id: ms-gh-300
   code: GH-300
@@ -51,28 +50,27 @@
   issuer: GitHub (Microsoft)
   level: specialty
   status: active
-  official_url: https://learn.microsoft.com/credentials/certifications/resources/study-guides/gh-300
-  last_verified: 2026-12-07
-  notes: No formal prerequisites at the time of checking.
+  official_url: https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-300
+  last_verified: 2026-12-13
 
 - id: ms-ab-100
   code: AB-100
-  name: Agentic AI Business Solutions Architect
+  name: Agentic AI Business Solutions Architect Expert
   issuer: Microsoft
   level: expert
   status: active
-  official_url: null
-  last_verified: 2026-12-07
-  notes: Requires at least one qualifying associate-level certification. Copy the qualifying list from the official page.
+  official_url: https://learn.microsoft.com/en-us/credentials/certifications/exams/ab-100/
+  last_verified: 2026-12-13
+  notes: Requires at least one qualifying associate-level certification (such as AI-103).
 
 - id: gc-gail
-  code: Generative AI Leader
+  code: GAIL
   name: Generative AI Leader
   issuer: Google Cloud
   level: foundational
   status: active
   official_url: https://cloud.google.com/learn/certification/generative-ai-leader
-  last_verified: 2026-12-07
+  last_verified: 2026-12-13
 
 - id: gc-ace
   code: ACE
@@ -80,9 +78,8 @@
   issuer: Google Cloud
   level: associate
   status: active
-  official_url: null
-  last_verified: 2026-12-07
-  notes: Official URL to be added from the Google Cloud certification page.
+  official_url: https://cloud.google.com/learn/certification/cloud-engineer
+  last_verified: 2026-12-13
 
 - id: gc-pmle
   code: PMLE
@@ -91,8 +88,7 @@
   level: professional
   status: active
   official_url: https://cloud.google.com/learn/certification/machine-learning-engineer
-  last_verified: 2026-12-07
-  notes: Google recommends several years of hands-on experience, so treat as a stretch goal.
+  last_verified: 2026-12-13
 
 - id: aws-aif-c01
   code: AIF-C01
@@ -101,7 +97,7 @@
   level: foundational
   status: active
   official_url: https://aws.amazon.com/certification/certified-ai-practitioner/
-  last_verified: 2026-12-07
+  last_verified: 2026-12-13
 
 - id: aws-mla-c01
   code: MLA-C01
@@ -109,9 +105,8 @@
   issuer: AWS
   level: associate
   status: active
-  official_url: null
-  last_verified: 2026-12-07
-  notes: Official URL to be added from the AWS certification page.
+  official_url: https://aws.amazon.com/certification/certified-machine-learning-engineer-associate/
+  last_verified: 2026-12-13
 
 - id: aws-aip-c01
   code: AIP-C01
@@ -119,26 +114,79 @@
   issuer: AWS
   level: professional
   status: active
-  official_url: https://aws.amazon.com/certification/certified-generative-ai-developer-professional
-  last_verified: 2026-12-07
-  notes: Newer exam. Recheck status and prerequisites before publishing.
+  official_url: https://aws.amazon.com/certification/certified-generative-ai-developer-professional/
+  last_verified: 2026-12-13
 
-- id: ant-cca
-  code: CCA
-  name: Claude Certified Architect
+- id: ant-ccar-f
+  code: CCAR-F
+  name: Claude Certified Architect - Foundations
   issuer: Anthropic
-  level: unknown
-  status: unconfirmed
-  official_url: null
-  last_verified: 2026-12-07
-  notes: Sources disagree on the format (proctored exam versus partner programme). Confirm on Anthropic's site before listing as active.
+  level: associate
+  status: active
+  official_url: https://anthropic.skilljar.com/
+  last_verified: 2026-12-13
+  notes: Administered via Pearson VUE; open via Claude Partner Network registration.
 
-- id: oa-certification
-  code: OpenAI Certification
-  name: OpenAI Certification
-  issuer: OpenAI
-  level: unknown
-  status: announced
-  official_url: https://help.openai.com/en/articles/20001270-openai-academy-courses
-  last_verified: 2026-12-07
-  notes: Academy badges are not formal certifications. Check availability before listing as active.
+- id: ant-ccar-p
+  code: CCAR-P
+  name: Claude Certified Architect - Professional
+  issuer: Anthropic
+  level: professional
+  status: unconfirmed
+  official_url: https://anthropic.skilljar.com/
+  last_verified: 2026-12-13
+
+- id: oa-academy
+  code: OAI-ACADEMY
+  name: OpenAI Academy Course Completion Badges & Certificates
+  issuer: OpenAI Academy
+  level: foundational
+  status: active
+  official_url: https://academy.openai.com/
+  last_verified: 2026-12-13
+  notes: Course badges recognize completion (80%+ assessment) rather than formal proctored certifications.
+
+- id: nv-nca-genl
+  code: NCA-GENL
+  name: NVIDIA-Certified Associate: Generative AI LLMs
+  issuer: NVIDIA
+  level: associate
+  status: active
+  official_url: https://www.nvidia.com/en-us/training/certification/
+  last_verified: 2026-12-13
+
+- id: nv-ncp-genl
+  code: NCP-GENL
+  name: NVIDIA-Certified Professional: Generative AI LLMs
+  issuer: NVIDIA
+  level: professional
+  status: active
+  official_url: https://www.nvidia.com/en-us/training/certification/
+  last_verified: 2026-12-13
+
+- id: dbx-genai-assoc
+  code: DBX-GENAI-ASSOC
+  name: Databricks Certified Generative AI Engineer Associate
+  issuer: Databricks
+  level: associate
+  status: active
+  official_url: https://www.databricks.com/learn/certification/generative-ai-engineer-associate
+  last_verified: 2026-12-13
+
+- id: dbx-context-assoc
+  code: DBX-CONTEXT-ASSOC
+  name: Databricks Certified Context Engineer Associate
+  issuer: Databricks
+  level: associate
+  status: active
+  official_url: https://www.databricks.com/learn/certification/
+  last_verified: 2026-12-13
+
+- id: ibm-c1000-179
+  code: C1000-179
+  name: IBM Certified Quantum Computation using Qiskit v2.X Developer - Associate
+  issuer: IBM Quantum
+  level: associate
+  status: active
+  official_url: https://quantum.cloud.ibm.com/learning
+  last_verified: 2026-12-13

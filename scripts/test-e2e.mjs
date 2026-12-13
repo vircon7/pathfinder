@@ -1,9 +1,11 @@
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 
 const root = path.resolve(process.cwd());
 const distDir = path.join(root, "dist");
 const errors = [];
+const passed = [];
 
 function checkFileExists(relPath) {
   const full = path.join(root, relPath);
@@ -23,35 +25,196 @@ for (const jsonRel of ["brand.config.json", "content/news/latest.json"]) {
     }
     try {
       JSON.parse(raw);
+      passed.push(`JSON valid: ${jsonRel}`);
     } catch (e) {
       errors.push(`${jsonRel} failed JSON.parse: ${e.message}`);
     }
   }
 }
 
-// 2. Check all expected built HTML routes exist in dist/
-const expectedPages = [
-  "dist/index.html",
-  "dist/start-here/index.html",
-  "dist/certifications/index.html",
-  "dist/news/index.html",
-  "dist/playbook/index.html",
-  "dist/capstones/index.html",
-  "dist/dashboard/index.html",
-  "dist/privacy/index.html",
-  "dist/tracks/microsoft/index.html",
-  "dist/tracks/google-cloud/index.html",
-  "dist/tracks/aws/index.html",
-  "dist/tracks/anthropic-claude/index.html",
-  "dist/tracks/openai/index.html",
-  "dist/tracks/quantum-ibm-qiskit/index.html"
+// 2. Discover all expected routes dynamically from content/ + core pages
+const trackSlugs = [];
+for (const domain of ["fde", "quantum"]) {
+  const domDir = path.join(root, "content", domain);
+  if (!fs.existsSync(domDir)) continue;
+  for (const file of fs.readdirSync(domDir).filter((f) => f.endsWith(".json")).sort()) {
+    const base = file.replace(/\.json$/, "");
+    trackSlugs.push(domain === "fde" ? base : `${domain}-${base}`);
+  }
+}
+
+const expectedRoutes = [
+  "/",
+  "/start-here",
+  "/certifications",
+  "/news",
+  "/playbook",
+  "/capstones",
+  "/dashboard",
+  "/privacy",
+  ...trackSlugs.map((slug) => `/tracks/${slug}`)
 ];
 
-for (const pageRel of expectedPages) {
-  const html = checkFileExists(pageRel);
-  if (html && !html.includes("FDE Pathfinder")) {
-    errors.push(`${pageRel} did not render brand title`);
+const mimeTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png"
+};
+
+function resolveDistPath(urlPath) {
+  const clean = urlPath.split("?")[0].split("#")[0];
+  if (clean === "/") return path.join(distDir, "index.html");
+  const candidate = path.join(distDir, clean.replace(/^\/+/, ""));
+  if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) return candidate;
+  const indexCandidate = path.join(candidate, "index.html");
+  if (fs.existsSync(indexCandidate) && fs.statSync(indexCandidate).isFile()) return indexCandidate;
+  return null;
+}
+
+const server = http.createServer((req, res) => {
+  const filePath = resolveDistPath(req.url || "/");
+  if (!filePath) {
+    res.writeHead(404);
+    res.end("Not Found");
+    return;
   }
+  const ext = path.extname(filePath);
+  res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });
+  fs.createReadStream(filePath).pipe(res);
+});
+
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const address = server.address();
+const baseUrl = `http://127.0.0.1:${address.port}`;
+
+const htmlByRoute = {};
+const internalLinksToVerify = new Set();
+const jsAssetsToVerify = new Set();
+
+function assertIncludes(route, html, needle, label) {
+  if (!html.includes(needle)) {
+    errors.push(`${route} missing ${label || needle}`);
+  }
+}
+
+try {
+  // 3. Fetch every route over HTTP and validate structure, internal links, and assets
+  for (const route of expectedRoutes) {
+    const res = await fetch(`${baseUrl}${route}`);
+    if (res.status !== 200) {
+      errors.push(`HTTP ${res.status} for route ${route}`);
+      continue;
+    }
+    const html = await res.text();
+    htmlByRoute[route] = html;
+
+    assertIncludes(route, html, "FDE Pathfinder", "brand title");
+    assertIncludes(route, html, "<nav", "navigation landmark");
+    assertIncludes(route, html, "<footer", "footer landmark");
+    assertIncludes(route, html, 'id="theme-toggle"', "theme toggle button");
+
+    for (const match of html.matchAll(/href="(\/[^"#?]*)(?:[#?][^"]*)?"/g)) {
+      internalLinksToVerify.add(match[1] || "/");
+    }
+    for (const match of html.matchAll(/src="(\/_astro\/[^"]+)"/g)) {
+      jsAssetsToVerify.add(match[1]);
+    }
+    passed.push(`HTTP 200 & landmarks verified: ${route}`);
+  }
+
+  for (const href of internalLinksToVerify) {
+    const res = await fetch(`${baseUrl}${href}`);
+    if (res.status !== 200) {
+      errors.push(`Broken internal link ${href} -> HTTP ${res.status}`);
+    }
+  }
+  passed.push(`Verified ${internalLinksToVerify.size} unique internal links resolve HTTP 200`);
+
+  for (const asset of jsAssetsToVerify) {
+    const res = await fetch(`${baseUrl}${asset}`);
+    const body = await res.text();
+    if (res.status !== 200 || body.trim().length === 0) {
+      errors.push(`Broken or empty JS bundle ${asset} -> HTTP ${res.status}`);
+    }
+  }
+  passed.push(`Verified ${jsAssetsToVerify.size} built client JS bundles load HTTP 200`);
+
+  // 4. Page-specific functional DOM & content checks
+  const home = htmlByRoute["/"] || "";
+  assertIncludes("/", home, 'id="spot-bar"', "#spot-bar");
+  assertIncludes("/", home, 'id="spot-stage-grid"', "#spot-stage-grid");
+  assertIncludes("/", home, 'id="path-search"', "#path-search");
+  assertIncludes("/", home, 'id="fde-section"', "#fde-section");
+  assertIncludes("/", home, 'id="quantum-section"', "#quantum-section");
+  assertIncludes("/", home, "NVIDIA", "NVIDIA track");
+  assertIncludes("/", home, "Databricks", "Databricks track");
+
+  const compass = htmlByRoute["/start-here"] || "";
+  assertIncludes("/start-here", compass, 'id="bg-select"', "#bg-select");
+  assertIncludes("/start-here", compass, 'id="track-select"', "#track-select");
+  assertIncludes("/start-here", compass, 'id="pace-input"', "#pace-input");
+  assertIncludes("/start-here", compass, 'id="rec-text"', "#rec-text");
+  assertIncludes("/start-here", compass, 'id="rec-link"', "#rec-link");
+
+  const certs = htmlByRoute["/certifications"] || "";
+  assertIncludes("/certifications", certs, 'id="filter-eco"', "#filter-eco");
+  assertIncludes("/certifications", certs, 'id="filter-status"', "#filter-status");
+  assertIncludes("/certifications", certs, "cert-progress-select", ".cert-progress-select");
+  for (const code of ["AI-103", "AB-100", "GH-300", "AIF-C01", "MLA-C01", "AIP-C01", "GAIL", "ACE", "PMLE", "CCAR-F", "NCA-GENL", "NCP-GENL", "DBX-GENAI-ASSOC", "C1000-179"]) {
+    assertIncludes("/certifications", certs, code, `certification ${code}`);
+  }
+
+  const news = htmlByRoute["/news"] || "";
+  assertIncludes("/news", news, 'id="news-cat-filter"', "#news-cat-filter");
+  assertIncludes("/news", news, "news-card", ".news-card");
+
+  const playbook = htmlByRoute["/playbook"] || "";
+  assertIncludes("/playbook", playbook, "Customer Discovery", "Customer Discovery section");
+  assertIncludes("/playbook", playbook, "2-Week Proof of Concept", "2-Week POC Scoping section");
+  assertIncludes("/playbook", playbook, "Live Demos", "Live Demos section");
+
+  const capstones = htmlByRoute["/capstones"] || "";
+  assertIncludes("/capstones", capstones, "Problem &amp; Scope", "Problem & Scope card");
+  assertIncludes("/capstones", capstones, "Quantum Computing Notebook Proof", "Quantum Capstone card");
+  assertIncludes("/capstones", capstones, "Starter README Template", "Starter README Template");
+
+  const dashboard = htmlByRoute["/dashboard"] || "";
+  assertIncludes("/dashboard", dashboard, 'id="weekly-hrs"', "#weekly-hrs");
+  assertIncludes("/dashboard", dashboard, 'id="overall-ring"', "#overall-ring");
+  assertIncludes("/dashboard", dashboard, 'id="milestone-text"', "#milestone-text");
+  assertIncludes("/dashboard", dashboard, 'id="copy-milestone-btn"', "#copy-milestone-btn");
+  assertIncludes("/dashboard", dashboard, 'id="email-magic-form"', "#email-magic-form");
+  for (const provider of ["google", "azure", "linkedin_oidc", "github"]) {
+    assertIncludes("/dashboard", dashboard, `data-provider="${provider}"`, `OAuth button ${provider}`);
+  }
+
+  const privacy = htmlByRoute["/privacy"] || "";
+  assertIncludes("/privacy", privacy, "Local-First Progress", "Local-First Progress card");
+  assertIncludes("/privacy", privacy, "Non-Affiliated Open Hub", "Non-Affiliated card");
+
+  for (const slug of trackSlugs) {
+    const route = `/tracks/${slug}`;
+    const html = htmlByRoute[route] || "";
+    assertIncludes(route, html, "mod-check", ".mod-check");
+    assertIncludes(route, html, 'id="progress-bar"', "#progress-bar");
+    assertIncludes(route, html, 'id="progress-label"', "#progress-label");
+    assertIncludes(route, html, 'id="next-up-cta"', "#next-up-cta");
+    assertIncludes(route, html, 'id="oauth-panel"', "#oauth-panel");
+    assertIncludes(route, html, 'id="certifications-section"', "#certifications-section");
+    assertIncludes(route, html, 'id="outcomes-section"', "#outcomes-section");
+  }
+
+  const msHtml = htmlByRoute["/tracks/microsoft"] || "";
+  for (const code of ["AI-103", "AB-100", "GH-300", "AI-102"]) {
+    assertIncludes("/tracks/microsoft", msHtml, code, `Microsoft cert ${code}`);
+  }
+
+  passed.push("Verified page-specific controls, auth options, and track certifications across all routes");
+} finally {
+  server.close();
 }
 
 if (errors.length > 0) {
@@ -60,4 +223,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`E2E VERIFICATION PASSED: All ${expectedPages.length} built routes, JSON feeds, and configs verified.`);
+console.log(`E2E VERIFICATION PASSED (${passed.length} checks, ${expectedRoutes.length} routes):`);
+for (const msg of passed) console.log(`  PASS: ${msg}`);

@@ -3,7 +3,7 @@
   "domain": "fde",
   "ecosystem": "Microsoft",
   "title": "Microsoft FDE: Azure AI, Copilot & Enterprise Delivery",
-  "lastVerified": "2026-12-12",
+  "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
@@ -17,7 +17,7 @@
           "url": "https://learn.microsoft.com/en-us/training/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         },
         {
           "id": "ms-foundations-git-containers",
@@ -26,32 +26,32 @@
           "url": "https://skills.github.com/",
           "hours": 8,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
     {
       "id": "platform-mastery",
-      "title": "2. Azure AI & GitHub Copilot Platform Mastery",
+      "title": "2. Azure AI Foundry, Agents & GitHub Copilot Mastery",
       "pillar": "Platform Mastery",
       "modules": [
         {
           "id": "ms-azure-ai-foundry",
-          "title": "Azure AI Models, Grounding, Agents, and Evaluation",
+          "title": "Azure AI Apps, Microsoft Foundry Models, Grounding, Agents & Evals (AI-103 / AB-100 Prep)",
           "provider": "Microsoft Learn",
-          "url": "https://learn.microsoft.com/en-us/training/browse/?terms=AI",
+          "url": "https://learn.microsoft.com/en-us/credentials/certifications/exams/ai-103/",
           "hours": 24,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         },
         {
           "id": "ms-gh-copilot-workflows",
-          "title": "GitHub Copilot & Developer Workflow Acceleration",
-          "provider": "GitHub Skills",
-          "url": "https://skills.github.com/",
+          "title": "GitHub Copilot & Developer Workflow Acceleration (GH-300 Prep)",
+          "provider": "Microsoft Learn / GitHub",
+          "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-300",
           "hours": 10,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -64,19 +64,19 @@
           "id": "ms-fde-scoping-demos",
           "title": "Discovery Calls, 2-Week POC Scoping, and Client Demos",
           "provider": "FDE Pathfinder Playbook",
-          "url": "https://github.com/",
+          "url": "https://learn.microsoft.com/en-us/credentials/certifications/exams/ab-100/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         },
         {
           "id": "ms-fde-client-debugging",
           "title": "Debugging Permissions, Networking, and Latency in Customer Environments",
           "provider": "FDE Pathfinder Playbook",
-          "url": "https://github.com/",
+          "url": "https://learn.microsoft.com/en-us/training/",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -89,42 +89,51 @@
           "id": "ms-capstone-pilot",
           "title": "Build & Document an End-to-End Customer AI Pilot",
           "provider": "FDE Pathfinder Capstone",
-          "url": "https://github.com/",
+          "url": "https://learn.microsoft.com/en-us/training/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "GH-300",
-      "name": "GitHub Copilot Certification",
-      "issuer": "GitHub",
-      "status": "verify",
+      "code": "AI-103",
+      "name": "Microsoft Certified: Azure AI Apps and Agents Developer Associate",
+      "issuer": "Microsoft",
+      "status": "active",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-12"
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "GH-300",
+      "name": "GitHub Copilot Certification",
+      "issuer": "GitHub (Microsoft)",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-13"
     },
     {
       "code": "AB-100",
-      "name": "Agentic AI / AI Solution Architect Track",
+      "name": "Microsoft Certified: Agentic AI Business Solutions Architect Expert",
       "issuer": "Microsoft",
-      "status": "verify",
-      "prerequisites": ["Verify qualifying associate credential requirements on Microsoft Learn"],
+      "status": "active",
+      "prerequisites": ["Requires at least one qualifying associate-level certification (such as AI-103)"],
       "required": false,
-      "lastVerified": "2026-12-12"
+      "lastVerified": "2026-12-13"
     },
     {
       "code": "AI-102",
       "name": "Designing and Implementing a Microsoft Azure AI Solution",
       "issuer": "Microsoft",
       "status": "retired",
-      "replacedBy": "AI-103 (verify current status on Microsoft Learn)",
+      "replacedBy": "AI-103 (Azure AI Apps and Agents Developer Associate)",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-12"
+      "lastVerified": "2026-12-13"
     }
   ],
   "outcomes": {

@@ -3,7 +3,7 @@
   "domain": "fde",
   "ecosystem": "AWS",
   "title": "AWS FDE: Amazon Bedrock & Enterprise Delivery",
-  "lastVerified": "2026-12-12",
+  "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
@@ -17,7 +17,7 @@
           "url": "https://skillbuilder.aws/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -28,12 +28,12 @@
       "modules": [
         {
           "id": "aws-bedrock-agents-guardrails",
-          "title": "Amazon Bedrock Knowledge Bases, Agents, and Guardrails",
+          "title": "Amazon Bedrock Knowledge Bases, Agents, and Guardrails (AIF-C01 / AIP-C01 Prep)",
           "provider": "AWS Skill Builder",
-          "url": "https://skillbuilder.aws/",
+          "url": "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/",
           "hours": 26,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -46,10 +46,10 @@
           "id": "aws-fde-discovery-debug",
           "title": "Discovery Workshops, Rapid POCs, and Client Environment Debugging",
           "provider": "FDE Pathfinder Playbook",
-          "url": "https://github.com/",
+          "url": "https://skillbuilder.aws/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -62,23 +62,41 @@
           "id": "aws-capstone-pilot",
           "title": "Build & Document an End-to-End AWS Bedrock Solution",
           "provider": "FDE Pathfinder Capstone",
-          "url": "https://github.com/",
+          "url": "https://skillbuilder.aws/",
           "hours": 17,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-12"
+          "lastVerified": "2026-12-13"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "AWS-AI-CRED-VERIFY",
-      "name": "AWS AI Practitioner / Machine Learning Credential",
+      "code": "AIF-C01",
+      "name": "AWS Certified AI Practitioner",
       "issuer": "Amazon Web Services",
-      "status": "verify",
+      "status": "active",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-12"
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "MLA-C01",
+      "name": "AWS Certified Machine Learning Engineer – Associate",
+      "issuer": "Amazon Web Services",
+      "status": "active",
+      "prerequisites": ["Verify transition updates to MLA-C02 on AWS Certification Portal"],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "AIP-C01",
+      "name": "AWS Certified Generative AI Developer – Professional",
+      "issuer": "Amazon Web Services",
+      "status": "active",
+      "prerequisites": ["Recommended 2+ years AWS cloud & generative AI engineering experience"],
+      "required": false,
+      "lastVerified": "2026-12-13"
     }
   ],
   "outcomes": {

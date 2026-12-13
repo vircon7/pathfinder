@@ -3,7 +3,7 @@
   "domain": "quantum",
   "ecosystem": "IBM Quantum & Qiskit",
   "title": "Quantum Computing Foundations: Qubits, Qiskit & Quantum Security",
-  "lastVerified": "2026-12-11",
+  "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "quantum-foundations",
@@ -17,16 +17,16 @@
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         },
         {
           "id": "q-first-circuit",
-          "title": "Use a Quantum Computer Today (Python & Qiskit Intro)",
+          "title": "Use a Quantum Computer Today (Python & Qiskit v2.X Intro)",
           "provider": "IBM Quantum Learning",
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 10,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -37,12 +37,12 @@
       "modules": [
         {
           "id": "q-algo-dev",
-          "title": "Quantum Algorithm Development, Entanglement & Variational Methods",
+          "title": "Quantum Algorithm Development, Entanglement & Variational Methods (Qiskit v2.X)",
           "provider": "IBM Quantum Learning",
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 20,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -58,7 +58,7 @@
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     },
@@ -71,23 +71,23 @@
           "id": "q-capstone-notebook",
           "title": "Build & Document a Reproducible Qiskit Simulation or Optimization Notebook",
           "provider": "FDE Pathfinder Capstone",
-          "url": "https://github.com/",
+          "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-11"
+          "lastVerified": "2026-12-13"
         }
       ]
     }
   ],
   "certifications": [
     {
-      "code": "IBM-QISKIT-VERIFY",
-      "name": "IBM Quantum / Qiskit Developer Credential",
+      "code": "C1000-179",
+      "name": "IBM Certified Quantum Computation using Qiskit v2.X Developer - Associate",
       "issuer": "IBM Quantum",
-      "status": "verify",
+      "status": "active",
       "prerequisites": [],
       "required": false,
-      "lastVerified": "2026-12-11"
+      "lastVerified": "2026-12-13"
     }
   ],
   "outcomes": {

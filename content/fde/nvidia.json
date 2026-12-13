@@ -1,0 +1,105 @@
+{
+  "id": "fde-nvidia-ai-platform",
+  "domain": "fde",
+  "ecosystem": "NVIDIA",
+  "title": "NVIDIA FDE: Accelerated AI, NIM, TensorRT-LLM & Enterprise Delivery",
+  "lastVerified": "2026-12-13",
+  "stages": [
+    {
+      "id": "foundations",
+      "title": "1. Accelerated Computing & LLM Inference Foundations",
+      "pillar": "Technical Foundations",
+      "modules": [
+        {
+          "id": "nv-dli-accelerated-foundations",
+          "title": "CUDA / Accelerated Computing Basics and Transformer Inference Fundamentals",
+          "provider": "NVIDIA Deep Learning Institute (DLI)",
+          "url": "https://www.nvidia.com/en-us/training/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "platform-mastery",
+      "title": "2. NVIDIA NIM, NeMo, RAG & TensorRT-LLM Optimization",
+      "pillar": "Platform Mastery",
+      "modules": [
+        {
+          "id": "nv-nim-tensorrt-nemo",
+          "title": "Deploying NIM Microservices, NeMo Post-Training, and TensorRT-LLM Optimization (NCA-GENL / NCP-GENL Prep)",
+          "provider": "NVIDIA Deep Learning Institute (DLI)",
+          "url": "https://www.nvidia.com/en-us/training/certification/",
+          "hours": 24,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "fde-field-execution",
+      "title": "3. Customer Discovery, Scoping & Field Delivery",
+      "pillar": "FDE Field Execution",
+      "modules": [
+        {
+          "id": "nv-fde-scoping-debug",
+          "title": "Throughput/Latency Scoping, 2-Week GPU POCs, and Container/Driver Debugging",
+          "provider": "FDE Pathfinder Playbook",
+          "url": "https://www.nvidia.com/en-us/training/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "capstone-delivery",
+      "title": "4. Capstone & Field Portfolio",
+      "pillar": "Capstone & Proof",
+      "modules": [
+        {
+          "id": "nv-capstone-pilot",
+          "title": "Build & Benchmark an End-to-End NVIDIA NIM / RAG Deployment",
+          "provider": "FDE Pathfinder Capstone",
+          "url": "https://www.nvidia.com/en-us/training/",
+          "hours": 16,
+          "hourSource": "estimate",
+          "lastVerified": "2026-12-13"
+        }
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "code": "NCA-GENL",
+      "name": "NVIDIA-Certified Associate: Generative AI LLMs",
+      "issuer": "NVIDIA",
+      "status": "active",
+      "prerequisites": [],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    },
+    {
+      "code": "NCP-GENL",
+      "name": "NVIDIA-Certified Professional: Generative AI LLMs",
+      "issuer": "NVIDIA",
+      "status": "active",
+      "prerequisites": ["Recommended 2-3 years practical LLM and GPU inference/fine-tuning experience"],
+      "required": false,
+      "lastVerified": "2026-12-13"
+    }
+  ],
+  "outcomes": {
+    "targetRoles": [
+      "Forward Deployed Engineer (NVIDIA Ecosystem)",
+      "AI Inference & Solutions Engineer",
+      "Applied Generative AI Engineer"
+    ],
+    "capstoneChecklist": [
+      "Reproducible NIM or TensorRT-LLM service with quantized latency/throughput benchmarks",
+      "Eval report, memory/VRAM sizing notes, and container runbook",
+      "5-minute recorded walkthrough and deployment handoff guide"
+    ]
+  }
+}

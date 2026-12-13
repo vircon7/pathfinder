@@ -4,22 +4,44 @@ import { getBrand } from "../lib/content";
 
 const brand = getBrand();
 ---
-<BaseLayout title="Privacy & Neutrality Notice">
-  <div class="page-head">
-    <p class="page-eyebrow">Privacy &amp; Neutrality</p>
-    <h1 class="page-title">How Data &amp; Content Are Handled</h1>
-    <p class="page-lead">{brand.disclaimer}</p>
-  </div>
+<BaseLayout title="Privacy & Neutrality Notice" fullBleed={true}>
+  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+    <div class="wrap">
+      <div class="page-head" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+        <p class="page-eyebrow">Privacy &amp; Neutrality</p>
+        <h1 class="page-title">How Data &amp; Content Are Handled</h1>
+        <p class="page-lead">{brand.disclaimer}</p>
+      </div>
+    </div>
+  </section>
 
-  <div class="bento-card" style="display: grid; gap: 1rem; font-size: 0.94rem; color: var(--text-secondary);">
-    <div>
-      <strong style="color: var(--text-primary);">Local-First Progress:</strong> Module completion, weekly pace, and certification status are stored in browser local storage by default.
+  <section class="band" style="padding: 2.5rem 0 5rem; border-bottom: none;">
+    <div class="wrap">
+      <div class="bento-grid">
+        <div class="bento-card bento-span-4">
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">01 · STORAGE</div>
+          <h2 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Local-First Progress</h2>
+          <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">
+            Module completion, weekly pace, and certification status are stored in browser local storage by default.
+          </p>
+        </div>
+
+        <div class="bento-card bento-span-4">
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">02 · SYNC</div>
+          <h2 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Optional OAuth &amp; Magic Link</h2>
+          <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">
+            Signing in via Supabase (Google, Microsoft, LinkedIn, GitHub, or Email) syncs only your account identifier and progress rows across devices.
+          </p>
+        </div>
+
+        <div class="bento-card bento-span-4">
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">03 · NEUTRALITY</div>
+          <h2 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Non-Affiliated Open Hub</h2>
+          <p style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">
+            Course links, hour estimates, and exam notes are community-curated and do not represent official hiring or certification guarantees.
+          </p>
+        </div>
+      </div>
     </div>
-    <div>
-      <strong style="color: var(--text-primary);">Optional OAuth Sync:</strong> Signing in via Supabase syncs only your account identifier and progress rows across devices.
-    </div>
-    <div>
-      <strong style="color: var(--text-primary);">Non-Affiliated Open Hub:</strong> Course links, hour estimates, and exam notes are community-curated and do not represent official hiring or certification guarantees.
-    </div>
-  </div>
+  </section>
 </BaseLayout>

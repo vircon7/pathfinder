@@ -1,20 +1,39 @@
-<div id="oauth-panel" class="bento-card-static" style="padding: 1.2rem 1.45rem; margin-bottom: 1.5rem;">
-  <div id="signed-out-view" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
-    <div>
-      <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.2rem;">
-        CLOUD PROGRESS SYNC
+<div id="oauth-panel" class="bento-card-static" style="padding: 1.35rem 1.5rem; margin-bottom: 1.5rem;">
+  <div id="signed-out-view" style="display:grid; gap:1rem;">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+      <div>
+        <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.2rem;">
+          CLOUD PROGRESS SYNC
+        </div>
+        <strong style="display:block; font-size:0.98rem;">Sign In with Your Preferred Account (Optional Sync)</strong>
+        <span id="auth-hint" style="font-size:0.86rem; color:var(--text-secondary);">
+          Progress saves locally in your browser automatically. Sign in with Google (Gmail), Microsoft (Outlook), LinkedIn, GitHub, or Email Magic Link to sync across devices.
+        </span>
       </div>
-      <strong style="display:block; font-size:0.98rem;">Sync Progress Across Devices (Optional OAuth)</strong>
-      <span id="auth-hint" style="font-size:0.86rem; color:var(--text-secondary);">
-        Your browser progress is saved locally. Sign in with an OAuth provider to back it up to Supabase.
-      </span>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+        <button type="button" class="pill-secondary oauth-btn" data-provider="google" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Google (Gmail)</button>
+        <button type="button" class="pill-secondary oauth-btn" data-provider="azure" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Microsoft (Outlook)</button>
+        <button type="button" class="pill-secondary oauth-btn" data-provider="linkedin_oidc" style="padding:0.44rem 0.95rem; font-size:0.84rem;">LinkedIn</button>
+        <button type="button" class="pill-secondary oauth-btn" data-provider="github" style="padding:0.44rem 0.95rem; font-size:0.84rem;">GitHub</button>
+      </div>
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-      <button type="button" class="pill-secondary oauth-btn" data-provider="google" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Google</button>
-      <button type="button" class="pill-secondary oauth-btn" data-provider="github" style="padding:0.44rem 0.95rem; font-size:0.84rem;">GitHub</button>
-      <button type="button" class="pill-secondary oauth-btn" data-provider="azure" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Microsoft</button>
-      <button type="button" class="pill-secondary oauth-btn" data-provider="linkedin_oidc" style="padding:0.44rem 0.95rem; font-size:0.84rem;">LinkedIn</button>
-    </div>
+
+    <form id="email-magic-form" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem; padding-top:0.85rem; border-top:1px solid var(--border);">
+      <label for="magic-email-input" style="font-size:0.83rem; font-weight:600; color:var(--text-secondary);">
+        Or use any email (Gmail / Outlook / Work):
+      </label>
+      <input
+        id="magic-email-input"
+        type="email"
+        required
+        placeholder="you@example.com"
+        class="field-control"
+        style="flex:1; min-width:210px; max-width:300px; padding:0.42rem 0.78rem; font-size:0.85rem;"
+      />
+      <button type="submit" id="magic-send-btn" class="pill-primary" style="padding:0.45rem 1rem; font-size:0.83rem;">
+        Send Magic Link
+      </button>
+    </form>
   </div>
 
   <div id="signed-in-view" style="display:none; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
@@ -45,6 +64,15 @@
   const syncStatus = document.getElementById("sync-status");
   const authHint = document.getElementById("auth-hint");
   const signOutBtn = document.getElementById("sign-out-btn");
+  const magicForm = document.getElementById("email-magic-form") as HTMLFormElement | null;
+  const magicEmail = document.getElementById("magic-email-input") as HTMLInputElement | null;
+
+  const providerScopes: Record<string, string> = {
+    google: "email profile",
+    azure: "email profile openid",
+    linkedin_oidc: "openid profile email",
+    github: "read:user user:email"
+  };
 
   function setAuthUI(user: { email?: string; user_metadata?: Record<string, unknown> } | null) {
     if (!signedOutView || !signedInView) return;
@@ -58,7 +86,7 @@
         "Learner";
       if (userDisplay) userDisplay.textContent = metaName;
     } else {
-      signedOutView.style.display = "flex";
+      signedOutView.style.display = "grid";
       signedInView.style.display = "none";
     }
   }
@@ -76,17 +104,48 @@
         return;
       }
 
+      if (authHint) authHint.textContent = "Redirecting to provider sign-in...";
+
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {
-          redirectTo: window.location.origin + window.location.pathname
+          redirectTo: window.location.origin + window.location.pathname,
+          scopes: providerScopes[provider]
         }
       });
 
       if (error && authHint) {
-        authHint.textContent = `Sign-in error: ${error.message}`;
+        authHint.textContent = `Sign-in error (${provider}): ${error.message}. If this provider is not yet enabled in your Supabase Auth settings, try Email Magic Link below.`;
       }
     });
+  });
+
+  magicForm?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const email = magicEmail?.value.trim();
+    if (!email) return;
+
+    if (!supabase) {
+      if (authHint) {
+        authHint.textContent =
+          "Set PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY in a .env file to enable Email Magic Link sign-in.";
+      }
+      return;
+    }
+
+    if (authHint) authHint.textContent = `Sending sign-in link to ${email}...`;
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: window.location.origin + window.location.pathname
+      }
+    });
+
+    if (authHint) {
+      authHint.textContent = error
+        ? `Magic link error: ${error.message}`
+        : `Check ${email} for your one-click sign-in link.`;
+    }
   });
 
   signOutBtn?.addEventListener("click", async () => {
