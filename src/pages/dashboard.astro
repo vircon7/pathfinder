@@ -9,7 +9,13 @@ const quantumTracks = getAllQuantumTracks();
 const tracks = getAllTracks();
 const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
 ---
-<BaseLayout title="Learner Dashboard" fullBleed={true}>
+<BaseLayout
+  title="Learner Workspace & Cloud Progress Dashboard"
+  description="Track completed FDE and Qiskit modules, customize weekly study pace, log capstone repositories, submit mentor help requests, and sync progress via Google, GitHub, Microsoft, or LinkedIn."
+  keywords="FDE dashboard, learning progress tracker, capstone submission, OAuth study sync"
+  canonicalPath="/dashboard"
+  fullBleed={true}
+>
   <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
     <div class="wrap">
       <nav class="ms-breadcrumb" aria-label="Breadcrumb">
@@ -207,6 +213,88 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
         </section>
       </div>
 
+      <section id="feedback-section" class="bento-card-static" style="margin-bottom: 1.75rem; padding: 1.65rem;">
+        <div class="mono" style="font-size:0.72rem; font-weight:700; color:var(--accent); margin-bottom:0.25rem;">COURSE RATING &amp; FEEDBACK (DIRECT TO ADMIN)</div>
+        <h2 style="margin:0 0 0.35rem; font-size:1.18rem; font-weight:700;">Rate Tracks, PathGuide AI &amp; Platform Experience</h2>
+        <p style="margin:0 0 1.1rem; font-size:0.88rem; color:var(--text-secondary);">
+          Share course ratings, certification corrections, or product ideas—routed to the Executive Admin Portal Feedback Inbox and Admin Email notifications.
+        </p>
+
+        <form id="feedback-form" style="display:grid; gap:0.9rem;">
+          <div class="bento-grid">
+            <label class="field-label bento-span-3">
+              Overall Rating
+              <select id="fb-rating" class="field-control">
+                <option value="5">★★★★★ (5 / 5 — Excellent)</option>
+                <option value="4">★★★★☆ (4 / 5 — Good)</option>
+                <option value="3">★★★☆☆ (3 / 5 — Average)</option>
+                <option value="2">★★☆☆☆ (2 / 5 — Needs Work)</option>
+                <option value="1">★☆☆☆☆ (1 / 5 — Poor)</option>
+              </select>
+            </label>
+
+            <label class="field-label bento-span-3">
+              Would You Recommend? (NPS)
+              <select id="fb-nps" class="field-control">
+                <option value="10">10 — Definitely Recommend</option>
+                <option value="9">9 — Very Likely</option>
+                <option value="8">8 — Likely</option>
+                <option value="7">7 — Somewhat Likely</option>
+                <option value="6">6 — Neutral</option>
+                <option value="5">5 — Neutral / Mixed</option>
+                <option value="3">3 — Unlikely</option>
+                <option value="1">1 — Not Likely</option>
+              </select>
+            </label>
+
+            <label class="field-label bento-span-3">
+              Category
+              <select id="fb-category" class="field-control">
+                <option value="curriculum">Curriculum &amp; Syllabus</option>
+                <option value="certification">Certification Guidance</option>
+                <option value="platform_ux">UI / UX &amp; Formatting</option>
+                <option value="pathguide_ai">PathGuide AI Agent</option>
+                <option value="feature_request">Feature Request</option>
+                <option value="bug">Bug / Technical Issue</option>
+              </select>
+            </label>
+
+            <label class="field-label bento-span-3">
+              Related Track (optional)
+              <select id="fb-track" class="field-control">
+                <option value="">All / Platform-Wide</option>
+                {tracks.map((t) => (
+                  <option value={t.id}>{t.ecosystem} — {t.title}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div class="bento-grid">
+            <label class="field-label bento-span-6">
+              Your Name (optional)
+              <input id="fb-name" type="text" placeholder="e.g., Alex Chen" class="field-control" />
+            </label>
+            <label class="field-label bento-span-6">
+              Your Email (optional, if you'd like Admin reply)
+              <input id="fb-email" type="email" placeholder="you@example.com" class="field-control" />
+            </label>
+          </div>
+
+          <label class="field-label">
+            Detailed Feedback for Admin
+            <textarea id="fb-message" rows="3" required minlength="3" placeholder="Tell us what helped most, which exam code or module needs depth, or what feature you want next..." class="field-control"></textarea>
+          </label>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.85rem;">
+            <button type="submit" class="pill-primary" style="padding:0.54rem 1.2rem; font-size:0.86rem;">Submit Feedback to Admin</button>
+            <span id="fb-status" class="mono" style="font-size:0.78rem; color:var(--accent);"></span>
+          </div>
+        </form>
+
+        <div id="my-feedback-list" style="margin-top:1.1rem; display:grid; gap:0.6rem;"></div>
+      </section>
+
       <section class="bento-card-static" style="padding:1.55rem;">
         <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.25rem;">COMMUNITY SHARING</div>
         <h2 style="margin:0 0 0.35rem; font-size:1.15rem; font-weight:700;">Share Milestone on LinkedIn</h2>
@@ -233,11 +321,13 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
   <script>
     import {
       getLocalCompletedIds,
+      getLocalFeedback,
       getLocalHelpRequests,
       getLocalMilestones,
       getLocalWeeklyHours,
       saveWeeklyHoursCloud,
       submitHelpRequestCloud,
+      submitLearnerFeedbackCloud,
       submitMilestoneCloud
     } from "../lib/supabaseClient";
     import { safeHttpUrl } from "../lib/safeUrl";
@@ -264,6 +354,17 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     const helpMessage = document.getElementById("help-message") as HTMLTextAreaElement | null;
     const helpStatus = document.getElementById("help-status");
     const helpList = document.getElementById("my-help-list");
+
+    const fbForm = document.getElementById("feedback-form") as HTMLFormElement | null;
+    const fbRating = document.getElementById("fb-rating") as HTMLSelectElement | null;
+    const fbNps = document.getElementById("fb-nps") as HTMLSelectElement | null;
+    const fbCategory = document.getElementById("fb-category") as HTMLSelectElement | null;
+    const fbTrack = document.getElementById("fb-track") as HTMLSelectElement | null;
+    const fbName = document.getElementById("fb-name") as HTMLInputElement | null;
+    const fbEmail = document.getElementById("fb-email") as HTMLInputElement | null;
+    const fbMessage = document.getElementById("fb-message") as HTMLTextAreaElement | null;
+    const fbStatus = document.getElementById("fb-status");
+    const fbList = document.getElementById("my-feedback-list");
 
     const circumference = 2 * Math.PI * 26;
 
@@ -312,7 +413,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     function renderMilestones() {
       if (!projList) return;
       const items = getLocalMilestones();
-      projList.innerHTML = "";
+      projList.textContent = "";
       for (const m of items.slice(0, 4)) {
         const card = document.createElement("div");
         card.style.cssText = "padding:0.75rem 0.9rem; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--border); font-size:0.84rem;";
@@ -331,7 +432,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     function renderHelpRequests() {
       if (!helpList) return;
       const items = getLocalHelpRequests();
-      helpList.innerHTML = "";
+      helpList.textContent = "";
       for (const h of items.slice(0, 4)) {
         const card = document.createElement("div");
         card.style.cssText = "padding:0.75rem 0.9rem; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--border); font-size:0.84rem;";
@@ -392,6 +493,45 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
       renderHelpRequests();
     });
 
+    function renderFeedbackList() {
+      if (!fbList) return;
+      const items = getLocalFeedback();
+      fbList.textContent = "";
+      for (const f of items.slice(0, 4)) {
+        const card = document.createElement("div");
+        card.style.cssText = "padding:0.75rem 0.95rem; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--border); font-size:0.84rem;";
+        const top = document.createElement("div");
+        top.className = "mono";
+        top.style.cssText = "font-size:0.72rem; color:var(--accent); font-weight:600;";
+        top.textContent = `${f.rating}/5 ★ · ${f.category.toUpperCase()} · ${f.source} · ${f.status.toUpperCase()}`;
+        const msg = document.createElement("div");
+        msg.style.marginTop = "0.22rem";
+        msg.textContent = f.message;
+        card.append(top, msg);
+        fbList.appendChild(card);
+      }
+    }
+
+    fbForm?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const msg = fbMessage?.value.trim() || "";
+      if (msg.length < 3) return;
+      if (fbStatus) fbStatus.textContent = "Submitting feedback to Admin...";
+      const res = await submitLearnerFeedbackCloud({
+        source: "dashboard_form",
+        category: (fbCategory?.value as "curriculum" | "platform_ux" | "certification" | "pathguide_ai" | "bug" | "feature_request") || "curriculum",
+        track_id: fbTrack?.value || undefined,
+        rating: Number(fbRating?.value || 5),
+        nps_score: Number(fbNps?.value || 10),
+        learner_name: fbName?.value.trim() || undefined,
+        learner_email: fbEmail?.value.trim() || undefined,
+        message: msg
+      });
+      if (fbMessage) fbMessage.value = "";
+      if (fbStatus) fbStatus.textContent = res.note;
+      renderFeedbackList();
+    });
+
     copyBtn?.addEventListener("click", async () => {
       if (!milestoneBox) return;
       try {
@@ -414,6 +554,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     window.addEventListener("fde:progress-updated", renderDashboard);
     window.addEventListener("fde:milestones-updated", renderMilestones);
     window.addEventListener("fde:help-updated", renderHelpRequests);
+    window.addEventListener("fde:feedback-updated", renderFeedbackList);
     window.addEventListener("fde:pace-updated", () => {
       if (paceInput) paceInput.value = String(getLocalWeeklyHours());
       renderDashboard();
@@ -422,5 +563,6 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     renderDashboard();
     renderMilestones();
     renderHelpRequests();
+    renderFeedbackList();
   </script>
 </BaseLayout>

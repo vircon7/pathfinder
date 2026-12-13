@@ -123,8 +123,9 @@ create table if not exists public.site_events (
 );
 
 do $$ begin
-  alter table public.site_events add constraint chk_se_type check (event_type in ('page_view', 'chat_query', 'module_completed', 'track_opened'));
-exception when duplicate_object then null; end $$;
+  alter table public.site_events drop constraint if exists chk_se_type;
+  alter table public.site_events add constraint chk_se_type check (event_type in ('page_view', 'site_click', 'chat_query', 'chat_feedback', 'module_completed', 'track_opened', 'feedback_submitted'));
+exception when others then null; end $$;
 
 do $$ begin
   alter table public.site_events add constraint chk_se_sizes check (
@@ -137,6 +138,41 @@ exception when duplicate_object then null; end $$;
 
 create index if not exists idx_site_events_created_at on public.site_events (created_at desc);
 create index if not exists idx_site_events_type on public.site_events (event_type);
+
+-- Learner Feedback, Ratings & NPS (Coursera/Udemy Style + PathGuide AI Integrated)
+create table if not exists public.learner_feedback (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  session_id text,
+  source text not null default 'dashboard_form' check (source in ('dashboard_form', 'pathguide_agent', 'site_footer')),
+  category text not null default 'curriculum' check (category in ('curriculum', 'platform_ux', 'certification', 'pathguide_ai', 'bug', 'feature_request')),
+  track_id text,
+  rating integer not null check (rating between 1 and 5),
+  nps_score integer check (nps_score is null or nps_score between 0 and 10),
+  learner_name text,
+  learner_email text,
+  message text not null,
+  notify_admin boolean not null default true,
+  email_dispatched boolean not null default false,
+  status text not null default 'new' check (status in ('new', 'acknowledged', 'resolved')),
+  admin_notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+do $$ begin
+  alter table public.learner_feedback add constraint chk_lf_lengths check (
+    (session_id is null or char_length(session_id) <= 80) and
+    (track_id is null or char_length(track_id) <= 80) and
+    (learner_name is null or char_length(learner_name) <= 100) and
+    (learner_email is null or char_length(learner_email) <= 160) and
+    char_length(message) between 3 and 2000 and
+    (admin_notes is null or char_length(admin_notes) <= 2000)
+  );
+exception when duplicate_object then null; end $$;
+
+create index if not exists idx_learner_feedback_created_at on public.learner_feedback (created_at desc);
+create index if not exists idx_learner_feedback_status on public.learner_feedback (status);
 
 -- Enterprise Admin Audit Trail
 create table if not exists public.admin_audit_logs (
@@ -158,6 +194,7 @@ alter table public.learner_milestones enable row level security;
 alter table public.help_requests enable row level security;
 alter table public.admin_users enable row level security;
 alter table public.site_events enable row level security;
+alter table public.learner_feedback enable row level security;
 alter table public.admin_audit_logs enable row level security;
 
 -- 1. Check whether authenticated user's email is in active admin allowlist
@@ -264,6 +301,31 @@ create trigger trg_milestone_guard
   before insert or update on public.learner_milestones
   for each row execute function public.enforce_milestone_guard();
 
+create or replace function public.enforce_feedback_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin_mfa() then
+    if tg_op = 'INSERT' then
+      new.status := 'new';
+      new.admin_notes := null;
+      new.email_dispatched := false;
+    elsif tg_op = 'UPDATE' then
+      raise exception 'Forbidden: only AAL2 MFA admins can update learner feedback';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_feedback_guard on public.learner_feedback;
+create trigger trg_feedback_guard
+  before insert or update on public.learner_feedback
+  for each row execute function public.enforce_feedback_guard();
+
 -- Granular Least-Privilege Row-Level Security Policies
 drop policy if exists "Users manage own profile" on public.learner_profiles;
 drop policy if exists "Profiles select own or admin" on public.learner_profiles;
@@ -319,6 +381,20 @@ create policy "Admins read site_events"
 drop policy if exists "Admins read/write audit logs" on public.admin_audit_logs;
 create policy "Admins read/write audit logs"
   on public.admin_audit_logs for all
+  using (public.is_admin_mfa())
+  with check (public.is_admin_mfa());
+
+drop policy if exists "Anyone insert learner feedback" on public.learner_feedback;
+drop policy if exists "Feedback select own or admin" on public.learner_feedback;
+drop policy if exists "Feedback update admin only" on public.learner_feedback;
+create policy "Anyone insert learner feedback"
+  on public.learner_feedback for insert
+  with check ((user_id is null or auth.uid() = user_id) and status = 'new' and admin_notes is null);
+create policy "Feedback select own or admin"
+  on public.learner_feedback for select
+  using ((auth.uid() is not null and auth.uid() = user_id) or public.is_admin_mfa());
+create policy "Feedback update admin only"
+  on public.learner_feedback for update
   using (public.is_admin_mfa())
   with check (public.is_admin_mfa());
 
@@ -381,8 +457,25 @@ begin
         'certs_passed_total', (select count(*) from public.cert_progress where status = 'passed'),
         'site_sessions_window', (select count(distinct session_id) from public.site_events where session_id is not null and created_at >= now() - make_interval(days => window_days)),
         'page_views_window', (select count(*) from public.site_events where event_type = 'page_view' and created_at >= now() - make_interval(days => window_days)),
+        'site_clicks_window', (select count(*) from public.site_events where event_type = 'site_click' and created_at >= now() - make_interval(days => window_days)),
         'chat_queries_window', (select count(*) from public.site_events where event_type = 'chat_query' and created_at >= now() - make_interval(days => window_days)),
-        'chat_internal_hits_window', (select count(*) from public.site_events where event_type = 'chat_query' and (meta->>'source_tier') = 'internal' and created_at >= now() - make_interval(days => window_days))
+        'chat_internal_hits_window', (select count(*) from public.site_events where event_type = 'chat_query' and (meta->>'source_tier') in ('internal', 'personal_db') and created_at >= now() - make_interval(days => window_days)),
+        'chat_helpful_yes', (select count(*) from public.site_events where event_type = 'chat_feedback' and (meta->>'helpful') = 'yes' and created_at >= now() - make_interval(days => window_days)),
+        'chat_helpful_no', (select count(*) from public.site_events where event_type = 'chat_feedback' and (meta->>'helpful') = 'no' and created_at >= now() - make_interval(days => window_days)),
+        'feedback_total', (select count(*) from public.learner_feedback),
+        'feedback_new', (select count(*) from public.learner_feedback where status = 'new'),
+        'avg_rating', coalesce((select round(avg(rating)::numeric, 2) from public.learner_feedback), 0),
+        'nps_score', coalesce((
+          select round(
+            (
+              (count(*) filter (where nps_score >= 9)::numeric * 100.0 / nullif(count(*) filter (where nps_score is not null), 0))
+              -
+              (count(*) filter (where nps_score <= 6)::numeric * 100.0 / nullif(count(*) filter (where nps_score is not null), 0))
+            ),
+            0
+          )
+          from public.learner_feedback
+        ), 0)
       )
     ),
     'daily_trend', coalesce((
@@ -392,6 +485,7 @@ begin
           to_char(gs.day, 'YYYY-MM-DD') as day,
           (select count(*)::int from public.module_progress mp where mp.status = 'completed' and mp.completed_at::date = gs.day::date) as completions,
           (select count(*)::int from public.site_events se where se.event_type = 'page_view' and se.created_at::date = gs.day::date) as views,
+          (select count(*)::int from public.site_events se where se.event_type = 'site_click' and se.created_at::date = gs.day::date) as clicks,
           (select count(*)::int from public.learner_profiles lp where lp.created_at::date = gs.day::date) as signups
         from generate_series((now() - interval '13 days')::date, now()::date, interval '1 day') as gs(day)
       ) d
@@ -431,6 +525,22 @@ begin
         order by 2 desc
         limit 10
       ) pg
+    ), '[]'::jsonb),
+    'top_clicks', coalesce((
+      select jsonb_agg(row_to_json(ck))
+      from (
+        select
+          coalesce(nullif(meta->>'label', ''), 'Unnamed action') as label,
+          coalesce(meta->>'target', '/') as target,
+          coalesce(meta->>'kind', 'link') as kind,
+          count(*)::int as clicks
+        from public.site_events
+        where event_type = 'site_click'
+          and created_at >= now() - make_interval(days => window_days)
+        group by 1, 2, 3
+        order by 4 desc
+        limit 12
+      ) ck
     ), '[]'::jsonb),
     'chat_insights', coalesce((
       select jsonb_agg(row_to_json(ci))
@@ -525,6 +635,29 @@ begin
         order by lm.created_at desc
         limit 100
       ) m
+    ), '[]'::jsonb),
+    'feedback_items', coalesce((
+      select jsonb_agg(row_to_json(fb))
+      from (
+        select
+          id,
+          source,
+          category,
+          track_id,
+          rating,
+          nps_score,
+          coalesce(nullif(learner_name, ''), nullif(learner_email, ''), 'Anonymous Learner') as learner_name,
+          learner_email,
+          message,
+          notify_admin,
+          email_dispatched,
+          status,
+          admin_notes,
+          created_at
+        from public.learner_feedback
+        order by (case status when 'new' then 0 when 'acknowledged' then 1 else 2 end), created_at desc
+        limit 100
+      ) fb
     ), '[]'::jsonb),
     'audit_logs', coalesce((
       select jsonb_agg(row_to_json(al))

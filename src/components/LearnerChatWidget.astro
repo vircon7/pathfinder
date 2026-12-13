@@ -25,7 +25,8 @@
         </div>
         <strong style="font-size: 0.98rem; color: var(--text-primary);">PathGuide AI Career &amp; Syllabus Architect</strong>
       </div>
-      <div style="display: flex; align-items: center; gap: 0.4rem;">
+      <div style="display: flex; align-items: center; gap: 0.35rem;">
+        <button type="button" id="chat-feedback-btn" class="chat-icon-btn" aria-label="Leave learner feedback for Admin" title="Rate & Send Feedback to Admin">★</button>
         <button type="button" id="chat-expand-btn" class="chat-icon-btn" aria-label="Toggle wide reader mode" title="Toggle Focus Reader">⤢</button>
         <button type="button" id="chat-close-btn" class="chat-icon-btn" aria-label="Close assistant">✕</button>
       </div>
@@ -42,23 +43,67 @@
         <ul style="margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.81rem; color: var(--text-secondary);">
           <li>Compare ecosystems (e.g., <strong>Microsoft vs Anthropic</strong> or <strong>NVIDIA vs Databricks</strong>)</li>
           <li>Audit certification traps (retired <span class="mono">AI-102 -&gt; AI-103</span>, prerequisites for <span class="mono">AB-100</span>)</li>
-          <li>Compute personalized study weeks &amp; next highest-leverage module</li>
+          <li>Rate answers (<span class="mono">👍/👎</span>) or click <strong>★</strong> anytime to send feedback straight to Admin</li>
         </ul>
       </div>
     </div>
 
+    <!-- Inline Coursera/Udemy-style Feedback Composer Inside PathGuide Agent -->
+    <form id="chat-feedback-panel" hidden style="padding: 0.85rem 0.95rem; border-top: 1px solid var(--border); background: var(--surface-muted); display: grid; gap: 0.55rem;">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+        <strong style="font-size: 0.82rem; color: var(--text-primary);">Send Feedback / Rating to Admin</strong>
+        <button type="button" id="chat-fb-cancel" class="chat-chip" style="font-size: 0.7rem; padding: 0.14rem 0.5rem;">Cancel</button>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem;">
+        <select id="chat-fb-rating" class="field-control" style="padding: 0.36rem 0.55rem; font-size: 0.78rem;">
+          <option value="5">5 ★ — Excellent</option>
+          <option value="4">4 ★ — Good</option>
+          <option value="3">3 ★ — Average</option>
+          <option value="2">2 ★ — Needs Work</option>
+          <option value="1">1 ★ — Major Issue</option>
+        </select>
+        <select id="chat-fb-cat" class="field-control" style="padding: 0.36rem 0.55rem; font-size: 0.78rem;">
+          <option value="pathguide_ai">PathGuide AI Quality</option>
+          <option value="curriculum">Course / Syllabus</option>
+          <option value="certification">Certification Info</option>
+          <option value="platform_ux">Website UX / Layout</option>
+          <option value="bug">Bug Report</option>
+          <option value="feature_request">Feature Request</option>
+        </select>
+      </div>
+      <input
+        id="chat-fb-email"
+        type="email"
+        placeholder="Your email (optional, for Admin reply)"
+        class="field-control"
+        style="padding: 0.38rem 0.6rem; font-size: 0.78rem;"
+      />
+      <textarea
+        id="chat-fb-msg"
+        rows="2"
+        required
+        placeholder="Share rating, suggestion, missing exam info, or issue for Admin..."
+        class="field-control"
+        style="padding: 0.42rem 0.6rem; font-size: 0.78rem;"
+      ></textarea>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+        <span id="chat-fb-status" class="mono" style="font-size: 0.7rem; color: var(--accent);"></span>
+        <button type="submit" class="pill-primary" style="padding: 0.38rem 0.9rem; font-size: 0.78rem;">Send to Admin</button>
+      </div>
+    </form>
+
     <div class="chat-chips" aria-label="Suggested questions">
       <button type="button" class="chat-chip" data-q="What replaced Microsoft AI-102 and what order for AI-103, GH-300, AB-100?">AI-103 &amp; AB-100 order</button>
       <button type="button" class="chat-chip" data-q="Compare Microsoft vs Anthropic FDE">Microsoft vs Anthropic</button>
-      <button type="button" class="chat-chip" data-q="How do I prepare for FDE interviews and 2-week POCs?">FDE career &amp; POCs</button>
       <button type="button" class="chat-chip" data-q="What is my current learning progress?">My study plan</button>
+      <button type="button" id="chat-chip-feedback" class="chat-chip">★ Leave feedback</button>
     </div>
 
     <form id="chat-form" class="chat-form">
       <input
         id="chat-input"
         type="text"
-        placeholder="Ask for a study plan, comparison, exam strategy, or POC advice..."
+        placeholder="Ask for a study plan, comparison, exam strategy, or leave feedback..."
         autocomplete="off"
         required
         class="field-control"
@@ -106,7 +151,7 @@
     bottom: 5rem;
     z-index: 65;
     width: min(460px, calc(100vw - 2rem));
-    max-height: min(650px, calc(100vh - 6.5rem));
+    max-height: min(670px, calc(100vh - 6.2rem));
     display: flex;
     flex-direction: column;
     background: var(--surface);
@@ -206,7 +251,14 @@
 </style>
 
 <script>
-  import { getLocalCertMap, getLocalCompletedIds, getLocalWeeklyHours, getSupabaseClient, trackSiteEvent } from "../lib/supabaseClient";
+  import {
+    getLocalCertMap,
+    getLocalCompletedIds,
+    getLocalWeeklyHours,
+    getSupabaseClient,
+    submitLearnerFeedbackCloud,
+    trackSiteEvent
+  } from "../lib/supabaseClient";
   import { synthesizePathGuideReply, type ChatIndexData, type PathGuideReply } from "../lib/pathguideEngine";
   import { safeHttpUrl } from "../lib/safeUrl";
 
@@ -214,6 +266,15 @@
   const drawer = document.getElementById("learner-chat-drawer");
   const closeBtn = document.getElementById("chat-close-btn");
   const expandBtn = document.getElementById("chat-expand-btn");
+  const fbToggleBtn = document.getElementById("chat-feedback-btn");
+  const fbPanel = document.getElementById("chat-feedback-panel") as HTMLFormElement | null;
+  const fbCancel = document.getElementById("chat-fb-cancel");
+  const fbRating = document.getElementById("chat-fb-rating") as HTMLSelectElement | null;
+  const fbCat = document.getElementById("chat-fb-cat") as HTMLSelectElement | null;
+  const fbEmail = document.getElementById("chat-fb-email") as HTMLInputElement | null;
+  const fbMsg = document.getElementById("chat-fb-msg") as HTMLTextAreaElement | null;
+  const fbStatus = document.getElementById("chat-fb-status");
+  const fbChip = document.getElementById("chat-chip-feedback");
   const messagesEl = document.getElementById("chat-messages");
   const form = document.getElementById("chat-form") as HTMLFormElement | null;
   const input = document.getElementById("chat-input") as HTMLInputElement | null;
@@ -234,14 +295,29 @@
     if (open) input?.focus();
   }
 
+  function toggleFeedbackPanel(show: boolean, prefillMsg?: string) {
+    if (!fbPanel) return;
+    fbPanel.hidden = !show;
+    fbPanel.style.display = show ? "grid" : "none";
+    if (show) {
+      if (prefillMsg && fbMsg && !fbMsg.value) fbMsg.value = prefillMsg;
+      fbMsg?.focus();
+    }
+  }
+
   launcher?.addEventListener("click", () => {
     const isClosed = drawer?.hidden ?? true;
     openDrawer(isClosed);
   });
   closeBtn?.addEventListener("click", () => openDrawer(false));
-  expandBtn?.addEventListener("click", () => {
-    drawer?.classList.toggle("is-wide");
+  expandBtn?.addEventListener("click", () => drawer?.classList.toggle("is-wide"));
+  fbToggleBtn?.addEventListener("click", () => {
+    const currentlyHidden = fbPanel?.hidden ?? true;
+    toggleFeedbackPanel(currentlyHidden);
   });
+  fbChip?.addEventListener("click", () => toggleFeedbackPanel(true));
+  fbCancel?.addEventListener("click", () => toggleFeedbackPanel(false));
+
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && drawer && !drawer.hidden) openDrawer(false);
   });
@@ -266,7 +342,7 @@
     return lines.join("\n").trim();
   }
 
-  function appendStructuredReply(reply: PathGuideReply) {
+  function appendStructuredReply(reply: PathGuideReply, askedQuestion = "") {
     if (!messagesEl) return;
     const box = document.createElement("div");
     box.className = "chat-msg is-bot";
@@ -278,6 +354,44 @@
     badgeEl.className = "mono";
     badgeEl.style.cssText = "font-size:0.67rem; font-weight:700; color:var(--accent); letter-spacing:0.04em;";
     badgeEl.textContent = reply.badge;
+
+    const actions = document.createElement("div");
+    actions.style.cssText = "display:flex; align-items:center; gap:0.28rem;";
+
+    const thumbUp = document.createElement("button");
+    thumbUp.type = "button";
+    thumbUp.className = "chat-chip";
+    thumbUp.style.cssText = "font-size:0.68rem; padding:0.15rem 0.45rem;";
+    thumbUp.textContent = "👍";
+    thumbUp.title = "Helpful answer";
+
+    const thumbDown = document.createElement("button");
+    thumbDown.type = "button";
+    thumbDown.className = "chat-chip";
+    thumbDown.style.cssText = "font-size:0.68rem; padding:0.15rem 0.45rem;";
+    thumbDown.textContent = "👎";
+    thumbDown.title = "Needs improvement";
+
+    thumbUp.addEventListener("click", () => {
+      trackSiteEvent("chat_feedback", {
+        path: window.location.pathname,
+        meta: { helpful: "yes", query: askedQuestion.slice(0, 140), source_tier: reply.sourceTier }
+      });
+      thumbUp.textContent = "Thanks!";
+      thumbUp.disabled = true;
+      thumbDown.disabled = true;
+    });
+
+    thumbDown.addEventListener("click", () => {
+      trackSiteEvent("chat_feedback", {
+        path: window.location.pathname,
+        meta: { helpful: "no", query: askedQuestion.slice(0, 140), source_tier: reply.sourceTier }
+      });
+      thumbDown.textContent = "Logged";
+      thumbUp.disabled = true;
+      thumbDown.disabled = true;
+      toggleFeedbackPanel(true, askedQuestion ? `Improvement note for "${askedQuestion.slice(0, 90)}": ` : undefined);
+    });
 
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
@@ -292,7 +406,8 @@
       } catch {}
     });
 
-    topRow.append(badgeEl, copyBtn);
+    actions.append(thumbUp, thumbDown, copyBtn);
+    topRow.append(badgeEl, actions);
     box.appendChild(topRow);
 
     const execP = document.createElement("p");
@@ -385,9 +500,35 @@
 
   async function handleQuestion(question: string) {
     appendUserMessage(question);
+
+    // Direct intent trigger to open inline feedback & admin routing
+    if (/\b(leave feedback|give feedback|send feedback|submit feedback|rate site|report bug)\b/i.test(question)) {
+      toggleFeedbackPanel(true);
+      appendStructuredReply(
+        {
+          sourceTier: "internal",
+          badge: "PATHGUIDE ARCHITECT · FEEDBACK & RATING",
+          executiveAnswer:
+            "I opened the feedback form right below so you can rate FDE Pathfinder (1–5 ★) and send notes directly to the Executive Admin Portal Inbox and Admin Email.",
+          sections: [
+            {
+              heading: "What You Can Submit",
+              bullets: [
+                "Course or certification accuracy requests, PathGuide answer feedback, UX suggestions, or bug reports.",
+                "Include your email if you want a direct follow-up from the site admin."
+              ]
+            }
+          ],
+          followUps: ["What is my current learning progress?", "Compare Microsoft vs Anthropic FDE"],
+          links: [{ label: "Open Full Feedback Form on Dashboard", href: "/dashboard#feedback-section" }]
+        },
+        question
+      );
+      return;
+    }
+
     const idx = await loadIndex();
 
-    // 1. Run Claude-style Multi-Document & Personal Telemetry Synthesis Engine
     const reply = synthesizePathGuideReply(question, idx, {
       completedIds: getLocalCompletedIds(),
       weeklyHours: getLocalWeeklyHours(),
@@ -395,7 +536,7 @@
     });
 
     if (reply) {
-      appendStructuredReply(reply);
+      appendStructuredReply(reply, question);
       trackSiteEvent("chat_query", {
         path: window.location.pathname,
         meta: { query: question.slice(0, 120), source_tier: reply.sourceTier, doc_id: reply.primaryDocId || "" }
@@ -403,55 +544,85 @@
       return;
     }
 
-    // 2. Optional Supabase Edge Function grounded fallback (if deployed)
     const edgeReply = await queryEdgeFallback(question);
     if (edgeReply) {
-      appendStructuredReply({
-        sourceTier: "official_fallback",
-        badge: "PATHGUIDE ARCHITECT · OFFICIAL VENDOR GROUNDING",
-        executiveAnswer: edgeReply.answer,
-        sections: [
-          {
-            heading: "Authoritative Verification Portals",
-            bullets: (edgeReply.sources || []).map((s) => s.label)
-          }
-        ],
-        followUps: ["Compare Microsoft vs Anthropic FDE", "What is my current learning progress?"],
-        links: [
-          ...(edgeReply.sources || []).map((s) => ({ label: s.label, href: s.href, external: /^https?:/.test(s.href) })),
-          { label: "Ask a Mentor on Dashboard", href: "/dashboard" }
-        ]
-      });
+      appendStructuredReply(
+        {
+          sourceTier: "official_fallback",
+          badge: "PATHGUIDE ARCHITECT · OFFICIAL VENDOR GROUNDING",
+          executiveAnswer: edgeReply.answer,
+          sections: [
+            {
+              heading: "Authoritative Verification Portals",
+              bullets: (edgeReply.sources || []).map((s) => s.label)
+            }
+          ],
+          followUps: ["Compare Microsoft vs Anthropic FDE", "What is my current learning progress?"],
+          links: [
+            ...(edgeReply.sources || []).map((s) => ({ label: s.label, href: s.href, external: /^https?:/.test(s.href) })),
+            { label: "Send Feedback to Admin", href: "/dashboard#feedback-section" }
+          ]
+        },
+        question
+      );
       return;
     }
 
-    // 3. Built-in Official Vendor Portals fallback
     const qLower = question.toLowerCase();
     const matchedVendors = idx.officialSources.filter((src) => src.keywords.some((kw) => qLower.includes(kw)));
     const portals = matchedVendors.length > 0 ? matchedVendors : idx.officialSources.slice(0, 4);
 
-    appendStructuredReply({
-      sourceTier: "official_fallback",
-      badge: "PATHGUIDE ARCHITECT · OFFICIAL VENDOR PORTALS",
-      executiveAnswer:
-        "I did not find an exact entry inside FDE Pathfinder's curated curriculum for that topic. Rather than guessing, verify authoritative specs directly on these official vendor portals or escalate to a mentor:",
-      sections: [
-        {
-          heading: "Authoritative Portals",
-          bullets: portals.map((p) => `${p.ecosystem}: ${p.portalName}`)
-        }
-      ],
-      followUps: ["Show all FDE learning paths", "How do FDEs scope a 2-week POC?"],
-      links: [
-        ...portals.slice(0, 3).map((p) => ({ label: p.portalName, href: p.certUrl, external: true })),
-        { label: "Ask a Mentor on Dashboard", href: "/dashboard" }
-      ]
-    });
+    appendStructuredReply(
+      {
+        sourceTier: "official_fallback",
+        badge: "PATHGUIDE ARCHITECT · OFFICIAL VENDOR PORTALS",
+        executiveAnswer:
+          "I did not find an exact entry inside FDE Pathfinder's curated curriculum for that topic. Verify authoritative specs directly on these official vendor portals or send a request straight to Admin:",
+        sections: [
+          {
+            heading: "Authoritative Portals",
+            bullets: portals.map((p) => `${p.ecosystem}: ${p.portalName}`)
+          }
+        ],
+        followUps: ["Show all FDE learning paths", "How do FDEs scope a 2-week POC?"],
+        links: [
+          ...portals.slice(0, 3).map((p) => ({ label: p.portalName, href: p.certUrl, external: true })),
+          { label: "Send Feedback to Admin", href: "/dashboard#feedback-section" }
+        ]
+      },
+      question
+    );
     trackSiteEvent("chat_query", {
       path: window.location.pathname,
       meta: { query: question.slice(0, 120), source_tier: "official_fallback" }
     });
   }
+
+  fbPanel?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const msg = fbMsg?.value.trim() || "";
+    if (msg.length < 3) return;
+    if (fbStatus) fbStatus.textContent = "Sending to Admin...";
+    const res = await submitLearnerFeedbackCloud({
+      source: "pathguide_agent",
+      category: (fbCat?.value as "curriculum" | "platform_ux" | "certification" | "pathguide_ai" | "bug" | "feature_request") || "pathguide_ai",
+      rating: Number(fbRating?.value || 5),
+      learner_email: fbEmail?.value.trim() || undefined,
+      message: msg
+    });
+    if (fbMsg) fbMsg.value = "";
+    if (fbStatus) fbStatus.textContent = res.cloudSaved ? "Sent!" : "Saved locally.";
+    toggleFeedbackPanel(false);
+    appendStructuredReply({
+      sourceTier: "personal_db",
+      badge: "FEEDBACK LOGGED · ADMIN NOTIFIED",
+      executiveAnswer: `Thank you! Your ${res.item.rating}/5 ★ feedback was recorded and routed for Admin review (${res.note}).`,
+      sections: [],
+      followUps: ["What is my current learning progress?", "Show all FDE learning paths"],
+      links: [{ label: "View in Dashboard", href: "/dashboard#feedback-section" }]
+    });
+    setTimeout(() => { if (fbStatus) fbStatus.textContent = ""; }, 2000);
+  });
 
   form?.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -461,7 +632,7 @@
     await handleQuestion(q);
   });
 
-  document.querySelectorAll<HTMLButtonElement>(".chat-chip").forEach((chip) => {
+  document.querySelectorAll<HTMLButtonElement>(".chat-chip[data-q]").forEach((chip) => {
     chip.addEventListener("click", async () => {
       const q = chip.dataset.q;
       if (!q) return;

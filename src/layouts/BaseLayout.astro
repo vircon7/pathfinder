@@ -4,13 +4,52 @@ import LearnerChatWidget from "../components/LearnerChatWidget.astro";
 
 interface Props {
   title?: string;
+  description?: string;
+  keywords?: string;
+  canonicalPath?: string;
+  ogType?: "website" | "article";
+  noIndex?: boolean;
+  structuredData?: Record<string, unknown> | Array<Record<string, unknown>>;
   fullBleed?: boolean;
 }
 
 const brand = getBrand();
-const { title, fullBleed = false } = Astro.props;
-const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
+const {
+  title,
+  description,
+  keywords,
+  canonicalPath,
+  ogType = "website",
+  noIndex = false,
+  structuredData,
+  fullBleed = false
+} = Astro.props;
+
+const siteBase = (Astro.site?.toString() || "https://fdepathfinder.pages.dev").replace(/\/+$/, "");
 const pathname = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const normCanonicalPath = canonicalPath
+  ? canonicalPath === "/"
+    ? "/"
+    : `/${canonicalPath.replace(/^\/+|\/+$/g, "")}/`
+  : pathname === "/"
+  ? "/"
+  : `${pathname}/`;
+const canonicalUrl = `${siteBase}${normCanonicalPath}`;
+const ogImageUrl = `${siteBase}/og-cover.svg`;
+
+const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
+const metaDescription =
+  description ||
+  `${brand.tagline}. Free open-source Forward Deployed Engineer (FDE) syllabi across Microsoft (AI-103, AB-100, GH-300), Anthropic, OpenAI, NVIDIA, AWS, Google Cloud, Databricks, and dedicated IBM Qiskit Quantum Computing.`;
+const metaKeywords =
+  keywords ||
+  "FDE, Forward Deployed Engineer, Microsoft AI-103, AB-100, AB100, GH-300, GH300, AZ-104, AB-104, AB104, Anthropic Claude, OpenAI, NVIDIA NIM, AWS Bedrock, Google Cloud Vertex AI, Databricks, IBM Qiskit, Quantum Computing";
+
+const jsonLdItems = structuredData
+  ? Array.isArray(structuredData)
+    ? structuredData
+    : [structuredData]
+  : [];
 
 const navLinks = [
   { href: "/", label: "Overview" },
@@ -28,6 +67,29 @@ const navLinks = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <meta name="keywords" content={metaKeywords} />
+    <meta name="robots" content={noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large"} />
+    <meta name="theme-color" content="#0071e3" />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    {jsonLdItems.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, "\\u003c")} />
+    ))}
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -774,6 +836,7 @@ const navLinks = [
             <h4>Workspace &amp; Updates</h4>
             <ul>
               <li><a href="/dashboard">Learner Dashboard</a></li>
+              <li><a href="/dashboard#feedback-section">Learner Feedback &amp; Rating</a></li>
               <li><a href="/news">AI &amp; Cloud Briefings</a></li>
               <li><a href="/privacy">Privacy &amp; Neutrality</a></li>
             </ul>
@@ -792,6 +855,28 @@ const navLinks = [
 
       initThemeToggle();
       trackSiteEvent("page_view", { path: window.location.pathname });
+
+      document.addEventListener(
+        "click",
+        (ev) => {
+          const el = (ev.target as HTMLElement | null)?.closest?.("a, button");
+          if (!el) return;
+          if (el.closest("#learner-chat-drawer")) return;
+          const isLink = el.tagName === "A";
+          const rawLabel = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim();
+          if (!rawLabel) return;
+          const href = isLink ? (el as HTMLAnchorElement).getAttribute("href") || "/" : window.location.pathname;
+          trackSiteEvent("site_click", {
+            path: window.location.pathname,
+            meta: {
+              label: rawLabel.slice(0, 80),
+              target: href.slice(0, 140),
+              kind: isLink ? (href.startsWith("http") ? "outbound" : "nav") : "cta"
+            }
+          });
+        },
+        { passive: true }
+      );
     </script>
   </body>
 </html>

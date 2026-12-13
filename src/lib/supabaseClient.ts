@@ -6,6 +6,7 @@ export const PACE_KEY = "fde_pathfinder_weekly_hours_v1";
 export const CERTS_KEY = "fde_pathfinder_certs_v1";
 export const MILESTONES_KEY = "fde_pathfinder_milestones_v1";
 export const HELP_REQUESTS_KEY = "fde_pathfinder_help_v1";
+export const FEEDBACK_KEY = "fde_pathfinder_feedback_v1";
 export const SESSION_ID_KEY = "fde_pathfinder_session_id_v1";
 
 export type LearnerCertStage = "none" | "planned" | "scheduled" | "passed";
@@ -28,6 +29,21 @@ export interface LocalHelpRequest {
   message: string;
   status: "open" | "in_progress" | "resolved";
   admin_reply?: string | null;
+  created_at: string;
+}
+
+export interface LocalFeedbackItem {
+  id: string;
+  source: "dashboard_form" | "pathguide_agent" | "site_footer";
+  category: "curriculum" | "platform_ux" | "certification" | "pathguide_ai" | "bug" | "feature_request";
+  track_id?: string | null;
+  rating: number;
+  nps_score?: number | null;
+  learner_name?: string | null;
+  learner_email?: string | null;
+  message: string;
+  email_dispatched?: boolean;
+  status: "new" | "acknowledged" | "resolved";
   created_at: string;
 }
 
@@ -58,15 +74,39 @@ export interface AdminDashboardSnapshot {
     certs_passed_total: number;
     site_sessions_window: number;
     page_views_window: number;
+    site_clicks_window: number;
     chat_queries_window: number;
     chat_internal_hits_window: number;
+    chat_helpful_yes: number;
+    chat_helpful_no: number;
+    feedback_total: number;
+    feedback_new: number;
+    avg_rating: number;
+    nps_score: number;
   };
-  daily_trend: Array<{ day: string; completions: number; views: number; signups: number }>;
+  daily_trend: Array<{ day: string; completions: number; views: number; clicks: number; signups: number }>;
   provider_breakdown: Array<{ provider: string; count: number }>;
   track_stats: Array<{ track_id: string; learners: number; completed_modules: number; projects: number; open_help: number }>;
   top_pages: Array<{ path: string; views: number }>;
+  top_clicks: Array<{ label: string; target: string; kind: string; clicks: number }>;
   chat_insights: Array<{ query: string; source_tier: string; hits: number; last_asked_at: string }>;
   cert_pipeline: Array<{ cert_code: string; planned: number; scheduled: number; passed: number }>;
+  feedback_items: Array<{
+    id: string;
+    source: string;
+    category: string;
+    track_id: string | null;
+    rating: number;
+    nps_score: number | null;
+    learner_name: string;
+    learner_email: string | null;
+    message: string;
+    notify_admin: boolean;
+    email_dispatched: boolean;
+    status: "new" | "acknowledged" | "resolved";
+    admin_notes: string | null;
+    created_at: string;
+  }>;
   learners: Array<{
     user_id: string;
     display_name: string;
@@ -153,7 +193,14 @@ function getSessionId(): string {
 }
 
 export async function trackSiteEvent(
-  eventType: "page_view" | "chat_query" | "module_completed" | "track_opened",
+  eventType:
+    | "page_view"
+    | "site_click"
+    | "chat_query"
+    | "chat_feedback"
+    | "module_completed"
+    | "track_opened"
+    | "feedback_submitted",
   opts?: { trackId?: string; path?: string; meta?: Record<string, unknown> }
 ): Promise<void> {
   const supabase = getSupabaseClient();
@@ -166,6 +213,11 @@ export async function trackSiteEvent(
     if (typeof rawMeta.query === "string") sanitizedMeta.query = rawMeta.query.slice(0, 200);
     if (typeof rawMeta.source_tier === "string") sanitizedMeta.source_tier = rawMeta.source_tier.slice(0, 40);
     if (typeof rawMeta.doc_id === "string") sanitizedMeta.doc_id = rawMeta.doc_id.slice(0, 120);
+    if (typeof rawMeta.label === "string") sanitizedMeta.label = rawMeta.label.slice(0, 80);
+    if (typeof rawMeta.target === "string") sanitizedMeta.target = rawMeta.target.slice(0, 140);
+    if (typeof rawMeta.kind === "string") sanitizedMeta.kind = rawMeta.kind.slice(0, 32);
+    if (typeof rawMeta.helpful === "string") sanitizedMeta.helpful = rawMeta.helpful.slice(0, 12);
+    if (typeof rawMeta.category === "string") sanitizedMeta.category = rawMeta.category.slice(0, 40);
 
     await supabase.from("site_events").insert({
       user_id: userId,
@@ -237,6 +289,135 @@ export function getLocalHelpRequests(): LocalHelpRequest[] {
   } catch {
     return [];
   }
+}
+
+export function getLocalFeedback(): LocalFeedbackItem[] {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+    return Array.isArray(parsed) ? (parsed as LocalFeedbackItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function submitLearnerFeedbackCloud(payload: {
+  source: "dashboard_form" | "pathguide_agent" | "site_footer";
+  category: "curriculum" | "platform_ux" | "certification" | "pathguide_ai" | "bug" | "feature_request";
+  track_id?: string;
+  rating: number;
+  nps_score?: number | null;
+  learner_name?: string;
+  learner_email?: string;
+  message: string;
+}): Promise<{ item: LocalFeedbackItem; cloudSaved: boolean; emailDispatched: boolean; note: string }> {
+  const cleanMsg = payload.message.trim().slice(0, 2000);
+  const cleanRating = Math.min(5, Math.max(1, Math.round(Number(payload.rating || 5))));
+  const cleanNps =
+    payload.nps_score === null || payload.nps_score === undefined
+      ? null
+      : Math.min(10, Math.max(0, Math.round(Number(payload.nps_score))));
+
+  const localItem: LocalFeedbackItem = {
+    id: `local-fb-${Date.now()}`,
+    source: payload.source,
+    category: payload.category,
+    track_id: payload.track_id ? payload.track_id.slice(0, 80) : null,
+    rating: cleanRating,
+    nps_score: cleanNps,
+    learner_name: payload.learner_name?.trim().slice(0, 100) || null,
+    learner_email: payload.learner_email?.trim().slice(0, 160) || null,
+    message: cleanMsg,
+    email_dispatched: false,
+    status: "new",
+    created_at: new Date().toISOString()
+  };
+
+  const nextLocal = [localItem, ...getLocalFeedback()].slice(0, 25);
+  try {
+    localStorage.setItem(FEEDBACK_KEY, JSON.stringify(nextLocal));
+  } catch {}
+  window.dispatchEvent(new CustomEvent("fde:feedback-updated", { detail: { items: nextLocal } }));
+
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return {
+      item: localItem,
+      cloudSaved: false,
+      emailDispatched: false,
+      note: "Saved locally (Supabase client offline)."
+    };
+  }
+
+  let cloudSaved = false;
+  let insertedId = "";
+  let emailDispatched = false;
+  let note = "Saved to Admin Feedback Inbox.";
+
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const user = authData?.user;
+    const effectiveName =
+      localItem.learner_name ||
+      (user?.user_metadata?.full_name as string | undefined) ||
+      (user?.user_metadata?.name as string | undefined) ||
+      null;
+    const effectiveEmail = localItem.learner_email || user?.email || null;
+
+    const newUuid = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "";
+    const { error: insErr } = await supabase.from("learner_feedback").insert({
+      ...(newUuid ? { id: newUuid } : {}),
+      user_id: user?.id ?? null,
+      session_id: getSessionId().slice(0, 80),
+      source: localItem.source,
+      category: localItem.category,
+      track_id: localItem.track_id,
+      rating: localItem.rating,
+      nps_score: localItem.nps_score,
+      learner_name: effectiveName,
+      learner_email: effectiveEmail,
+      message: localItem.message,
+      notify_admin: true
+    });
+
+    if (!insErr) {
+      cloudSaved = true;
+      insertedId = newUuid;
+      void trackSiteEvent("feedback_submitted", {
+        trackId: localItem.track_id || undefined,
+        meta: { category: localItem.category, kind: localItem.source }
+      });
+    }
+
+    const { data: fnData } = await supabase.functions.invoke("submit-feedback", {
+      body: {
+        feedback_id: insertedId || undefined,
+        source: localItem.source,
+        category: localItem.category,
+        track_id: localItem.track_id,
+        rating: localItem.rating,
+        nps_score: localItem.nps_score,
+        learner_name: effectiveName,
+        learner_email: effectiveEmail,
+        message: localItem.message
+      }
+    });
+
+    if (fnData && typeof fnData === "object") {
+      emailDispatched = Boolean((fnData as { email_dispatched?: boolean }).email_dispatched);
+      if ((fnData as { note?: string }).note) {
+        note = String((fnData as { note: string }).note);
+      }
+    }
+  } catch {
+    // Non-blocking fallback
+  }
+
+  return {
+    item: { ...localItem, id: insertedId || localItem.id, email_dispatched: emailDispatched },
+    cloudSaved,
+    emailDispatched,
+    note
+  };
 }
 
 export async function submitMilestoneCloud(payload: {
@@ -679,6 +860,27 @@ export async function updateMilestoneStatusAdmin(
     .eq("id", milestoneId);
   if (!error) {
     await logAdminAction("milestone_review", milestoneId, { status });
+  }
+  return !error;
+}
+
+export async function updateFeedbackAdmin(
+  feedbackId: string,
+  status: "new" | "acknowledged" | "resolved",
+  adminNotes: string
+): Promise<boolean> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return false;
+  const { error } = await supabase
+    .from("learner_feedback")
+    .update({
+      status,
+      admin_notes: adminNotes.trim().slice(0, 2000) || null,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", feedbackId);
+  if (!error) {
+    await logAdminAction("feedback_update", feedbackId, { status });
   }
   return !error;
 }

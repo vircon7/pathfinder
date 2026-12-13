@@ -35,8 +35,41 @@ const orderedModules = track.stages.flatMap((stage) =>
     stageTitle: stage.title
   }))
 );
+const certCodeForms = track.certifications.flatMap((c) => {
+  const noHyphen = c.code.replace(/-/g, "");
+  return noHyphen !== c.code ? [c.code, noHyphen] : [c.code];
+});
+const seoDescription = `${track.overview || track.title} Covers ${track.totalHours}h across ${track.moduleCount} structured modules${certCodeForms.length ? ` plus credential prep (${certCodeForms.join(", ")})` : ""}.`;
+const seoKeywords = [
+  "FDE",
+  "Forward Deployed Engineer",
+  track.ecosystem,
+  track.domain === "quantum" ? "Quantum Computing, Qiskit" : "AI Engineering",
+  ...certCodeForms,
+  ...(track.slug === "microsoft" ? ["AB-104", "AB104", "AZ-104", "AZ104"] : []),
+  ...track.outcomes.targetRoles
+].join(", ");
 ---
-<BaseLayout title={track.title} fullBleed={true}>
+<BaseLayout
+  title={track.title}
+  description={seoDescription}
+  keywords={seoKeywords}
+  canonicalPath={`/tracks/${track.slug}`}
+  structuredData={{
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: track.title,
+    description: seoDescription,
+    provider: {
+      "@type": "Organization",
+      name: "FDE Pathfinder",
+      url: "https://fdepathfinder.pages.dev/"
+    },
+    isAccessibleForFree: true,
+    educationalLevel: track.level || "Structured"
+  }}
+  fullBleed={true}
+>
   <!-- Microsoft Learn Style Top Syllabus Banner -->
   <section class="band-alt hero-ambient" style="padding: 2.5rem 0 3rem;">
     <div class="wrap">

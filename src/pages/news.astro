@@ -5,7 +5,13 @@ import { getIndustryNews } from "../lib/content";
 const feed = getIndustryNews();
 const categories = [...new Set(feed.items.map((i) => i.category))];
 ---
-<BaseLayout title="Industry News" fullBleed={true}>
+<BaseLayout
+  title="AI, Cloud & Quantum Engineering Briefings"
+  description="Concise engineering briefings on Forward Deployed Engineer (FDE) tooling, MCP standards, agentic workflows, and Microsoft AI-103, AB-100, GH-300, NVIDIA, AWS, and Qiskit updates."
+  keywords="FDE news, AI engineering updates, Microsoft AI-103, AB-100, GH-300, Anthropic MCP, Qiskit releases"
+  canonicalPath="/news"
+  fullBleed={true}
+>
   <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
     <div class="wrap">
       <nav class="ms-breadcrumb" aria-label="Breadcrumb">

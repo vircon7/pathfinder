@@ -61,6 +61,8 @@ const mimeTypes = {
   ".js": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png"
 };
@@ -113,6 +115,10 @@ try {
     htmlByRoute[route] = html;
 
     assertIncludes(route, html, "FDE Pathfinder", "brand title");
+    assertIncludes(route, html, '<meta name="description"', "meta description");
+    assertIncludes(route, html, '<link rel="canonical"', "canonical link");
+    assertIncludes(route, html, '<meta property="og:title"', "Open Graph title");
+    assertIncludes(route, html, '<meta name="twitter:card"', "Twitter card");
     assertIncludes(route, html, "<nav", "navigation landmark");
     assertIncludes(route, html, "<footer", "footer landmark");
     assertIncludes(route, html, 'id="theme-toggle"', "theme toggle button");
@@ -126,7 +132,7 @@ try {
     for (const match of html.matchAll(/src="(\/_astro\/[^"]+)"/g)) {
       jsAssetsToVerify.add(match[1]);
     }
-    for (const match of html.matchAll(/<script(?![^>]*type="application\/json")([^>]*)>/gi)) {
+    for (const match of html.matchAll(/<script(?![^>]*type="application\/(?:ld\+)?json")([^>]*)>/gi)) {
       const attrs = match[1] || "";
       if (!/\bsrc="/i.test(attrs)) {
         errors.push(`${route} contains an inline executable <script> tag (violates strict script-src 'self' CSP)`);
@@ -177,9 +183,32 @@ try {
   const certs = htmlByRoute["/certifications"] || "";
   assertIncludes("/certifications", certs, 'id="filter-eco"', "#filter-eco");
   assertIncludes("/certifications", certs, 'id="filter-status"', "#filter-status");
+  assertIncludes("/certifications", certs, 'id="cert-search"', "#cert-search");
   assertIncludes("/certifications", certs, "cert-progress-select", ".cert-progress-select");
-  for (const code of ["AI-103", "AB-100", "GH-300", "AIF-C01", "MLA-C01", "AIP-C01", "GAIL", "ACE", "PMLE", "CCAR-F", "NCA-GENL", "NCP-GENL", "DBX-GENAI-ASSOC", "C1000-179"]) {
-    assertIncludes("/certifications", certs, code, `certification ${code}`);
+  assertIncludes("/certifications", certs, '"@type":"FAQPage"', "FAQPage JSON-LD schema");
+  for (const code of ["FDE", "Forward Deployed Engineer", "AI-103", "AB-100", "AB100", "AB-104", "AB104", "GH-300", "GH300", "Qiskit", "AIF-C01", "MLA-C01", "AIP-C01", "GAIL", "ACE", "PMLE", "CCAR-F", "NCA-GENL", "NCP-GENL", "DBX-GENAI-ASSOC", "C1000-179"]) {
+    assertIncludes("/certifications", certs, code, `certification/keyword ${code}`);
+  }
+
+  const robotsRes = await fetch(`${baseUrl}/robots.txt`);
+  const robotsTxt = await robotsRes.text();
+  if (robotsRes.status !== 200 || !robotsTxt.includes("Sitemap: https://fdepathfinder.pages.dev/sitemap.xml") || !robotsTxt.includes("Disallow: /admin/")) {
+    errors.push("/robots.txt missing expected Sitemap or Disallow directives");
+  } else {
+    passed.push("Verified /robots.txt points to production sitemap and disallows /admin/");
+  }
+
+  const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
+  const sitemapXml = await sitemapRes.text();
+  if (
+    sitemapRes.status !== 200 ||
+    !sitemapXml.includes("https://fdepathfinder.pages.dev/certifications/") ||
+    !sitemapXml.includes("https://fdepathfinder.pages.dev/tracks/microsoft/") ||
+    sitemapXml.includes("/admin")
+  ) {
+    errors.push("/sitemap.xml missing expected routes or leaks /admin");
+  } else {
+    passed.push("Verified /sitemap.xml includes public & track URLs on https://fdepathfinder.pages.dev without /admin");
   }
 
   const news = htmlByRoute["/news"] || "";
@@ -207,6 +236,9 @@ try {
   }
   assertIncludes("/dashboard", dashboard, 'id="project-form"', "Capstone project submission form");
   assertIncludes("/dashboard", dashboard, 'id="help-form"', "Mentor help request form");
+  assertIncludes("/dashboard", dashboard, 'id="feedback-form"', "Course feedback & rating form");
+  assertIncludes("/dashboard", dashboard, 'id="fb-rating"', "Course feedback star rating selector");
+  assertIncludes("/", home, 'id="chat-feedback-panel"', "PathGuide inline feedback form");
 
   const adminHtml = htmlByRoute["/admin"] || "";
   if (home.includes('href="/admin"')) {
@@ -227,6 +259,10 @@ try {
   assertIncludes("/admin", adminHtml, 'id="admin-roster-tbody"', "Admin learner roster");
   assertIncludes("/admin", adminHtml, 'id="admin-help-list"', "Admin help queue");
   assertIncludes("/admin", adminHtml, 'id="admin-projects-list"', "Admin projects review");
+  assertIncludes("/admin", adminHtml, 'id="admin-top-clicks"', "Admin top site clicks breakdown");
+  assertIncludes("/admin", adminHtml, 'id="admin-feedback-list"', "Admin learner feedback inbox");
+  assertIncludes("/admin", adminHtml, 'id="kpi-clicks"', "Admin clicks KPI");
+  assertIncludes("/admin", adminHtml, 'id="kpi-rating"', "Admin Coursera/Udemy rating KPI");
 
   const chatRes = await fetch(`${baseUrl}/chat-index.json`);
   if (chatRes.status !== 200) {
