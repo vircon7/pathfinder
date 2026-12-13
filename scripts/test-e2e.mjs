@@ -52,6 +52,7 @@ const expectedRoutes = [
   "/capstones",
   "/dashboard",
   "/privacy",
+  "/admin",
   ...trackSlugs.map((slug) => `/tracks/${slug}`)
 ];
 
@@ -115,6 +116,7 @@ try {
     assertIncludes(route, html, "<nav", "navigation landmark");
     assertIncludes(route, html, "<footer", "footer landmark");
     assertIncludes(route, html, 'id="theme-toggle"', "theme toggle button");
+    assertIncludes(route, html, 'id="chat-launcher-btn"', "PathGuide chat widget");
 
     for (const match of html.matchAll(/href="(\/[^"#?]*)(?:[#?][^"]*)?"/g)) {
       internalLinksToVerify.add(match[1] || "/");
@@ -189,6 +191,28 @@ try {
   assertIncludes("/dashboard", dashboard, 'id="email-magic-form"', "#email-magic-form");
   for (const provider of ["google", "azure", "linkedin_oidc", "github"]) {
     assertIncludes("/dashboard", dashboard, `data-provider="${provider}"`, `OAuth button ${provider}`);
+  }
+  assertIncludes("/dashboard", dashboard, 'id="project-form"', "Capstone project submission form");
+  assertIncludes("/dashboard", dashboard, 'id="help-form"', "Mentor help request form");
+
+  const adminHtml = htmlByRoute["/admin"] || "";
+  assertIncludes("/admin", adminHtml, 'id="admin-gate"', "Admin access gate");
+  assertIncludes("/admin", adminHtml, 'id="admin-workspace"', "Admin workspace");
+  assertIncludes("/admin", adminHtml, 'id="admin-demo-btn"', "Admin demo telemetry button");
+  assertIncludes("/admin", adminHtml, 'id="admin-roster-tbody"', "Admin learner roster");
+  assertIncludes("/admin", adminHtml, 'id="admin-help-list"', "Admin help queue");
+  assertIncludes("/admin", adminHtml, 'id="admin-projects-list"', "Admin projects review");
+
+  const chatRes = await fetch(`${baseUrl}/chat-index.json`);
+  if (chatRes.status !== 200) {
+    errors.push(`/chat-index.json returned HTTP ${chatRes.status}`);
+  } else {
+    const chatData = await chatRes.json();
+    if (!Array.isArray(chatData.docs) || chatData.docs.length < 20 || !Array.isArray(chatData.officialSources)) {
+      errors.push("/chat-index.json missing expected docs or officialSources");
+    } else {
+      passed.push(`Verified /chat-index.json (${chatData.docs.length} docs, ${chatData.officialSources.length} official vendor portals)`);
+    }
   }
 
   const privacy = htmlByRoute["/privacy"] || "";

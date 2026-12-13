@@ -1,5 +1,6 @@
 ---
 import { getBrand } from "../lib/content";
+import LearnerChatWidget from "../components/LearnerChatWidget.astro";
 
 interface Props {
   title?: string;
@@ -645,6 +646,7 @@ const navLinks = [
               <li><a href="/dashboard">Learner Dashboard</a></li>
               <li><a href="/news">AI &amp; Cloud Briefings</a></li>
               <li><a href="/privacy">Privacy &amp; Neutrality</a></li>
+              <li><a href="/admin">Admin Console</a></li>
             </ul>
           </div>
         </div>
@@ -652,6 +654,8 @@ const navLinks = [
         <p style="margin:0;">{brand.name} · Free, open-source community hub.</p>
       </div>
     </footer>
+
+    <LearnerChatWidget />
 
     <script>
       const modes = ["system", "light", "dark"];

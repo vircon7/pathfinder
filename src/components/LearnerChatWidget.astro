@@ -1,0 +1,474 @@
+<div id="learner-chat-root">
+  <button
+    type="button"
+    id="chat-launcher-btn"
+    class="chat-launcher"
+    aria-label="Open PathGuide AI assistant"
+    aria-expanded="false"
+    aria-controls="learner-chat-drawer"
+  >
+    <span class="chat-dot" aria-hidden="true"></span>
+    <span>Ask PathGuide</span>
+  </button>
+
+  <aside
+    id="learner-chat-drawer"
+    class="chat-drawer"
+    role="dialog"
+    aria-label="PathGuide Learning & Certification Assistant"
+    hidden
+  >
+    <div class="chat-header">
+      <div>
+        <div class="mono" style="font-size: 0.7rem; font-weight: 600; color: var(--accent);">INTERNAL + OFFICIAL SOURCES</div>
+        <strong style="font-size: 0.96rem; color: var(--text-primary);">PathGuide Learning Assistant</strong>
+      </div>
+      <button type="button" id="chat-close-btn" class="chat-icon-btn" aria-label="Close assistant">✕</button>
+    </div>
+
+    <div id="chat-messages" class="chat-messages" aria-live="polite">
+      <div class="chat-msg is-bot">
+        <p style="margin: 0 0 0.45rem;">
+          Ask me about FDE tracks (Microsoft, AWS, Google Cloud, Anthropic, OpenAI, NVIDIA, Databricks), Quantum Computing, certifications, 2-week POC playbooks, or your progress.
+        </p>
+        <p class="mono" style="margin: 0; font-size: 0.72rem; color: var(--text-muted);">
+          Searches site curriculum &amp; your saved progress first, then points only to official vendor portals.
+        </p>
+      </div>
+    </div>
+
+    <div class="chat-chips" aria-label="Suggested questions">
+      <button type="button" class="chat-chip" data-q="What replaced Microsoft AI-102 and what certs are needed?">Microsoft AI-103 &amp; AB-100</button>
+      <button type="button" class="chat-chip" data-q="Tell me about the NVIDIA FDE track and certifications">NVIDIA FDE</button>
+      <button type="button" class="chat-chip" data-q="What is my current learning progress?">My progress</button>
+      <button type="button" class="chat-chip" data-q="How do I start Quantum Computing?">Quantum path</button>
+    </div>
+
+    <form id="chat-form" class="chat-form">
+      <input
+        id="chat-input"
+        type="text"
+        placeholder="Ask about tracks, exam codes, or progress..."
+        autocomplete="off"
+        required
+        class="field-control"
+        style="flex: 1; padding: 0.52rem 0.8rem; font-size: 0.86rem; border-radius: 999px;"
+      />
+      <button type="submit" id="chat-send-btn" class="pill-primary" style="padding: 0.5rem 1rem; font-size: 0.84rem;">
+        Ask
+      </button>
+    </form>
+  </aside>
+</div>
+
+<style>
+  .chat-launcher {
+    position: fixed;
+    right: 1.35rem;
+    bottom: 1.35rem;
+    z-index: 60;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.72rem 1.2rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .chat-launcher:hover { transform: translateY(-2px); }
+  .chat-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .chat-drawer {
+    position: fixed;
+    right: 1.35rem;
+    bottom: 5rem;
+    z-index: 65;
+    width: min(410px, calc(100vw - 2rem));
+    max-height: min(600px, calc(100vh - 7rem));
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+  .chat-drawer[hidden] { display: none; }
+
+  .chat-header {
+    padding: 0.95rem 1.15rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .chat-icon-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.84rem;
+  }
+  .chat-icon-btn:hover { background: var(--surface); color: var(--text-primary); }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .chat-msg {
+    padding: 0.8rem 0.95rem;
+    border-radius: 14px;
+    font-size: 0.86rem;
+    line-height: 1.52;
+    max-width: 94%;
+  }
+  .chat-msg.is-bot {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    justify-self: start;
+  }
+  .chat-msg.is-user {
+    background: var(--accent);
+    color: #ffffff;
+    justify-self: end;
+  }
+
+  .chat-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.55rem 0.95rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface-muted);
+  }
+  .chat-chip {
+    appearance: none;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.24rem 0.62rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chat-chip:hover { border-color: var(--accent); color: var(--text-primary); }
+
+  .chat-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.95rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+</style>
+
+<script>
+  import { getLocalCertMap, getLocalCompletedIds, getLocalWeeklyHours, getSupabaseClient } from "../lib/supabaseClient";
+
+  interface KnowledgeDoc {
+    id: string;
+    kind: string;
+    title: string;
+    ecosystem: string;
+    url: string;
+    officialUrl?: string;
+    keywords: string[];
+    summary: string;
+    details: string[];
+  }
+
+  interface OfficialVendorSource {
+    ecosystem: string;
+    keywords: string[];
+    portalName: string;
+    url: string;
+    certUrl: string;
+  }
+
+  interface ChatIndex {
+    docs: KnowledgeDoc[];
+    officialSources: OfficialVendorSource[];
+  }
+
+  const launcher = document.getElementById("chat-launcher-btn");
+  const drawer = document.getElementById("learner-chat-drawer");
+  const closeBtn = document.getElementById("chat-close-btn");
+  const messagesEl = document.getElementById("chat-messages");
+  const form = document.getElementById("chat-form") as HTMLFormElement | null;
+  const input = document.getElementById("chat-input") as HTMLInputElement | null;
+
+  let cachedIndex: ChatIndex | null = null;
+
+  async function loadIndex(): Promise<ChatIndex> {
+    if (cachedIndex) return cachedIndex;
+    const res = await fetch("/chat-index.json");
+    cachedIndex = (await res.json()) as ChatIndex;
+    return cachedIndex;
+  }
+
+  function openDrawer(open: boolean) {
+    if (!drawer || !launcher) return;
+    drawer.hidden = !open;
+    launcher.setAttribute("aria-expanded", String(open));
+    if (open) input?.focus();
+  }
+
+  launcher?.addEventListener("click", () => {
+    const isClosed = drawer?.hidden ?? true;
+    openDrawer(isClosed);
+  });
+  closeBtn?.addEventListener("click", () => openDrawer(false));
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && drawer && !drawer.hidden) openDrawer(false);
+  });
+
+  function appendUserMessage(text: string) {
+    if (!messagesEl) return;
+    const div = document.createElement("div");
+    div.className = "chat-msg is-user";
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function appendBotMessage(
+    badge: string,
+    summaryText: string,
+    bullets: string[],
+    links: Array<{ label: string; href: string; external?: boolean }>
+  ) {
+    if (!messagesEl) return;
+    const box = document.createElement("div");
+    box.className = "chat-msg is-bot";
+
+    const badgeEl = document.createElement("div");
+    badgeEl.className = "mono";
+    badgeEl.style.cssText = "font-size:0.68rem; font-weight:600; color:var(--accent); margin-bottom:0.3rem;";
+    badgeEl.textContent = badge;
+    box.appendChild(badgeEl);
+
+    const p = document.createElement("p");
+    p.style.cssText = "margin:0 0 0.45rem;";
+    p.textContent = summaryText;
+    box.appendChild(p);
+
+    if (bullets.length > 0) {
+      const ul = document.createElement("ul");
+      ul.style.cssText = "margin:0 0 0.55rem; padding-left:1.1rem; display:grid; gap:0.25rem; font-size:0.81rem; color:var(--text-secondary);";
+      for (const b of bullets.slice(0, 4)) {
+        const li = document.createElement("li");
+        li.textContent = b;
+        ul.appendChild(li);
+      }
+      box.appendChild(ul);
+    }
+
+    if (links.length > 0) {
+      const linkRow = document.createElement("div");
+      linkRow.style.cssText = "display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.35rem;";
+      for (const l of links.slice(0, 4)) {
+        const a = document.createElement("a");
+        a.href = l.href;
+        a.textContent = l.external ? `${l.label} ↗` : `${l.label} →`;
+        a.style.cssText = "font-size:0.78rem; font-weight:600;";
+        if (l.external) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        linkRow.appendChild(a);
+      }
+      box.appendChild(linkRow);
+    }
+
+    messagesEl.appendChild(box);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function tokenize(text: string): string[] {
+    return text
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, " ")
+      .split(/\s+/)
+      .filter((t) => t.length >= 2);
+  }
+
+  function scoreDoc(doc: KnowledgeDoc, query: string, tokens: string[]): number {
+    const qLower = query.toLowerCase();
+    const haystack = [doc.title, doc.ecosystem, doc.summary, ...doc.keywords, ...doc.details].join(" ").toLowerCase();
+    let score = 0;
+
+    // Strong boost for exact exam/cert code matches (e.g. AI-103, AB-100, GH-300, NCA-GENL)
+    const codeMatches = qLower.match(/\b[a-z]{2,4}-\d{2,4}[a-z]?|\b(?:nca|ncp|dbx|ccar|gail|pmle|ace)[a-z0-9-]*\b/gi) || [];
+    for (const code of codeMatches) {
+      if (doc.keywords.some((k) => k.toLowerCase() === code) || doc.title.toLowerCase().includes(code)) {
+        score += 25;
+      }
+    }
+
+    if (haystack.includes(qLower) && qLower.length > 4) score += 12;
+
+    for (const tok of tokens) {
+      if (doc.ecosystem.toLowerCase().includes(tok)) score += 6;
+      if (doc.title.toLowerCase().includes(tok)) score += 5;
+      if (doc.keywords.some((k) => k.toLowerCase().includes(tok))) score += 4;
+      else if (haystack.includes(tok)) score += 1.5;
+    }
+
+    if (doc.kind === "track") score += 1.5;
+    if (doc.kind === "certification" && (qLower.includes("cert") || qLower.includes("exam") || codeMatches.length > 0)) {
+      score += 3;
+    }
+    return score;
+  }
+
+  async function queryEdgeFallback(question: string): Promise<{ answer: string; sources: Array<{ label: string; href: string }> } | null> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return null;
+    try {
+      const { data, error } = await supabase.functions.invoke("learner-chat", {
+        body: { question }
+      });
+      if (error || !data || !data.answer) return null;
+      return data as { answer: string; sources: Array<{ label: string; href: string }> };
+    } catch {
+      return null;
+    }
+  }
+
+  async function handleQuestion(question: string) {
+    appendUserMessage(question);
+    const qLower = question.toLowerCase();
+
+    // 1. Check learner database / local state first for personal progress questions
+    if (/\b(my progress|my stats|my certs|how am i doing|what's next|whats next|completed|weekly pace)\b/i.test(qLower)) {
+      const completed = getLocalCompletedIds();
+      const pace = getLocalWeeklyHours();
+      const certs = getLocalCertMap();
+      const certEntries = Object.entries(certs);
+      const supabase = getSupabaseClient();
+      let syncNote = "Saved locally in your browser.";
+      if (supabase) {
+        const { data } = await supabase.auth.getUser();
+        if (data?.user) {
+          syncNote = `Synced to your account (${data.user.email || "authenticated"}).`;
+        }
+      }
+
+      appendBotMessage(
+        "SOURCE: YOUR LEARNER DATABASE & LOCAL PROGRESS",
+        `You have completed ${completed.length} module(s) with a study pace of ${pace}h/week. ${syncNote}`,
+        [
+          certEntries.length > 0
+            ? `Tracked certifications: ${certEntries.map(([c, st]) => `${c} (${st})`).join(", ")}`
+            : "No certification statuses logged yet — track them on the Certification Radar.",
+          "Need help on a specific module or blocker? Submit a mentor help request from your Dashboard."
+        ],
+        [
+          { label: "Open Dashboard", href: "/dashboard" },
+          { label: "Certification Radar", href: "/certifications" }
+        ]
+      );
+      return;
+    }
+
+    // 2. Search internal site knowledge index (/chat-index.json)
+    const idx = await loadIndex();
+    const tokens = tokenize(question);
+    const ranked = idx.docs
+      .map((doc) => ({ doc, score: scoreDoc(doc, question, tokens) }))
+      .filter((item) => item.score >= 5)
+      .sort((a, b) => b.score - a.score);
+
+    if (ranked.length > 0) {
+      const top = ranked[0].doc;
+      const related = ranked.slice(1, 3).map((r) => `${r.doc.title} (${r.doc.ecosystem})`);
+      const links: Array<{ label: string; href: string; external?: boolean }> = [
+        { label: `Open in ${top.ecosystem}`, href: top.url }
+      ];
+      if (top.officialUrl) {
+        links.push({ label: "Official Vendor Source", href: top.officialUrl, external: true });
+      }
+      if (ranked[1] && ranked[1].doc.url !== top.url) {
+        links.push({ label: `Related: ${ranked[1].doc.ecosystem}`, href: ranked[1].doc.url });
+      }
+
+      appendBotMessage(
+        `SOURCE: INTERNAL ${top.kind.toUpperCase()} INDEX`,
+        `${top.title} — ${top.summary}`,
+        [...top.details, ...(related.length ? [`Also relevant: ${related.join(" · ")}`] : [])],
+        links
+      );
+      return;
+    }
+
+    // 3. Optional Supabase Edge Function grounded fallback (if deployed)
+    const edgeReply = await queryEdgeFallback(question);
+    if (edgeReply) {
+      appendBotMessage(
+        "SOURCE: GROUNDED BACKEND + OFFICIAL PORTALS",
+        edgeReply.answer,
+        [],
+        (edgeReply.sources || []).map((s) => ({ label: s.label, href: s.href, external: /^https?:/.test(s.href) }))
+      );
+      return;
+    }
+
+    // 4. Authentic official vendor portals fallback (no unverified claims)
+    const matchedVendors = idx.officialSources.filter((src) =>
+      src.keywords.some((kw) => qLower.includes(kw))
+    );
+    const portals = matchedVendors.length > 0 ? matchedVendors : idx.officialSources.slice(0, 4);
+
+    appendBotMessage(
+      "SOURCE: OFFICIAL VENDOR PORTALS (NOT IN INTERNAL INDEX)",
+      "I could not find an exact match inside FDE Pathfinder's internal curriculum or saved database. Check these official vendor portals directly for authoritative details, or submit a mentor help request on your Dashboard:",
+      portals.map((p) => `${p.ecosystem}: ${p.portalName}`),
+      [
+        ...portals.slice(0, 2).map((p) => ({ label: p.portalName, href: p.certUrl, external: true })),
+        { label: "Ask a Mentor on Dashboard", href: "/dashboard" }
+      ]
+    );
+  }
+
+  form?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const q = input?.value.trim();
+    if (!q) return;
+    if (input) input.value = "";
+    await handleQuestion(q);
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(".chat-chip").forEach((chip) => {
+    chip.addEventListener("click", async () => {
+      const q = chip.dataset.q;
+      if (!q) return;
+      await handleQuestion(q);
+    });
+  });
+</script>

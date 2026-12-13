@@ -137,6 +137,8 @@ const requiredRoutes = [
   "dist/capstones/index.html",
   "dist/dashboard/index.html",
   "dist/privacy/index.html",
+  "dist/admin/index.html",
+  "dist/chat-index.json",
   ...tracks.map((t) => `dist/tracks/${t.slug}/index.html`)
 ];
 
@@ -144,7 +146,10 @@ const distHtmlByRoute = {};
 for (const routeRel of requiredRoutes) {
   const full = path.join(root, routeRel);
   if (!fs.existsSync(full)) {
-    report.uiAndUserJourneys.failed.push(`Missing built HTML: ${routeRel}`);
+    report.uiAndUserJourneys.failed.push(`Missing built output: ${routeRel}`);
+  } else if (routeRel.endsWith(".json")) {
+    JSON.parse(fs.readFileSync(full, "utf8"));
+    report.uiAndUserJourneys.passed.push(`${routeRel} valid JSON`);
   } else {
     const html = fs.readFileSync(full, "utf8");
     distHtmlByRoute[routeRel] = html;

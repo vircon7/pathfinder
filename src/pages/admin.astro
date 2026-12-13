@@ -1,0 +1,741 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AuthPanel from "../components/AuthPanel.astro";
+import { getAllTracks } from "../lib/content";
+
+const tracks = getAllTracks();
+const trackMeta = tracks.map((t) => ({
+  id: t.id,
+  ecosystem: t.ecosystem,
+  title: t.title,
+  moduleCount: t.moduleCount
+}));
+---
+<BaseLayout title="Admin Analytics & Learner Operations Console" fullBleed={true}>
+  <section class="band-alt" style="padding: 3rem 0 2.5rem;">
+    <div class="wrap">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.25rem;">
+        <div style="max-width: 66ch;">
+          <p class="page-eyebrow">Admin Operations &amp; Telemetry</p>
+          <h1 class="page-title" style="margin-bottom: 0.5rem;">Learner Insights, Support Queue &amp; Project Review</h1>
+          <p class="page-lead">
+            Role-gated backend console tracking sign-ins by provider, 7-day/30-day active learners, track completion funnels, certification pipelines, capstone submissions, and mentor help requests.
+          </p>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center;">
+          <span id="admin-mode-badge" class="status-badge is-verify">Auth Check Pending</span>
+          <button type="button" id="admin-refresh-btn" class="pill-secondary" style="padding:0.45rem 1rem; font-size:0.84rem;">Refresh Live Data</button>
+          <button type="button" id="admin-demo-btn" class="pill-primary" style="padding:0.47rem 1.05rem; font-size:0.84rem;">Preview Demo Telemetry</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding: 2.25rem 0 5rem; border-bottom: none;">
+    <div class="wrap">
+      <AuthPanel />
+
+      <!-- Access Control Gate -->
+      <div id="admin-gate" class="bento-card-static" style="padding: 1.65rem; margin-bottom: 1.75rem;">
+        <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.3rem;">ADMIN ACCESS GATE</div>
+        <h2 style="margin:0 0 0.45rem; font-size:1.18rem; font-weight:700;">Live Telemetry Requires an Authorized Admin Account</h2>
+        <p id="admin-gate-msg" style="margin:0 0 1rem; font-size:0.92rem; color:var(--text-secondary);">
+          Checking authentication and admin role via Supabase RLS...
+        </p>
+        <div class="learn-callout">
+          <strong style="display:block; color:var(--text-primary); margin-bottom:0.35rem;">How to enable Admin access in Supabase SQL Editor:</strong>
+          <code style="display:block; font-size:0.82rem; overflow-x:auto;">
+            insert into public.admin_users (email) values ('your-email@example.com') on conflict do nothing;
+          </code>
+          <span style="display:block; margin-top:0.45rem; font-size:0.84rem;">
+            You can also click <strong>Preview Demo Telemetry</strong> above to inspect every strategic view before learners sign up.
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Admin Analytics Workspace -->
+      <div id="admin-workspace" hidden style="display:grid; gap:1.75rem;">
+        <!-- 1. Executive KPI Strip -->
+        <div class="bento-grid">
+          <div class="bento-card bento-span-4" style="padding:1.35rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">LOGGED-IN LEARNERS</div>
+            <div id="kpi-total" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
+            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Total synced accounts</div>
+          </div>
+          <div class="bento-card bento-span-4" style="padding:1.35rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">ACTIVELY LEARNING (7D WAU)</div>
+            <div id="kpi-wau" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
+            <div id="kpi-mau" class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">30d MAU: 0</div>
+          </div>
+          <div class="bento-card bento-span-4" style="padding:1.35rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">ACTIVATION RATE</div>
+            <div id="kpi-activation" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0%</div>
+            <div id="kpi-activated-sub" class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">0 learners with &ge;1 module</div>
+          </div>
+          <div class="bento-card bento-span-4" style="padding:1.35rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">MODULES COMPLETED</div>
+            <div id="kpi-modules" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
+            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Cumulative syllabus progress</div>
+          </div>
+          <div class="bento-card bento-span-4" style="padding:1.35rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">OPEN HELP REQUESTS</div>
+            <div id="kpi-help" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem; color:var(--accent);">0</div>
+            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Learners requesting mentor support</div>
+          </div>
+          <div class="bento-card bento-span-4" style="padding:1.35rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">SUBMITTED PROJECTS</div>
+            <div id="kpi-projects" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
+            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Capstone repos &amp; walkthroughs</div>
+          </div>
+        </div>
+
+        <!-- 2. Track Funnel + Auth Provider & Certification Pipeline -->
+        <div class="bento-grid" style="align-items:start;">
+          <section class="bento-card-static bento-span-8" style="padding:1.6rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.25rem;">CURRICULUM FUNNEL</div>
+            <h2 style="margin:0 0 0.85rem; font-size:1.18rem; font-weight:700;">Track Adoption &amp; Completion Depth</h2>
+            <div class="learn-table-wrap">
+              <table class="learn-table">
+                <thead>
+                  <tr>
+                    <th>Track</th>
+                    <th>Learners</th>
+                    <th>Completed Modules</th>
+                    <th>Avg Modules / Learner</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-track-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="bento-span-4" style="display:grid; gap:1.15rem;">
+            <section class="bento-card-static" style="padding:1.45rem;">
+              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.25rem;">IDENTITY MIX</div>
+              <h2 style="margin:0 0 0.75rem; font-size:1.1rem; font-weight:700;">Logins by Provider</h2>
+              <div id="admin-providers-list" style="display:grid; gap:0.55rem;"></div>
+            </section>
+
+            <section class="bento-card-static" style="padding:1.45rem;">
+              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.25rem;">CREDENTIAL PIPELINE</div>
+              <h2 style="margin:0 0 0.75rem; font-size:1.1rem; font-weight:700;">Certification Intent &amp; Passes</h2>
+              <div id="admin-certs-list" style="display:grid; gap:0.55rem;"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 3. Mentor Help Queue & Intervention -->
+        <section class="bento-card-static" style="padding:1.65rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
+            <div>
+              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.2rem;">LEARNER SUPPORT</div>
+              <h2 style="margin:0; font-size:1.2rem; font-weight:700;">Help Requests &amp; Mentor Replies</h2>
+            </div>
+            <select id="admin-help-filter" class="field-control" style="padding:0.4rem 0.75rem;">
+              <option value="all">All Requests</option>
+              <option value="open">Open Only</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div id="admin-help-list" style="display:grid; gap:0.85rem;"></div>
+        </section>
+
+        <!-- 4. Projects & Capstone Milestones -->
+        <section class="bento-card-static" style="padding:1.65rem;">
+          <div style="margin-bottom:1rem;">
+            <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.2rem;">PORTFOLIO PROOF</div>
+            <h2 style="margin:0; font-size:1.2rem; font-weight:700;">Submitted Projects, Repos &amp; Milestones</h2>
+          </div>
+          <div id="admin-projects-list" style="display:grid; gap:0.85rem;"></div>
+        </section>
+
+        <!-- 5. Learner Roster & Drill-Down -->
+        <section class="bento-card-static" style="padding:1.65rem;">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
+            <div>
+              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.2rem;">COHORT ROSTER</div>
+              <h2 style="margin:0; font-size:1.2rem; font-weight:700;">Individual Learner Progress</h2>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+              <input id="admin-learner-search" type="search" placeholder="Search name, email, or track..." class="field-control" style="min-width:210px; padding:0.42rem 0.8rem;" />
+              <select id="admin-learner-segment" class="field-control" style="padding:0.42rem 0.75rem;">
+                <option value="all">All Learners</option>
+                <option value="active">Active (&ge;1 module)</option>
+                <option value="stalled">Zero Modules (Needs Nudge)</option>
+                <option value="help">Has Open Help Request</option>
+                <option value="capstone">Has Capstone Repo</option>
+              </select>
+              <button type="button" id="admin-export-csv" class="pill-secondary" style="padding:0.42rem 0.95rem; font-size:0.82rem;">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="learn-table-wrap">
+            <table class="learn-table">
+              <thead>
+                <tr>
+                  <th>Learner</th>
+                  <th>Login Provider</th>
+                  <th>Active Track</th>
+                  <th>Modules</th>
+                  <th>Pace</th>
+                  <th>Certs Passed</th>
+                  <th>Capstone</th>
+                  <th>Open Help</th>
+                  <th>Last Seen</th>
+                </tr>
+              </thead>
+              <tbody id="admin-roster-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <script define:vars={{ trackMeta }}>
+    window.__FDE_ADMIN_TRACKS__ = trackMeta;
+  </script>
+  <script>
+    import {
+      fetchAdminSnapshot,
+      getSupabaseClient,
+      updateHelpRequestAdmin,
+      updateMilestoneStatusAdmin,
+      type AdminDashboardSnapshot
+    } from "../lib/supabaseClient";
+
+    const trackList = ((window as unknown as { __FDE_ADMIN_TRACKS__?: Array<{ id: string; ecosystem: string; title: string; moduleCount: number }> }).__FDE_ADMIN_TRACKS__) || [];
+    const trackNameMap = new Map(trackList.map((t) => [t.id, `${t.ecosystem}`]));
+
+    const gateEl = document.getElementById("admin-gate");
+    const gateMsg = document.getElementById("admin-gate-msg");
+    const workspace = document.getElementById("admin-workspace");
+    const modeBadge = document.getElementById("admin-mode-badge");
+    const refreshBtn = document.getElementById("admin-refresh-btn");
+    const demoBtn = document.getElementById("admin-demo-btn");
+
+    const helpFilter = document.getElementById("admin-help-filter") as HTMLSelectElement | null;
+    const learnerSearch = document.getElementById("admin-learner-search") as HTMLInputElement | null;
+    const learnerSegment = document.getElementById("admin-learner-segment") as HTMLSelectElement | null;
+    const exportCsvBtn = document.getElementById("admin-export-csv");
+
+    let currentSnapshot: AdminDashboardSnapshot | null = null;
+    let isDemoMode = false;
+
+    function buildDemoSnapshot(): AdminDashboardSnapshot {
+      const now = new Date().toISOString();
+      return {
+        generated_at: now,
+        summary: {
+          total_learners: 42,
+          active_7d: 29,
+          active_30d: 38,
+          activated_learners: 33,
+          total_modules_completed: 146,
+          open_help_requests: 3,
+          submitted_projects: 11
+        },
+        provider_breakdown: [
+          { provider: "google", count: 18 },
+          { provider: "linkedin_oidc", count: 11 },
+          { provider: "azure", count: 8 },
+          { provider: "github", count: 5 }
+        ],
+        track_stats: [
+          { track_id: "fde-microsoft-azure-ai", learners: 14, completed_modules: 52 },
+          { track_id: "fde-anthropic-claude", learners: 9, completed_modules: 31 },
+          { track_id: "fde-aws-bedrock-ai", learners: 7, completed_modules: 24 },
+          { track_id: "fde-nvidia-ai-platform", learners: 5, completed_modules: 18 },
+          { track_id: "quantum-ibm-qiskit-path", learners: 4, completed_modules: 13 },
+          { track_id: "fde-databricks-genai", learners: 3, completed_modules: 8 }
+        ],
+        cert_pipeline: [
+          { cert_code: "AI-103", planned: 9, scheduled: 3, passed: 4 },
+          { cert_code: "GH-300", planned: 6, scheduled: 2, passed: 7 },
+          { cert_code: "AB-100", planned: 5, scheduled: 1, passed: 1 },
+          { cert_code: "NCA-GENL", planned: 4, scheduled: 1, passed: 2 },
+          { cert_code: "C1000-179", planned: 3, scheduled: 1, passed: 1 }
+        ],
+        learners: [
+          {
+            user_id: "demo-1",
+            display_name: "Aarav Patel",
+            email: "aarav.patel@example.com",
+            auth_provider: "google",
+            selected_track_id: "fde-microsoft-azure-ai",
+            weekly_hours: 10,
+            capstone_status: "submitted",
+            capstone_repo_url: "https://github.com/example/azure-fde-pilot",
+            last_seen_at: now,
+            modules_completed: 6,
+            certs_passed: 1,
+            open_help: 1
+          },
+          {
+            user_id: "demo-2",
+            display_name: "Maya Lin",
+            email: "maya.lin@example.com",
+            auth_provider: "linkedin_oidc",
+            selected_track_id: "fde-nvidia-ai-platform",
+            weekly_hours: 12,
+            capstone_status: "reviewed",
+            capstone_repo_url: "https://github.com/example/nim-rag-bench",
+            last_seen_at: now,
+            modules_completed: 4,
+            certs_passed: 1,
+            open_help: 0
+          },
+          {
+            user_id: "demo-3",
+            display_name: "Jordan Brooks",
+            email: "jordan.brooks@outlook.com",
+            auth_provider: "azure",
+            selected_track_id: "quantum-ibm-qiskit-path",
+            weekly_hours: 6,
+            capstone_status: "in_progress",
+            capstone_repo_url: null,
+            last_seen_at: now,
+            modules_completed: 0,
+            certs_passed: 0,
+            open_help: 1
+          }
+        ],
+        help_requests: [
+          {
+            id: "help-demo-1",
+            user_id: "demo-1",
+            learner_name: "Aarav Patel",
+            learner_email: "aarav.patel@example.com",
+            track_id: "fde-microsoft-azure-ai",
+            module_id: "ms-fde-scoping-demos",
+            category: "scoping",
+            message: "Looking for feedback on how tightly to bound our 2-week customer support RAG POC.",
+            status: "open",
+            admin_reply: null,
+            created_at: now
+          },
+          {
+            id: "help-demo-2",
+            user_id: "demo-3",
+            learner_name: "Jordan Brooks",
+            learner_email: "jordan.brooks@outlook.com",
+            track_id: "quantum-ibm-qiskit-path",
+            module_id: "q-first-circuit",
+            category: "technical",
+            message: "Qiskit v2.X Sampler primitive example syntax question before running local simulator.",
+            status: "in_progress",
+            admin_reply: "Use StatevectorSampler from qiskit.primitives for local v2.X circuit sampling.",
+            created_at: now
+          }
+        ],
+        milestones: [
+          {
+            id: "ms-demo-1",
+            user_id: "demo-1",
+            learner_name: "Aarav Patel",
+            learner_email: "aarav.patel@example.com",
+            track_id: "fde-microsoft-azure-ai",
+            title: "Azure Foundry Multi-Step Triage Pilot",
+            project_url: "https://github.com/example/azure-fde-pilot",
+            demo_url: "https://example.com/demo-video",
+            notes: "p95 latency 1.4s with deterministic fallback routing.",
+            status: "submitted",
+            created_at: now
+          },
+          {
+            id: "ms-demo-2",
+            user_id: "demo-2",
+            learner_name: "Maya Lin",
+            learner_email: "maya.lin@example.com",
+            track_id: "fde-nvidia-ai-platform",
+            title: "NVIDIA NIM Quantized Inference Benchmark",
+            project_url: "https://github.com/example/nim-rag-bench",
+            demo_url: null,
+            notes: "FP8 vs BF16 throughput & VRAM sizing comparison.",
+            status: "reviewed",
+            created_at: now
+          }
+        ]
+      };
+    }
+
+    function setText(id: string, val: string) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+
+    function renderSnapshot(snap: AdminDashboardSnapshot) {
+      currentSnapshot = snap;
+      if (workspace) workspace.hidden = false;
+
+      const total = snap.summary.total_learners;
+      const actRate = total > 0 ? Math.round((snap.summary.activated_learners / total) * 100) : 0;
+
+      setText("kpi-total", String(total));
+      setText("kpi-wau", String(snap.summary.active_7d));
+      setText("kpi-mau", `30d MAU: ${snap.summary.active_30d}`);
+      setText("kpi-activation", `${actRate}%`);
+      setText("kpi-activated-sub", `${snap.summary.activated_learners} learners with >=1 module`);
+      setText("kpi-modules", String(snap.summary.total_modules_completed));
+      setText("kpi-help", String(snap.summary.open_help_requests));
+      setText("kpi-projects", String(snap.summary.submitted_projects));
+
+      // Track Funnel Table
+      const trackBody = document.getElementById("admin-track-tbody");
+      if (trackBody) {
+        trackBody.innerHTML = "";
+        for (const t of snap.track_stats) {
+          const tr = document.createElement("tr");
+          const avg = t.learners > 0 ? (t.completed_modules / t.learners).toFixed(1) : "0.0";
+          const label = trackNameMap.get(t.track_id) || t.track_id;
+          tr.innerHTML = `
+            <td style="font-weight:600; color:var(--text-primary);">${label}</td>
+            <td class="mono">${t.learners}</td>
+            <td class="mono">${t.completed_modules}</td>
+            <td class="mono">${avg}</td>
+          `;
+          trackBody.appendChild(tr);
+        }
+      }
+
+      // Providers
+      const provEl = document.getElementById("admin-providers-list");
+      if (provEl) {
+        provEl.innerHTML = "";
+        for (const p of snap.provider_breakdown) {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0.75rem; border-radius:10px; background:var(--bg-secondary); font-size:0.86rem;";
+          const name = document.createElement("span");
+          name.className = "mono";
+          name.textContent = p.provider;
+          const cnt = document.createElement("strong");
+          cnt.className = "mono";
+          cnt.textContent = String(p.count);
+          row.appendChild(name);
+          row.appendChild(cnt);
+          provEl.appendChild(row);
+        }
+      }
+
+      // Cert Pipeline
+      const certsEl = document.getElementById("admin-certs-list");
+      if (certsEl) {
+        certsEl.innerHTML = "";
+        for (const c of snap.cert_pipeline) {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0.75rem; border-radius:10px; background:var(--bg-secondary); font-size:0.84rem;";
+          const code = document.createElement("strong");
+          code.className = "mono";
+          code.style.color = "var(--accent)";
+          code.textContent = c.cert_code;
+          const counts = document.createElement("span");
+          counts.className = "mono";
+          counts.style.fontSize = "0.75rem";
+          counts.textContent = `${c.planned} plan · ${c.scheduled} sched · ${c.passed} pass`;
+          row.appendChild(code);
+          row.appendChild(counts);
+          certsEl.appendChild(row);
+        }
+      }
+
+      renderHelpQueue();
+      renderMilestones();
+      renderRoster();
+    }
+
+    function renderHelpQueue() {
+      const container = document.getElementById("admin-help-list");
+      if (!container || !currentSnapshot) return;
+      const filter = helpFilter?.value || "all";
+      const list = currentSnapshot.help_requests.filter((h) => filter === "all" || h.status === filter);
+      container.innerHTML = "";
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="margin:0; font-size:0.88rem; color:var(--text-muted);">No help requests match this filter.</p>`;
+        return;
+      }
+
+      for (const h of list) {
+        const card = document.createElement("div");
+        card.style.cssText = "padding:1rem 1.15rem; border-radius:12px; background:var(--bg-secondary); border:1px solid var(--border); display:grid; gap:0.6rem;";
+
+        const head = document.createElement("div");
+        head.style.cssText = "display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;";
+        const who = document.createElement("strong");
+        who.textContent = `${h.learner_name} (${h.learner_email || "no email"})`;
+        const meta = document.createElement("span");
+        meta.className = "meta-chip";
+        meta.textContent = `${trackNameMap.get(h.track_id) || h.track_id} · ${h.category} · ${h.status}`;
+        head.appendChild(who);
+        head.appendChild(meta);
+
+        const body = document.createElement("p");
+        body.style.cssText = "margin:0; font-size:0.9rem; color:var(--text-secondary);";
+        body.textContent = h.message;
+
+        const controls = document.createElement("div");
+        controls.style.cssText = "display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;";
+
+        const replyInput = document.createElement("input");
+        replyInput.type = "text";
+        replyInput.value = h.admin_reply || "";
+        replyInput.placeholder = "Write mentor guidance or solution...";
+        replyInput.className = "field-control";
+        replyInput.style.cssText = "flex:1; min-width:220px; padding:0.42rem 0.7rem; font-size:0.84rem;";
+
+        const statusSel = document.createElement("select");
+        statusSel.className = "field-control";
+        statusSel.style.cssText = "padding:0.42rem 0.65rem; font-size:0.84rem;";
+        for (const optVal of ["open", "in_progress", "resolved"]) {
+          const opt = document.createElement("option");
+          opt.value = optVal;
+          opt.textContent = optVal;
+          if (h.status === optVal) opt.selected = true;
+          statusSel.appendChild(opt);
+        }
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "pill-primary";
+        saveBtn.style.cssText = "padding:0.42rem 0.9rem; font-size:0.82rem;";
+        saveBtn.textContent = "Save Reply";
+        saveBtn.addEventListener("click", async () => {
+          const nextStatus = statusSel.value as "open" | "in_progress" | "resolved";
+          h.status = nextStatus;
+          h.admin_reply = replyInput.value.trim();
+          if (!isDemoMode) {
+            const ok = await updateHelpRequestAdmin(h.id, nextStatus, h.admin_reply);
+            saveBtn.textContent = ok ? "Saved" : "Error";
+          } else {
+            saveBtn.textContent = "Saved (Demo)";
+          }
+          setTimeout(() => { saveBtn.textContent = "Save Reply"; }, 1400);
+          meta.textContent = `${trackNameMap.get(h.track_id) || h.track_id} · ${h.category} · ${h.status}`;
+        });
+
+        controls.appendChild(replyInput);
+        controls.appendChild(statusSel);
+        controls.appendChild(saveBtn);
+
+        card.appendChild(head);
+        card.appendChild(body);
+        card.appendChild(controls);
+        container.appendChild(card);
+      }
+    }
+
+    function renderMilestones() {
+      const container = document.getElementById("admin-projects-list");
+      if (!container || !currentSnapshot) return;
+      container.innerHTML = "";
+
+      if (currentSnapshot.milestones.length === 0) {
+        container.innerHTML = `<p style="margin:0; font-size:0.88rem; color:var(--text-muted);">No capstone milestones submitted yet.</p>`;
+        return;
+      }
+
+      for (const m of currentSnapshot.milestones) {
+        const card = document.createElement("div");
+        card.style.cssText = "padding:1rem 1.15rem; border-radius:12px; background:var(--bg-secondary); border:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem;";
+
+        const info = document.createElement("div");
+        info.style.cssText = "flex:1; min-width:240px;";
+        const title = document.createElement("strong");
+        title.textContent = `${m.title} — ${m.learner_name}`;
+        const notes = document.createElement("div");
+        notes.style.cssText = "font-size:0.85rem; color:var(--text-secondary); margin-top:0.2rem;";
+        notes.textContent = `${trackNameMap.get(m.track_id) || m.track_id}${m.notes ? ` · ${m.notes}` : ""}`;
+        const links = document.createElement("div");
+        links.style.cssText = "display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:0.35rem; font-size:0.82rem; font-weight:600;";
+        if (m.project_url) {
+          const a = document.createElement("a");
+          a.href = m.project_url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = "Repository ↗";
+          links.appendChild(a);
+        }
+        if (m.demo_url) {
+          const d = document.createElement("a");
+          d.href = m.demo_url;
+          d.target = "_blank";
+          d.rel = "noopener noreferrer";
+          d.textContent = "Walkthrough Demo ↗";
+          links.appendChild(d);
+        }
+
+        info.appendChild(title);
+        info.appendChild(notes);
+        info.appendChild(links);
+
+        const actionSel = document.createElement("select");
+        actionSel.className = "field-control";
+        actionSel.style.cssText = "padding:0.4rem 0.7rem; font-size:0.83rem;";
+        for (const st of ["submitted", "reviewed", "draft"]) {
+          const opt = document.createElement("option");
+          opt.value = st;
+          opt.textContent = st;
+          if (m.status === st) opt.selected = true;
+          actionSel.appendChild(opt);
+        }
+        actionSel.addEventListener("change", async () => {
+          const next = actionSel.value as "draft" | "submitted" | "reviewed";
+          m.status = next;
+          if (!isDemoMode) await updateMilestoneStatusAdmin(m.id, next);
+        });
+
+        card.appendChild(info);
+        card.appendChild(actionSel);
+        container.appendChild(card);
+      }
+    }
+
+    function renderRoster() {
+      const tbody = document.getElementById("admin-roster-tbody");
+      if (!tbody || !currentSnapshot) return;
+      const q = (learnerSearch?.value || "").trim().toLowerCase();
+      const seg = learnerSegment?.value || "all";
+
+      const rows = currentSnapshot.learners.filter((l) => {
+        const hay = `${l.display_name} ${l.email || ""} ${l.selected_track_id || ""} ${l.auth_provider}`.toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        if (seg === "active") return l.modules_completed > 0;
+        if (seg === "stalled") return l.modules_completed === 0;
+        if (seg === "help") return l.open_help > 0;
+        if (seg === "capstone") return Boolean(l.capstone_repo_url);
+        return true;
+      });
+
+      tbody.innerHTML = "";
+      for (const l of rows) {
+        const tr = document.createElement("tr");
+        const lastSeen = l.last_seen_at ? l.last_seen_at.slice(0, 10) : "—";
+        const trackLabel = l.selected_track_id ? (trackNameMap.get(l.selected_track_id) || l.selected_track_id) : "Unassigned";
+
+        const tdLearner = document.createElement("td");
+        tdLearner.innerHTML = `<strong style="color:var(--text-primary); display:block;"></strong><span class="mono" style="font-size:0.75rem; color:var(--text-muted);"></span>`;
+        (tdLearner.querySelector("strong") as HTMLElement).textContent = l.display_name;
+        (tdLearner.querySelector("span") as HTMLElement).textContent = l.email || l.user_id;
+
+        const tdProv = document.createElement("td");
+        tdProv.innerHTML = `<span class="meta-chip"></span>`;
+        (tdProv.querySelector("span") as HTMLElement).textContent = l.auth_provider;
+
+        const tdTrack = document.createElement("td");
+        tdTrack.textContent = trackLabel;
+
+        const tdMods = document.createElement("td");
+        tdMods.className = "mono";
+        tdMods.textContent = String(l.modules_completed);
+
+        const tdPace = document.createElement("td");
+        tdPace.className = "mono";
+        tdPace.textContent = `${l.weekly_hours}h/wk`;
+
+        const tdCerts = document.createElement("td");
+        tdCerts.className = "mono";
+        tdCerts.textContent = String(l.certs_passed);
+
+        const tdCap = document.createElement("td");
+        if (l.capstone_repo_url) {
+          const a = document.createElement("a");
+          a.href = l.capstone_repo_url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = `${l.capstone_status} ↗`;
+          tdCap.appendChild(a);
+        } else {
+          tdCap.textContent = l.capstone_status;
+        }
+
+        const tdHelp = document.createElement("td");
+        tdHelp.className = "mono";
+        tdHelp.textContent = String(l.open_help);
+
+        const tdSeen = document.createElement("td");
+        tdSeen.className = "mono";
+        tdSeen.textContent = lastSeen;
+
+        tr.append(tdLearner, tdProv, tdTrack, tdMods, tdPace, tdCerts, tdCap, tdHelp, tdSeen);
+        tbody.appendChild(tr);
+      }
+    }
+
+    async function loadLiveAdmin() {
+      isDemoMode = false;
+      const res = await fetchAdminSnapshot();
+      if (res.ok && res.data) {
+        if (gateEl) gateEl.hidden = true;
+        if (modeBadge) {
+          modeBadge.textContent = "Live Admin Verified";
+          modeBadge.className = "status-badge is-active";
+        }
+        renderSnapshot(res.data);
+      } else {
+        if (gateEl) gateEl.hidden = false;
+        if (workspace) workspace.hidden = true;
+        if (gateMsg) gateMsg.textContent = res.message || "Admin privileges required.";
+        if (modeBadge) {
+          modeBadge.textContent = res.reason === "signed-out" ? "Sign In Required" : "Restricted";
+          modeBadge.className = "status-badge is-verify";
+        }
+      }
+    }
+
+    demoBtn?.addEventListener("click", () => {
+      isDemoMode = true;
+      if (gateEl) gateEl.hidden = true;
+      if (modeBadge) {
+        modeBadge.textContent = "Demo Telemetry Preview";
+        modeBadge.className = "status-badge is-beta";
+      }
+      renderSnapshot(buildDemoSnapshot());
+    });
+
+    refreshBtn?.addEventListener("click", loadLiveAdmin);
+    helpFilter?.addEventListener("change", renderHelpQueue);
+    learnerSearch?.addEventListener("input", renderRoster);
+    learnerSegment?.addEventListener("change", renderRoster);
+
+    exportCsvBtn?.addEventListener("click", () => {
+      if (!currentSnapshot) return;
+      const headers = ["name", "email", "provider", "track", "modules_completed", "weekly_hours", "certs_passed", "capstone_status", "open_help", "last_seen"];
+      const lines = [
+        headers.join(","),
+        ...currentSnapshot.learners.map((l) =>
+          [
+            l.display_name,
+            l.email || "",
+            l.auth_provider,
+            l.selected_track_id || "",
+            l.modules_completed,
+            l.weekly_hours,
+            l.certs_passed,
+            l.capstone_status,
+            l.open_help,
+            l.last_seen_at
+          ]
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+            .join(",")
+        )
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fde-pathfinder-learners-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const supabase = getSupabaseClient();
+    if (supabase) {
+      supabase.auth.onAuthStateChange(() => {
+        loadLiveAdmin();
+      });
+    }
+    loadLiveAdmin();
+  </script>
+</BaseLayout>

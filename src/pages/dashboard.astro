@@ -17,7 +17,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
           <p class="page-eyebrow">Learner Workspace</p>
           <h1 class="page-title" style="margin-bottom: 0.5rem;">My Learning Dashboard</h1>
           <p class="page-lead">
-            Check off modules on any track roadmap, tune your weekly study pace, and sync across devices with optional OAuth sign-in.
+            Check off modules on any track roadmap, tune your weekly study pace, submit capstone projects, ask mentors for help, and sync across devices.
           </p>
         </div>
 
@@ -124,6 +124,84 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
         </div>
       </div>
 
+      <!-- Capstone & Project Submissions + Mentor Help Queue -->
+      <div class="bento-grid" style="margin-bottom: 1.75rem;">
+        <section class="bento-card-static bento-span-6" style="padding:1.55rem;">
+          <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.25rem;">CAPSTONE &amp; MILESTONES</div>
+          <h2 style="margin:0 0 0.35rem; font-size:1.15rem; font-weight:700;">Submit Project / Capstone Proof</h2>
+          <p style="margin:0 0 1rem; font-size:0.88rem; color:var(--text-secondary);">
+            Log your capstone repository and 5-minute walkthrough so mentors and admins can review your proof.
+          </p>
+          <form id="project-form" style="display:grid; gap:0.8rem;">
+            <label class="field-label">
+              Track
+              <select id="proj-track" class="field-control">
+                {tracks.map((t) => (
+                  <option value={t.id}>{t.ecosystem} — {t.title}</option>
+                ))}
+              </select>
+            </label>
+            <label class="field-label">
+              Project Title
+              <input id="proj-title" type="text" required placeholder="e.g., Azure AI Support Triage Agent" class="field-control" />
+            </label>
+            <label class="field-label">
+              Repository URL
+              <input id="proj-repo" type="url" required placeholder="https://github.com/you/capstone-repo" class="field-control" />
+            </label>
+            <label class="field-label">
+              Walkthrough / Demo URL (optional)
+              <input id="proj-demo" type="url" placeholder="https://..." class="field-control" />
+            </label>
+            <label class="field-label">
+              Eval &amp; Cost/Latency Notes
+              <textarea id="proj-notes" rows="2" placeholder="Key metrics, fallbacks, and latency observations..." class="field-control"></textarea>
+            </label>
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <button type="submit" class="pill-primary" style="padding:0.5rem 1.1rem; font-size:0.85rem;">Save Project Milestone</button>
+              <span id="proj-status" class="mono" style="font-size:0.78rem; color:var(--accent);"></span>
+            </div>
+          </form>
+          <div id="my-projects-list" style="margin-top:1.1rem; display:grid; gap:0.65rem;"></div>
+        </section>
+
+        <section class="bento-card-static bento-span-6" style="padding:1.55rem;">
+          <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.25rem;">MENTOR SUPPORT</div>
+          <h2 style="margin:0 0 0.35rem; font-size:1.15rem; font-weight:700;">Ask a Mentor / Flag a Blocker</h2>
+          <p style="margin:0 0 1rem; font-size:0.88rem; color:var(--text-secondary);">
+            Stuck on a lab, 2-week POC scope, or certification choice? Send a help request visible in the Admin Console.
+          </p>
+          <form id="help-form" style="display:grid; gap:0.8rem;">
+            <label class="field-label">
+              Track
+              <select id="help-track" class="field-control">
+                {tracks.map((t) => (
+                  <option value={t.id}>{t.ecosystem} — {t.title}</option>
+                ))}
+              </select>
+            </label>
+            <label class="field-label">
+              Category
+              <select id="help-category" class="field-control">
+                <option value="technical">Technical / Debugging Blocker</option>
+                <option value="scoping">2-Week POC Scoping</option>
+                <option value="certification">Certification Guidance</option>
+                <option value="career">Career &amp; Portfolio Review</option>
+              </select>
+            </label>
+            <label class="field-label">
+              How can we help?
+              <textarea id="help-message" rows="3" required placeholder="Describe what you're building or where you're blocked..." class="field-control"></textarea>
+            </label>
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+              <button type="submit" class="pill-primary" style="padding:0.5rem 1.1rem; font-size:0.85rem;">Send Help Request</button>
+              <span id="help-status" class="mono" style="font-size:0.78rem; color:var(--accent);"></span>
+            </div>
+          </form>
+          <div id="my-help-list" style="margin-top:1.1rem; display:grid; gap:0.65rem;"></div>
+        </section>
+      </div>
+
       <section class="bento-card-static" style="padding:1.55rem;">
         <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.25rem;">COMMUNITY SHARING</div>
         <h2 style="margin:0 0 0.35rem; font-size:1.15rem; font-weight:700;">Share Milestone on LinkedIn</h2>
@@ -148,7 +226,15 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
   </section>
 
   <script>
-    import { getLocalCompletedIds, getLocalWeeklyHours, saveWeeklyHoursCloud } from "../lib/supabaseClient";
+    import {
+      getLocalCompletedIds,
+      getLocalHelpRequests,
+      getLocalMilestones,
+      getLocalWeeklyHours,
+      saveWeeklyHoursCloud,
+      submitHelpRequestCloud,
+      submitMilestoneCloud
+    } from "../lib/supabaseClient";
 
     const paceInput = document.getElementById("weekly-hrs") as HTMLInputElement | null;
     const milestoneBox = document.getElementById("milestone-text") as HTMLTextAreaElement | null;
@@ -156,6 +242,22 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     const ring = document.getElementById("overall-ring") as SVGCircleElement | null;
     const overallPct = document.getElementById("overall-pct");
     const overallSub = document.getElementById("overall-sub");
+
+    const projForm = document.getElementById("project-form") as HTMLFormElement | null;
+    const projTrack = document.getElementById("proj-track") as HTMLSelectElement | null;
+    const projTitle = document.getElementById("proj-title") as HTMLInputElement | null;
+    const projRepo = document.getElementById("proj-repo") as HTMLInputElement | null;
+    const projDemo = document.getElementById("proj-demo") as HTMLInputElement | null;
+    const projNotes = document.getElementById("proj-notes") as HTMLTextAreaElement | null;
+    const projStatus = document.getElementById("proj-status");
+    const projList = document.getElementById("my-projects-list");
+
+    const helpForm = document.getElementById("help-form") as HTMLFormElement | null;
+    const helpTrack = document.getElementById("help-track") as HTMLSelectElement | null;
+    const helpCategory = document.getElementById("help-category") as HTMLSelectElement | null;
+    const helpMessage = document.getElementById("help-message") as HTMLTextAreaElement | null;
+    const helpStatus = document.getElementById("help-status");
+    const helpList = document.getElementById("my-help-list");
 
     const circumference = 2 * Math.PI * 26;
 
@@ -201,6 +303,83 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
       }
     }
 
+    function renderMilestones() {
+      if (!projList) return;
+      const items = getLocalMilestones();
+      projList.innerHTML = "";
+      for (const m of items.slice(0, 4)) {
+        const card = document.createElement("div");
+        card.style.cssText = "padding:0.75rem 0.9rem; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--border); font-size:0.84rem;";
+        const title = document.createElement("strong");
+        title.textContent = `${m.title} (${m.status})`;
+        const meta = document.createElement("div");
+        meta.className = "mono";
+        meta.style.cssText = "font-size:0.74rem; color:var(--text-muted); margin-top:0.2rem;";
+        meta.textContent = `${m.track_id} · ${m.project_url || "No URL"}`;
+        card.appendChild(title);
+        card.appendChild(meta);
+        projList.appendChild(card);
+      }
+    }
+
+    function renderHelpRequests() {
+      if (!helpList) return;
+      const items = getLocalHelpRequests();
+      helpList.innerHTML = "";
+      for (const h of items.slice(0, 4)) {
+        const card = document.createElement("div");
+        card.style.cssText = "padding:0.75rem 0.9rem; border-radius:10px; background:var(--bg-secondary); border:1px solid var(--border); font-size:0.84rem;";
+        const top = document.createElement("div");
+        top.className = "mono";
+        top.style.cssText = "font-size:0.72rem; color:var(--accent); font-weight:600;";
+        top.textContent = `${h.category.toUpperCase()} · ${h.status.toUpperCase()}`;
+        const msg = document.createElement("div");
+        msg.style.marginTop = "0.2rem";
+        msg.textContent = h.message;
+        card.appendChild(top);
+        card.appendChild(msg);
+        if (h.admin_reply) {
+          const reply = document.createElement("div");
+          reply.className = "learn-callout";
+          reply.style.cssText = "margin-top:0.45rem; padding:0.5rem 0.7rem; font-size:0.8rem;";
+          reply.textContent = `Mentor Reply: ${h.admin_reply}`;
+          card.appendChild(reply);
+        }
+        helpList.appendChild(card);
+      }
+    }
+
+    projForm?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!projTitle?.value.trim()) return;
+      await submitMilestoneCloud({
+        track_id: projTrack?.value || "fde-general",
+        title: projTitle.value.trim(),
+        project_url: projRepo?.value.trim() || "",
+        demo_url: projDemo?.value.trim() || "",
+        notes: projNotes?.value.trim() || ""
+      });
+      projTitle.value = "";
+      if (projRepo) projRepo.value = "";
+      if (projDemo) projDemo.value = "";
+      if (projNotes) projNotes.value = "";
+      if (projStatus) projStatus.textContent = "Saved!";
+      renderMilestones();
+    });
+
+    helpForm?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!helpMessage?.value.trim()) return;
+      await submitHelpRequestCloud({
+        track_id: helpTrack?.value || "fde-general",
+        category: (helpCategory?.value as "technical" | "scoping" | "certification" | "career") || "technical",
+        message: helpMessage.value.trim()
+      });
+      helpMessage.value = "";
+      if (helpStatus) helpStatus.textContent = "Request sent!";
+      renderHelpRequests();
+    });
+
     copyBtn?.addEventListener("click", async () => {
       if (!milestoneBox) return;
       try {
@@ -221,11 +400,15 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     });
 
     window.addEventListener("fde:progress-updated", renderDashboard);
+    window.addEventListener("fde:milestones-updated", renderMilestones);
+    window.addEventListener("fde:help-updated", renderHelpRequests);
     window.addEventListener("fde:pace-updated", () => {
       if (paceInput) paceInput.value = String(getLocalWeeklyHours());
       renderDashboard();
     });
 
     renderDashboard();
+    renderMilestones();
+    renderHelpRequests();
   </script>
 </BaseLayout>
