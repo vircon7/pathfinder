@@ -503,15 +503,21 @@ begin
       select jsonb_agg(row_to_json(t))
       from (
         select
-          coalesce(mp.track_id, lp.selected_track_id, 'unassigned') as track_id,
-          count(distinct coalesce(mp.user_id, lp.user_id))::int as learners,
-          count(mp.module_id) filter (where mp.status = 'completed')::int as completed_modules,
-          (select count(*)::int from public.learner_milestones lm where lm.track_id = coalesce(mp.track_id, lp.selected_track_id, 'unassigned')) as projects,
-          (select count(*)::int from public.help_requests hr where hr.track_id = coalesce(mp.track_id, lp.selected_track_id, 'unassigned') and hr.status in ('open', 'in_progress')) as open_help
-        from public.learner_profiles lp
-        full outer join public.module_progress mp on mp.user_id = lp.user_id
-        group by 1
-        order by 3 desc, 2 desc
+          base.track_id,
+          base.learners,
+          base.completed_modules,
+          (select count(*)::int from public.learner_milestones lm where lm.track_id = base.track_id) as projects,
+          (select count(*)::int from public.help_requests hr where hr.track_id = base.track_id and hr.status in ('open', 'in_progress')) as open_help
+        from (
+          select
+            coalesce(mp.track_id, lp.selected_track_id, 'unassigned') as track_id,
+            count(distinct coalesce(mp.user_id, lp.user_id))::int as learners,
+            count(mp.module_id) filter (where mp.status = 'completed')::int as completed_modules
+          from public.learner_profiles lp
+          full outer join public.module_progress mp on mp.user_id = lp.user_id
+          group by coalesce(mp.track_id, lp.selected_track_id, 'unassigned')
+        ) base
+        order by base.completed_modules desc, base.learners desc
       ) t
     ), '[]'::jsonb),
     'top_pages', coalesce((

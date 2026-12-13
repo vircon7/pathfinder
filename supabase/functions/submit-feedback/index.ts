@@ -101,9 +101,36 @@ serve(async (req) => {
 
       emailSent = emailRes.ok;
 
-      if (emailSent && feedbackId && supabaseUrl && serviceRoleKey) {
+      if (supabaseUrl && serviceRoleKey) {
         const adminClient = createClient(supabaseUrl, serviceRoleKey);
-        await adminClient.from("learner_feedback").update({ email_dispatched: true }).eq("id", feedbackId);
+        if (feedbackId) {
+          const { data: existing } = await adminClient
+            .from("learner_feedback")
+            .select("id")
+            .eq("id", feedbackId)
+            .maybeSingle();
+
+          if (existing) {
+            if (emailSent) {
+              await adminClient.from("learner_feedback").update({ email_dispatched: true }).eq("id", feedbackId);
+            }
+          } else {
+            await adminClient.from("learner_feedback").insert({
+              id: feedbackId,
+              source,
+              category,
+              track_id: trackId || null,
+              rating,
+              nps_score: nps,
+              learner_name: learnerName,
+              learner_email: learnerEmail || null,
+              message,
+              notify_admin: true,
+              email_dispatched: emailSent,
+              status: "new"
+            });
+          }
+        }
       }
     }
 
