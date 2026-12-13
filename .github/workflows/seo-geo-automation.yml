@@ -1,0 +1,36 @@
+name: AI-Era SEO, GEO & IndexNow Automation
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Run every Monday at 06:00 UTC so Bing, Copilot, ChatGPT Search, and AI answer engines keep fresh URLs indexed
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  seo-geo-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate curriculum schemas & build static site + llms.txt + sitemaps
+        run: npm run build
+
+      - name: Verify SEO tags, JSON-LD, CSP & internal links (E2E + Full Audit)
+        run: |
+          node ./scripts/test-e2e.mjs
+          node ./scripts/full-audit.mjs
+
+      - name: Probe live endpoints & submit URLs via IndexNow
+        run: node ./scripts/seo-indexnow.mjs --submit

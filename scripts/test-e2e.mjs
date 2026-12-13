@@ -206,6 +206,19 @@ try {
     passed.push("Verified /sitemap-index.xml resolves HTTP 200 and references /sitemap.xml");
   }
 
+  for (const [txtPath, needle] of [
+    ["/llms.txt", "IBM Quantum"],
+    ["/llms-full.txt", "AB-100"],
+    ["/fdepathfinder2026indexnow8a4c9e1f.txt", "fdepathfinder2026indexnow8a4c9e1f"]
+  ]) {
+    const r = await fetch(`${baseUrl}${txtPath}`);
+    const t = await r.text();
+    if (r.status !== 200 || !t.includes(needle)) {
+      errors.push(`${txtPath} failed HTTP 200 or missing "${needle}"`);
+    }
+  }
+  passed.push("Verified AI-era GEO files (/llms.txt, /llms-full.txt) and IndexNow key file");
+
   const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
   const sitemapXml = await sitemapRes.text();
   if (
