@@ -68,6 +68,10 @@ function validateTrack(filePath, domainName) {
             totalHours += mod.hours;
             moduleCount += 1;
           }
+
+          if (mod?.units !== undefined && (!Array.isArray(mod.units) || mod.units.some((u) => typeof u !== "string" || !u.trim()))) {
+            errors.push(`${mLabel}.units must be an array of non-empty strings when provided`);
+          }
         });
       }
     });

@@ -82,7 +82,35 @@ create table if not exists public.admin_users (
 
 alter table public.admin_users add column if not exists is_active boolean not null default true;
 
--- Product & AI Assistant Telemetry Events (non-PII write-only for visitors, MFA-admin read-only)
+-- Strict URL, payload size, and event-type constraints (idempotent)
+do $$ begin
+  alter table public.learner_profiles add constraint chk_lp_repo_http check (capstone_repo_url is null or capstone_repo_url ~* '^https?://');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.learner_profiles add constraint chk_lp_demo_http check (capstone_demo_url is null or capstone_demo_url ~* '^https?://');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.learner_milestones add constraint chk_lm_repo_http check (project_url is null or project_url ~* '^https?://');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.learner_milestones add constraint chk_lm_demo_http check (demo_url is null or demo_url ~* '^https?://');
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.learner_milestones add constraint chk_lm_lengths check (char_length(title) <= 160 and (notes is null or char_length(notes) <= 2000));
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.help_requests add constraint chk_hr_lengths check (char_length(message) <= 2000 and (admin_reply is null or char_length(admin_reply) <= 4000));
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.cert_progress add constraint chk_cp_proof_http check (proof_url is null or proof_url ~* '^https?://');
+exception when duplicate_object then null; end $$;
+
 create table if not exists public.site_events (
   id uuid primary key default gen_random_uuid(),
   user_id uuid references auth.users(id) on delete set null,
@@ -93,6 +121,19 @@ create table if not exists public.site_events (
   meta jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+
+do $$ begin
+  alter table public.site_events add constraint chk_se_type check (event_type in ('page_view', 'chat_query', 'module_completed', 'track_opened'));
+exception when duplicate_object then null; end $$;
+
+do $$ begin
+  alter table public.site_events add constraint chk_se_sizes check (
+    (session_id is null or char_length(session_id) <= 80) and
+    (track_id is null or char_length(track_id) <= 80) and
+    (path is null or char_length(path) <= 200) and
+    octet_length(meta::text) <= 1024
+  );
+exception when duplicate_object then null; end $$;
 
 create index if not exists idx_site_events_created_at on public.site_events (created_at desc);
 create index if not exists idx_site_events_type on public.site_events (event_type);
@@ -173,12 +214,64 @@ as $$
   );
 $$;
 
--- Hardened Row-Level Security Policies (Cross-learner reads/writes require AAL2 MFA admin)
+-- Trigger guards to prevent learners from forging admin-only fields via self-updates
+create or replace function public.enforce_learner_profile_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin_mfa() then
+    if tg_op = 'INSERT' then
+      if new.capstone_status = 'reviewed' then
+        new.capstone_status := 'submitted';
+      end if;
+    elsif tg_op = 'UPDATE' then
+      new.created_at := old.created_at;
+      if new.capstone_status = 'reviewed' and old.capstone_status <> 'reviewed' then
+        raise exception 'Forbidden: only AAL2 MFA admins can mark capstone_status as reviewed';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_learner_profile_guard on public.learner_profiles;
+create trigger trg_learner_profile_guard
+  before insert or update on public.learner_profiles
+  for each row execute function public.enforce_learner_profile_guard();
+
+create or replace function public.enforce_milestone_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin_mfa() then
+    if new.status = 'reviewed' then
+      raise exception 'Forbidden: only AAL2 MFA admins can mark milestones as reviewed';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_milestone_guard on public.learner_milestones;
+create trigger trg_milestone_guard
+  before insert or update on public.learner_milestones
+  for each row execute function public.enforce_milestone_guard();
+
+-- Granular Least-Privilege Row-Level Security Policies
 drop policy if exists "Users manage own profile" on public.learner_profiles;
-create policy "Users manage own profile"
-  on public.learner_profiles for all
-  using (auth.uid() = user_id or public.is_admin_mfa())
-  with check (auth.uid() = user_id or public.is_admin_mfa());
+drop policy if exists "Profiles select own or admin" on public.learner_profiles;
+drop policy if exists "Profiles insert own" on public.learner_profiles;
+drop policy if exists "Profiles update own or admin" on public.learner_profiles;
+create policy "Profiles select own or admin" on public.learner_profiles for select using (auth.uid() = user_id or public.is_admin_mfa());
+create policy "Profiles insert own" on public.learner_profiles for insert with check (auth.uid() = user_id);
+create policy "Profiles update own or admin" on public.learner_profiles for update using (auth.uid() = user_id or public.is_admin_mfa()) with check (auth.uid() = user_id or public.is_admin_mfa());
 
 drop policy if exists "Users manage own module progress" on public.module_progress;
 create policy "Users manage own module progress"
@@ -193,16 +286,20 @@ create policy "Users manage own cert progress"
   with check (auth.uid() = user_id);
 
 drop policy if exists "Users manage own milestones" on public.learner_milestones;
-create policy "Users manage own milestones"
-  on public.learner_milestones for all
-  using (auth.uid() = user_id or public.is_admin_mfa())
-  with check (auth.uid() = user_id or public.is_admin_mfa());
+drop policy if exists "Milestones select own or admin" on public.learner_milestones;
+drop policy if exists "Milestones insert own" on public.learner_milestones;
+drop policy if exists "Milestones update admin only" on public.learner_milestones;
+create policy "Milestones select own or admin" on public.learner_milestones for select using (auth.uid() = user_id or public.is_admin_mfa());
+create policy "Milestones insert own" on public.learner_milestones for insert with check (auth.uid() = user_id and status in ('draft', 'submitted'));
+create policy "Milestones update admin only" on public.learner_milestones for update using (public.is_admin_mfa()) with check (public.is_admin_mfa());
 
 drop policy if exists "Users manage own help requests" on public.help_requests;
-create policy "Users manage own help requests"
-  on public.help_requests for all
-  using (auth.uid() = user_id or public.is_admin_mfa())
-  with check (auth.uid() = user_id or public.is_admin_mfa());
+drop policy if exists "Help select own or admin" on public.help_requests;
+drop policy if exists "Help insert own" on public.help_requests;
+drop policy if exists "Help update admin only" on public.help_requests;
+create policy "Help select own or admin" on public.help_requests for select using (auth.uid() = user_id or public.is_admin_mfa());
+create policy "Help insert own" on public.help_requests for insert with check (auth.uid() = user_id and status = 'open' and admin_reply is null and resolved_at is null);
+create policy "Help update admin only" on public.help_requests for update using (public.is_admin_mfa()) with check (public.is_admin_mfa());
 
 drop policy if exists "Admins read admin_users" on public.admin_users;
 create policy "Admins read admin_users"

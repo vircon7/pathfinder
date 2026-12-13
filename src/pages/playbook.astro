@@ -2,13 +2,18 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout title="FDE Field Playbook" fullBleed={true}>
-  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+  <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
     <div class="wrap">
+      <nav class="ms-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Overview</a>
+        <span>/</span>
+        <span style="color: var(--text-primary); font-weight: 600;">FDE Field Playbook</span>
+      </nav>
       <div class="page-head" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
         <p class="page-eyebrow">Field Playbook</p>
-        <h1 class="page-title">Forward Deployed Engineer Practices</h1>
+        <h1 class="page-title">Forward Deployed Engineer Operating Manual</h1>
         <p class="page-lead">
-          Practical field workflows for customer discovery, 2-week proof-of-concept scoping, live demonstrations, and troubleshooting in client environments.
+          Field-proven engineering standards for customer discovery, 2-week POC charters, deterministic live demonstrations, 4-layer client debugging, and production handoff.
         </p>
       </div>
     </div>
@@ -18,44 +23,48 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     <div class="wrap">
       <div class="bento-grid" style="margin-bottom: 2.5rem;">
         <section class="bento-card bento-span-6">
-          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">01 · DISCOVERY</div>
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 700; margin-bottom: 0.4rem;">01 · DISCOVERY</div>
           <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Customer Discovery &amp; Problem Framing</h2>
-          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
-            Anchor every conversation on the target business workflow, data sensitivity rules, latency expectations, and human-in-the-loop review points before proposing an architecture.
+          <p style="margin: 0 0 0.85rem; font-size: 0.93rem; color: var(--text-secondary); line-height: 1.65;">
+            Anchor every stakeholder call on the exact business bottleneck, data sensitivity classification, P95 latency budget, and human-in-the-loop sign-off threshold before proposing tools or models.
           </p>
+          <div class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Gate: Agreed 25-query golden dataset + KPI target</div>
         </section>
 
         <section class="bento-card bento-span-6">
-          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">02 · POC SCOPING</div>
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 700; margin-bottom: 0.4rem;">02 · POC SCOPING</div>
           <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Scoping a 2-Week Proof of Concept</h2>
-          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
-            Document explicit in-scope scenarios, non-goals, test data requirements, and completion criteria upfront so stakeholders share a clear expectation of what the pilot proves.
+          <p style="margin: 0 0 0.85rem; font-size: 0.93rem; color: var(--text-secondary); line-height: 1.65;">
+            Document one vertical slice, explicit non-goals, test fixture owners, and Day-10 acceptance thresholds in a single-page POC Charter so engineering scope never drifts mid-sprint.
           </p>
+          <div class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Gate: Written non-goals signed by technical sponsor</div>
         </section>
 
         <section class="bento-card bento-span-6">
-          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">03 · FIELD DELIVERY</div>
-          <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Live Demos &amp; Client Environment Debugging</h2>
-          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
-            Keep deterministic sample fixtures ready for live walkthroughs, and isolate client issues methodically across identity/permissions, network/firewall access, request payloads, and model responses.
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 700; margin-bottom: 0.4rem;">03 · FIELD DELIVERY</div>
+          <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Live Demos &amp; 4-Layer Client Debugging</h2>
+          <p style="margin: 0 0 0.85rem; font-size: 0.93rem; color: var(--text-secondary); line-height: 1.65;">
+            Keep deterministic sample fixtures ready for executive demos, and triage client-side blockers sequentially across: (1) Identity/RBAC, (2) Network/Firewall/DNS, (3) Payload/Schema, and (4) Model/Latency.
           </p>
+          <div class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Gate: Zero-panic dry run + fault-isolated demo fixtures</div>
         </section>
 
         <section class="bento-card bento-span-6">
-          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">04 · PRODUCTION HANDOFF</div>
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 700; margin-bottom: 0.4rem;">04 · PRODUCTION HANDOFF</div>
           <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Evaluation Suites, Fallbacks &amp; Runbooks</h2>
-          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
-            Pair every pilot with automated eval checks, structured schema fallbacks, cost/latency baselines, and a clean operator runbook so customer teams can maintain the workflow after handoff.
+          <p style="margin: 0 0 0.85rem; font-size: 0.93rem; color: var(--text-secondary); line-height: 1.65;">
+            Deliver every POC with repeatable eval scripts, strict JSON schema fallbacks, cost per 1,000 invocations, P95 latency logs, and a clean operator runbook for the client's platform team.
           </p>
+          <div class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Gate: Reproducible deployment by customer team</div>
         </section>
       </div>
 
       <div class="section-head" style="margin-bottom: 1rem;">
-        <h2 class="section-title" style="font-size: 1.35rem;">Field Execution Reference</h2>
-        <p class="section-desc" style="font-size: 0.92rem;">Standard deliverables and checkpoints across a typical 2-week FDE customer engagement.</p>
+        <h2 class="section-title" style="font-size: 1.35rem;">14-Day Engagement Blueprint</h2>
+        <p class="section-desc" style="font-size: 0.92rem;">Standard deliverables, engineering checks, and executive exit signals across a customer engagement.</p>
       </div>
 
-      <div class="learn-table-wrap">
+      <div class="learn-table-wrap" style="margin-bottom: 2rem;">
         <table class="learn-table">
           <thead>
             <tr>
@@ -67,32 +76,45 @@ import BaseLayout from "../layouts/BaseLayout.astro";
           </thead>
           <tbody>
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">01 · Discovery</td>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">Day 01–02 · Discovery</td>
               <td style="font-weight: 600; color: var(--text-primary);">Workflow &amp; Constraint Brief</td>
-              <td>Input/output schemas, latency budget, human review gates</td>
-              <td>Agreed success metric and sample dataset</td>
+              <td>Input/output schemas, latency budget, data sensitivity, human review gates</td>
+              <td>Agreed KPI metric + 25 sample inputs</td>
             </tr>
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">02 · POC Scoping</td>
-              <td style="font-weight: 600; color: var(--text-primary);">2-Week Scope Sheet</td>
-              <td>In-scope vertical slice, explicit non-goals, API boundaries</td>
-              <td>Stakeholder sign-off on demo criteria</td>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">Day 03–04 · Scoping</td>
+              <td style="font-weight: 600; color: var(--text-primary);">2-Week POC Charter</td>
+              <td>Single vertical slice, explicit non-goals, API/IAM boundaries</td>
+              <td>Sponsor sign-off on Day-10 demo bar</td>
             </tr>
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">03 · Field Delivery</td>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">Day 05–10 · Delivery</td>
               <td style="font-weight: 600; color: var(--text-primary);">Working Prototype + Fixtures</td>
-              <td>Tool use, grounding, payload debugging, deterministic demo flow</td>
-              <td>Successful live customer walkthrough</td>
+              <td>Tool calling, RAG grounding, RBAC/proxy triage, deterministic demo flow</td>
+              <td>Live walkthrough passes customer QA</td>
             </tr>
             <tr>
-              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">04 · Handoff</td>
-              <td style="font-weight: 600; color: var(--text-primary);">Eval Report &amp; Runbook</td>
-              <td>Eval pass rate, fallback paths, cost/latency observations</td>
-              <td>Reproducible deployment by client team</td>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">Day 11–14 · Handoff</td>
+              <td style="font-weight: 600; color: var(--text-primary);">Eval Scorecard &amp; Runbook</td>
+              <td>Eval pass rate, schema fallbacks, cost per 1k runs &amp; P95 latency</td>
+              <td>Client team runs deployment independently</td>
             </tr>
           </tbody>
         </table>
       </div>
+
+      <section class="bento-card-static" style="padding: 1.65rem;">
+        <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.3rem;">FIELD TEMPLATE</div>
+        <h2 style="margin: 0 0 0.75rem; font-size: 1.18rem; font-weight: 700;">1-Page 2-Week POC Charter Template</h2>
+        <pre style="margin: 0; padding: 1.15rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border); font-size: 0.83rem; line-height: 1.6; color: var(--text-primary);"># [Customer / Workflow] — 2-Week FDE POC Charter
+
+1. Target Bottleneck &amp; User Persona:
+2. Measurable Exit Bar (e.g. &gt;=88% golden eval pass rate, P95 &lt; 3.5s):
+3. In-Scope Integrations (1 vertical slice only):
+4. Explicit Non-Goals (deferred past Day 14):
+5. Auth, Network &amp; Data Boundary Dependencies (Entra/IAM, VPC/Proxy):
+6. Day-14 Handoff Artifacts (Repo, Eval Scorecard, Operator Runbook):</pre>
+      </section>
     </div>
   </section>
 </BaseLayout>

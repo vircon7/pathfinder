@@ -10,8 +10,13 @@ const tracks = getAllTracks();
 const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
 ---
 <BaseLayout title="Learner Dashboard" fullBleed={true}>
-  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+  <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
     <div class="wrap">
+      <nav class="ms-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Overview</a>
+        <span>/</span>
+        <span style="color: var(--text-primary); font-weight: 600;">Learner Dashboard</span>
+      </nav>
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
         <div style="max-width: 62ch;">
           <p class="page-eyebrow">Learner Workspace</p>
@@ -235,6 +240,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
       submitHelpRequestCloud,
       submitMilestoneCloud
     } from "../lib/supabaseClient";
+    import { safeHttpUrl } from "../lib/safeUrl";
 
     const paceInput = document.getElementById("weekly-hrs") as HTMLInputElement | null;
     const milestoneBox = document.getElementById("milestone-text") as HTMLTextAreaElement | null;
@@ -352,11 +358,17 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
     projForm?.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       if (!projTitle?.value.trim()) return;
+      const safeRepo = safeHttpUrl(projRepo?.value || "");
+      const safeDemo = projDemo?.value.trim() ? safeHttpUrl(projDemo.value) : "";
+      if (!safeRepo || safeDemo === null) {
+        if (projStatus) projStatus.textContent = "Please enter valid http(s):// URLs.";
+        return;
+      }
       await submitMilestoneCloud({
         track_id: projTrack?.value || "fde-general",
         title: projTitle.value.trim(),
-        project_url: projRepo?.value.trim() || "",
-        demo_url: projDemo?.value.trim() || "",
+        project_url: safeRepo,
+        demo_url: safeDemo || "",
         notes: projNotes?.value.trim() || ""
       });
       projTitle.value = "";

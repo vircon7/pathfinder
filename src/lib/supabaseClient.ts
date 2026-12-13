@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { safeHttpUrl } from "./safeUrl";
 
 export const COMPLETED_KEY = "fde_pathfinder_completed_v1";
 export const PACE_KEY = "fde_pathfinder_weekly_hours_v1";
@@ -152,7 +153,7 @@ function getSessionId(): string {
 }
 
 export async function trackSiteEvent(
-  eventType: string,
+  eventType: "page_view" | "chat_query" | "module_completed" | "track_opened",
   opts?: { trackId?: string; path?: string; meta?: Record<string, unknown> }
 ): Promise<void> {
   const supabase = getSupabaseClient();
@@ -160,13 +161,19 @@ export async function trackSiteEvent(
   try {
     const { data } = await supabase.auth.getSession();
     const userId = data?.session?.user?.id ?? null;
+    const rawMeta = opts?.meta ?? {};
+    const sanitizedMeta: Record<string, unknown> = {};
+    if (typeof rawMeta.query === "string") sanitizedMeta.query = rawMeta.query.slice(0, 200);
+    if (typeof rawMeta.source_tier === "string") sanitizedMeta.source_tier = rawMeta.source_tier.slice(0, 40);
+    if (typeof rawMeta.doc_id === "string") sanitizedMeta.doc_id = rawMeta.doc_id.slice(0, 120);
+
     await supabase.from("site_events").insert({
       user_id: userId,
-      session_id: getSessionId(),
+      session_id: getSessionId().slice(0, 80),
       event_type: eventType,
-      track_id: opts?.trackId ?? null,
-      path: opts?.path ?? (typeof window !== "undefined" ? window.location.pathname : null),
-      meta: opts?.meta ?? {}
+      track_id: opts?.trackId ? opts.trackId.slice(0, 80) : null,
+      path: (opts?.path ?? (typeof window !== "undefined" ? window.location.pathname : "/")).slice(0, 200),
+      meta: sanitizedMeta
     });
   } catch {
     // Non-blocking telemetry
@@ -239,13 +246,18 @@ export async function submitMilestoneCloud(payload: {
   demo_url: string;
   notes: string;
 }): Promise<LocalMilestone[]> {
+  const cleanTitle = payload.title.trim().slice(0, 160);
+  const cleanRepo = safeHttpUrl(payload.project_url) || "";
+  const cleanDemo = safeHttpUrl(payload.demo_url) || "";
+  const cleanNotes = payload.notes.trim().slice(0, 2000);
+
   const localItem: LocalMilestone = {
     id: `local-${Date.now()}`,
-    track_id: payload.track_id,
-    title: payload.title,
-    project_url: payload.project_url,
-    demo_url: payload.demo_url,
-    notes: payload.notes,
+    track_id: payload.track_id.slice(0, 80),
+    title: cleanTitle,
+    project_url: cleanRepo,
+    demo_url: cleanDemo,
+    notes: cleanNotes,
     status: "submitted",
     created_at: new Date().toISOString()
   };
@@ -264,11 +276,11 @@ export async function submitMilestoneCloud(payload: {
     .from("learner_milestones")
     .insert({
       user_id: user.id,
-      track_id: payload.track_id,
-      title: payload.title,
-      project_url: payload.project_url || null,
-      demo_url: payload.demo_url || null,
-      notes: payload.notes || null,
+      track_id: localItem.track_id,
+      title: localItem.title,
+      project_url: localItem.project_url || null,
+      demo_url: localItem.demo_url || null,
+      notes: localItem.notes || null,
       status: "submitted"
     })
     .select()
@@ -277,8 +289,8 @@ export async function submitMilestoneCloud(payload: {
   await supabase.from("learner_profiles").upsert(
     {
       user_id: user.id,
-      capstone_repo_url: payload.project_url || null,
-      capstone_demo_url: payload.demo_url || null,
+      capstone_repo_url: localItem.project_url || null,
+      capstone_demo_url: localItem.demo_url || null,
       capstone_status: "submitted",
       last_seen_at: new Date().toISOString(),
       updated_at: new Date().toISOString()
@@ -301,9 +313,9 @@ export async function submitHelpRequestCloud(payload: {
 }): Promise<LocalHelpRequest[]> {
   const localItem: LocalHelpRequest = {
     id: `local-${Date.now()}`,
-    track_id: payload.track_id,
+    track_id: payload.track_id.slice(0, 80),
     category: payload.category,
-    message: payload.message,
+    message: payload.message.trim().slice(0, 2000),
     status: "open",
     admin_reply: null,
     created_at: new Date().toISOString()
@@ -323,9 +335,9 @@ export async function submitHelpRequestCloud(payload: {
     .from("help_requests")
     .insert({
       user_id: user.id,
-      track_id: payload.track_id,
-      category: payload.category,
-      message: payload.message,
+      track_id: localItem.track_id,
+      category: localItem.category,
+      message: localItem.message,
       status: "open"
     })
     .select()

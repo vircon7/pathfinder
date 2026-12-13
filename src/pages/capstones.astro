@@ -2,13 +2,18 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 <BaseLayout title="Capstones & Portfolio Standard" fullBleed={true}>
-  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+  <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
     <div class="wrap">
+      <nav class="ms-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Overview</a>
+        <span>/</span>
+        <span style="color: var(--text-primary); font-weight: 600;">Capstones</span>
+      </nav>
       <div class="page-head" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
         <p class="page-eyebrow">Portfolio Standard</p>
-        <h1 class="page-title">Capstone Project Structure</h1>
+        <h1 class="page-title">Capstone Architecture &amp; Review Rubric</h1>
         <p class="page-lead">
-          A consistent structure for capstone repositories so hiring teams can inspect real implementation decisions, evaluation notes, and walkthroughs.
+          An engineering-grade portfolio standard so hiring managers, CTOs, and FDE leads can immediately inspect your scope, architecture, empirical evals, and live walkthrough.
         </p>
       </div>
     </div>
@@ -16,61 +21,61 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
   <section class="band" style="padding: 2.5rem 0 5rem; border-bottom: none;">
     <div class="wrap">
-      <div class="bento-grid" style="margin-bottom: 1.5rem;">
+      <div class="bento-grid" style="margin-bottom: 1.75rem;">
         <div class="bento-card bento-span-3">
-          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">01 · SCOPE</div>
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.35rem;">01 · SCOPE</div>
           <h2 style="margin: 0 0 0.4rem; font-size: 1.06rem; font-weight: 700;">Problem &amp; Scope</h2>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Target workflow, in-scope deliverables, and explicit non-goals.</p>
+          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Clear business bottleneck, target user persona, and explicit pilot boundaries.</p>
         </div>
         <div class="bento-card bento-span-3">
-          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">02 · ARCHITECTURE</div>
-          <h2 style="margin: 0 0 0.4rem; font-size: 1.06rem; font-weight: 700;">Architecture &amp; Data Flow</h2>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">System components, external tools/APIs, and fallback behavior.</p>
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.35rem;">02 · ARCHITECTURE</div>
+          <h2 style="margin: 0 0 0.4rem; font-size: 1.06rem; font-weight: 700;">System &amp; Fallbacks</h2>
+          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">API/MCP tool contracts, auth boundaries, and deterministic schema fallbacks.</p>
         </div>
         <div class="bento-card bento-span-3">
-          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">03 · BENCHMARKS</div>
-          <h2 style="margin: 0 0 0.4rem; font-size: 1.06rem; font-weight: 700;">Evals &amp; Cost/Latency</h2>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Test results, observed failure modes, and approximate run cost/latency.</p>
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.35rem;">03 · BENCHMARKS</div>
+          <h2 style="margin: 0 0 0.4rem; font-size: 1.06rem; font-weight: 700;">Evals &amp; Economics</h2>
+          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">25+ test cases, failure modes, P95 latency, and cost per 1,000 runs.</p>
         </div>
         <div class="bento-card bento-span-3">
-          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">04 · HANDOFF</div>
-          <h2 style="margin: 0 0 0.4rem; font-size: 1.06rem; font-weight: 700;">Runbook &amp; Walkthrough</h2>
-          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Setup instructions and a 5-minute recorded end-to-end demo.</p>
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.35rem;">04 · HANDOFF</div>
+          <h2 style="margin: 0 0 0.4rem; font-size: 1.06rem; font-weight: 700;">Runbook &amp; Demo</h2>
+          <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Clean setup instructions plus a crisp 5-minute end-to-end recorded walkthrough.</p>
         </div>
       </div>
 
-      <div class="bento-grid" style="margin-bottom: 1.5rem;">
+      <div class="bento-grid" style="margin-bottom: 1.75rem;">
         <section class="bento-card-static bento-span-6">
-          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.3rem;">FDE TRACKS</div>
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.3rem;">FDE TRACKS</div>
           <h2 style="margin: 0 0 0.65rem; font-size: 1.18rem; font-weight: 700;">Forward Deployed Engineering Proof</h2>
           <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.92rem; color: var(--text-secondary); display: grid; gap: 0.45rem;">
-            <li>Working prototype solving a clear workflow via API, MCP, or agent orchestration</li>
-            <li>Automated eval checks, fallback handling, and cost/latency telemetry notes</li>
-            <li>Deployment runbook and 5-minute walkthrough video</li>
+            <li>Working prototype solving a clear workflow via API, MCP, RAG, or agent orchestration</li>
+            <li>Automated eval checks (25+ golden queries), fallback handling, and cost/latency telemetry</li>
+            <li>Deployment runbook and 5-minute walkthrough video submitted on Dashboard</li>
           </ul>
         </section>
 
         <section class="bento-card-static bento-span-6">
-          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.3rem;">QUANTUM TRACK</div>
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.3rem;">QUANTUM TRACK</div>
           <h2 style="margin: 0 0 0.65rem; font-size: 1.18rem; font-weight: 700;">Quantum Computing Notebook Proof</h2>
           <ul style="margin: 0; padding-left: 1.2rem; font-size: 0.92rem; color: var(--text-secondary); display: grid; gap: 0.45rem;">
-            <li>Reproducible Qiskit Jupyter notebook with circuit diagrams and simulator results</li>
+            <li>Reproducible Qiskit v2.X Jupyter notebook with circuit diagrams and Aer simulator results</li>
             <li>Plain-English explanation of problem formulation and noise/shot-count tradeoffs</li>
-            <li>5-minute recorded walkthrough of results</li>
+            <li>5-minute recorded walkthrough of results &amp; cryptographic/optimization takeaways</li>
           </ul>
         </section>
       </div>
 
       <section class="bento-card-static">
-        <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 0.3rem;">TEMPLATE</div>
+        <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-bottom: 0.3rem;">TEMPLATE</div>
         <h2 style="margin: 0 0 0.75rem; font-size: 1.18rem; font-weight: 700;">Starter README Template</h2>
         <pre style="margin: 0; padding: 1.2rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border); overflow-x: auto; font-size: 0.84rem; line-height: 1.6; color: var(--text-primary);"># [Project Title] — Capstone
 
-## 1. Problem &amp; Scope
-## 2. Architecture Overview
-## 3. Setup &amp; Local Run Steps
-## 4. Evaluations, Fallbacks &amp; Cost/Latency Notes
-## 5. Walkthrough &amp; Handoff Notes</pre>
+## 1. Business Workflow, Scope &amp; Non-Goals
+## 2. System Architecture &amp; Fallback Design
+## 3. Local Setup &amp; Environment Variables (.env.example, zero secrets)
+## 4. Evaluation Results (25+ Cases), P95 Latency &amp; Cost per 1,000 Runs
+## 5. 5-Minute Walkthrough Video &amp; Operator Handoff Runbook</pre>
       </section>
     </div>
   </section>

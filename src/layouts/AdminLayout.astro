@@ -22,16 +22,7 @@ const pageTitle = `${title} — ${brand.name}`;
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script is:inline>
-      (() => {
-        const saved = localStorage.getItem("fde_pathfinder_theme_v1") || "system";
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.setAttribute("data-theme", saved);
-        } else {
-          document.documentElement.removeAttribute("data-theme");
-        }
-      })();
-    </script>
+    <script is:inline src="/theme-init.js"></script>
     <style is:global>
       :root {
         --bg-primary: #f5f6fa;
@@ -367,24 +358,8 @@ const pageTitle = `${title} — ${brand.name}`;
     </footer>
 
     <script>
-      const modes = ["system", "light", "dark"];
-      const btn = document.getElementById("theme-toggle");
-      function setMode(mode: string) {
-        if (mode === "light" || mode === "dark") {
-          document.documentElement.setAttribute("data-theme", mode);
-        } else {
-          document.documentElement.removeAttribute("data-theme");
-        }
-        localStorage.setItem("fde_pathfinder_theme_v1", mode);
-        const label = mode[0].toUpperCase() + mode.slice(1);
-        if (btn) btn.textContent = `Theme: ${label}`;
-      }
-      setMode(localStorage.getItem("fde_pathfinder_theme_v1") || "system");
-      btn?.addEventListener("click", () => {
-        const current = localStorage.getItem("fde_pathfinder_theme_v1") || "system";
-        const next = modes[(modes.indexOf(current) + 1) % modes.length];
-        setMode(next);
-      });
+      import { initThemeToggle } from "../lib/theme";
+      initThemeToggle();
     </script>
   </body>
 </html>

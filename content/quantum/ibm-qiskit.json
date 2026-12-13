@@ -3,12 +3,20 @@
   "domain": "quantum",
   "ecosystem": "IBM Quantum & Qiskit",
   "title": "Quantum Computing Foundations: Qubits, Qiskit & Quantum Security",
+  "overview": "Dedicated beginner-to-practitioner Quantum Computing roadmap: progress from single-qubit math and superposition into Qiskit v2.X circuits, core quantum algorithms, Post-Quantum Cryptography (PQC) migration readiness, and a reproducible notebook capstone.",
+  "level": "Beginner to Associate Developer",
+  "prerequisites": [
+    "High-school algebra (vectors, matrices, complex numbers introduced gently in Stage 1)",
+    "Basic Python scripting familiarity (lists, functions, Jupyter notebooks)",
+    "Free IBM Quantum Learning account"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "quantum-foundations",
       "title": "1. Beginner Foundations: Qubits, Superposition & Linear Algebra",
       "pillar": "Quantum Foundations",
+      "summary": "Build intuition for quantum states, Bloch sphere rotations, entanglement, and measuring your first circuits in Python using Qiskit v2.X.",
       "modules": [
         {
           "id": "q-basics-info",
@@ -17,7 +25,16 @@
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Understand Dirac ket notation, single- and multi-qubit statevectors, unitary gates (X, H, Z, CNOT), Bell pairs, and Born-rule measurement probabilities.",
+          "units": [
+            "Classical bits vs. qubits, probability amplitudes, and Dirac bra-ket notation",
+            "Single-qubit gates (X, Y, Z, Hadamard, phase rotations) on the Bloch sphere",
+            "Multi-qubit tensor products, Bell states, and no-cloning theorem intuition",
+            "Quantum measurement bases, phase kickback, and simple interference circuits"
+          ],
+          "deliverable": "Annotated Qiskit notebook verifying Bell-state correlations via histograms"
         },
         {
           "id": "q-first-circuit",
@@ -26,7 +43,16 @@
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 10,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Construct, transpile, and execute circuits using Qiskit v2.X Primitives (`SamplerV2`, `EstimatorV2`) on local Aer simulators and IBM Quantum backends.",
+          "units": [
+            "Qiskit v2.X SDK setup: QuantumCircuit construction and circuit visualization",
+            "Qiskit Runtime Primitives (`SamplerV2` & `EstimatorV2`) and shot-count sizing",
+            "ISA transpilation: mapping logical circuits to hardware coupling maps & basis gates",
+            "Comparing ideal statevector simulation vs. noisy hardware/Aer results"
+          ],
+          "deliverable": "Transpiled Qiskit v2.X GHZ-state script comparing ideal vs. noisy shots"
         }
       ]
     },
@@ -34,6 +60,7 @@
       "id": "quantum-algorithms",
       "title": "2. Core Quantum Algorithms & Optimization",
       "pillar": "Algorithms & Circuits",
+      "summary": "Implement foundational quantum algorithms—Grover search, QFT/phase estimation, and variational VQE/QAOA patterns aligned to C1000-179.",
       "modules": [
         {
           "id": "q-algo-dev",
@@ -42,7 +69,16 @@
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 20,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Code oracle-based algorithms, Quantum Fourier Transform circuits, and hybrid quantum-classical VQE/QAOA optimization loops using Qiskit v2.X.",
+          "units": [
+            "Deutsch-Jozsa, Bernstein-Vazirani, and Grover amplitude amplification oracles",
+            "Quantum Fourier Transform (QFT) and Quantum Phase Estimation mechanics",
+            "Variational Quantum Eigensolver (VQE) & QAOA ansatz + classical optimizer loops",
+            "Error mitigation tradeoffs (ZNE, readout mitigation) for C1000-179 exam prep"
+          ],
+          "deliverable": "QAOA or VQE optimization experiment plotting convergence vs. circuit depth"
         }
       ]
     },
@@ -50,6 +86,7 @@
       "id": "quantum-security",
       "title": "3. Quantum Key Distribution & Post-Quantum Cryptography (PQC)",
       "pillar": "Quantum Security",
+      "summary": "Understand Shor/Grover threat models against classical asymmetric encryption, BB84 QKD protocols, and NIST PQC migration planning.",
       "modules": [
         {
           "id": "q-qkd-pqc",
@@ -58,7 +95,16 @@
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Simulate quantum teleportation and BB84 key exchange, analyze Harvest-Now-Decrypt-Later risks, and plan cryptographic agility toward NIST PQC standards.",
+          "units": [
+            "Quantum teleportation and superdense coding circuit walkthroughs",
+            "BB84 Quantum Key Distribution protocol and eavesdropper detection rates",
+            "Cryptographic threat timelines: Shor vs. RSA/ECC and Grover vs. symmetric keys",
+            "NIST PQC standards overview (ML-KEM / ML-DSA) and enterprise crypto inventory"
+          ],
+          "deliverable": "BB84 eavesdropper simulation notebook + PQC migration assessment brief"
         }
       ]
     },
@@ -66,6 +112,7 @@
       "id": "quantum-capstone",
       "title": "4. Quantum Notebook Capstone",
       "pillar": "Capstone & Proof",
+      "summary": "Publish a clean, reproducible Qiskit v2.X simulation or optimization notebook with honest noise/shot tradeoffs and a 5-minute walkthrough.",
       "modules": [
         {
           "id": "q-capstone-notebook",
@@ -74,7 +121,16 @@
           "url": "https://quantum.cloud.ibm.com/learning",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Synthesize your Quantum Computing journey into a well-documented Qiskit v2.X Jupyter notebook covering problem framing, circuit depth, noise analysis, and demo.",
+          "units": [
+            "Problem statement & Hamiltonian/oracle mapping in plain English",
+            "Reproducible Qiskit v2.X circuits with transpiled two-qubit gate counts",
+            "Shot-noise variance and Aer noisy vs. ideal simulator comparison plots",
+            "5-minute recorded explanation accessible to both engineers and stakeholders"
+          ],
+          "deliverable": "Reproducible Qiskit Jupyter notebook repository + 5-minute walkthrough"
         }
       ]
     }

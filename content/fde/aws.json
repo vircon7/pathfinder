@@ -3,12 +3,20 @@
   "domain": "fde",
   "ecosystem": "AWS",
   "title": "AWS FDE: Amazon Bedrock & Enterprise Delivery",
+  "overview": "Architect production AI systems on Amazon Bedrock, Knowledge Bases, Guardrails, and AWS IAM—combining cloud certification readiness (AIF-C01, MLA-C01, AIP-C01) with enterprise FDE scoping and field troubleshooting.",
+  "level": "Beginner to Professional",
+  "prerequisites": [
+    "Basic Python programming and command-line familiarity",
+    "Foundational understanding of cloud IAM concepts and REST APIs",
+    "Free AWS Skill Builder account for official digital training modules"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
       "title": "1. Python, AWS SDK/CLI & API Basics",
       "pillar": "Technical Foundations",
+      "summary": "Automate AWS foundation model invocations cleanly with Boto3, least-privilege IAM roles, and structured Converse API schemas.",
       "modules": [
         {
           "id": "aws-foundations-sdk-iam",
@@ -17,7 +25,16 @@
           "url": "https://skillbuilder.aws/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Configure AWS CLI profiles safely, invoke models via Amazon Bedrock Converse API, manage streaming responses, and scope IAM policies for customer sandboxes.",
+          "units": [
+            "AWS CLI v2, STS temporary credentials, and least-privilege IAM role boundaries",
+            "Unified Amazon Bedrock Converse & ConverseStream APIs across model families",
+            "Tool use (function calling) with structured schema enforcement in Boto3",
+            "CloudWatch logging, token metrics, and cost tagging per POC workload"
+          ],
+          "deliverable": "Boto3 Converse CLI tool with least-privilege IAM policy JSON"
         }
       ]
     },
@@ -25,6 +42,7 @@
       "id": "platform-mastery",
       "title": "2. Amazon Bedrock, Knowledge Bases & Agents",
       "pillar": "Platform Mastery",
+      "summary": "Build governed RAG pipelines with Bedrock Knowledge Bases, multi-step Bedrock Agents, and Bedrock Guardrails for enterprise safety.",
       "modules": [
         {
           "id": "aws-bedrock-agents-guardrails",
@@ -33,7 +51,16 @@
           "url": "https://aws.amazon.com/certification/certified-generative-ai-developer-professional/",
           "hours": 26,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Connect S3 and OpenSearch Serverless via Bedrock Knowledge Bases, enforce PII/topic rules using Bedrock Guardrails, and evaluate RAG fidelity end-to-end.",
+          "units": [
+            "Chunking strategies, metadata filtering, and hybrid search in Knowledge Bases",
+            "Bedrock Agents action groups backed by AWS Lambda and OpenAPI schemas",
+            "Bedrock Guardrails: denied topics, PII redaction, and contextual grounding checks",
+            "Model evaluation workflows aligned to AIF-C01, MLA-C01, and AIP-C01 domains"
+          ],
+          "deliverable": "Serverless Bedrock RAG + Guardrails stack with retrieval evaluation report"
         }
       ]
     },
@@ -41,6 +68,7 @@
       "id": "fde-field-execution",
       "title": "3. Customer Discovery, Scoping & Field Delivery",
       "pillar": "FDE Field Execution",
+      "summary": "Scope 2-week AWS pilots inside VPC/KMS enterprise constraints and isolate cross-account IAM, VPC endpoint, and throttling issues rapidly.",
       "modules": [
         {
           "id": "aws-fde-discovery-debug",
@@ -49,7 +77,16 @@
           "url": "https://skillbuilder.aws/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Lead security-aware discovery workshops with enterprise AWS teams and systematically debug VPC endpoints, KMS key grants, SCP restrictions, and Bedrock quotas.",
+          "units": [
+            "Discovery checklist: VPC isolation, KMS encryption, cross-region inference, and budget caps",
+            "2-week POC scope charter with clear baseline evals and non-goals",
+            "Triage playbook for AccessDeniedException, VPC endpoint DNS, and throttling limits",
+            "Live customer demo architecture with deterministic fallback fixtures"
+          ],
+          "deliverable": "AWS POC Scope Charter + IAM/VPC/Quota troubleshooting runbook"
         }
       ]
     },
@@ -57,6 +94,7 @@
       "id": "capstone-delivery",
       "title": "4. Capstone & Field Portfolio",
       "pillar": "Capstone & Proof",
+      "summary": "Deliver a reproducible AWS Bedrock capstone complete with guardrails, observability, and a customer handoff runbook.",
       "modules": [
         {
           "id": "aws-capstone-pilot",
@@ -65,7 +103,16 @@
           "url": "https://skillbuilder.aws/",
           "hours": 17,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Package an end-to-end Bedrock workflow using Infrastructure as Code (SAM/CDK/Terraform), automated eval checks, guardrail verification, and a 5-minute demo.",
+          "units": [
+            "Reproducible IaC template deploying Knowledge Base / Lambda action workflow",
+            "CloudWatch latency/token dashboard and guardrail trigger test suite",
+            "Cost per workflow calculation and failure-mode fallback guide",
+            "5-minute recorded walkthrough and production handoff README"
+          ],
+          "deliverable": "Public AWS Bedrock capstone repository + 5-minute recorded demo"
         }
       ]
     }

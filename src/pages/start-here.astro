@@ -7,13 +7,18 @@ const quantumTracks = getAllQuantumTracks();
 const tracks = getAllTracks();
 ---
 <BaseLayout title="Career Compass" fullBleed={true}>
-  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+  <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
     <div class="wrap">
+      <nav class="ms-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Overview</a>
+        <span>/</span>
+        <span style="color: var(--text-primary); font-weight: 600;">Career Compass</span>
+      </nav>
       <div class="page-head" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
         <p class="page-eyebrow">Career Compass</p>
-        <h1 class="page-title">Select Your Starting Path &amp; Weekly Pace</h1>
+        <h1 class="page-title">Configure Your Learning Plan &amp; Timeline</h1>
         <p class="page-lead">
-          Choose your current background, target ecosystem, and weekly study hours to estimate completion weeks and jump straight into a structured syllabus.
+          Select your engineering background, target ecosystem, and weekly study hours to generate a staged completion roadmap and launch directly into a structured syllabus.
         </p>
       </div>
     </div>
@@ -24,8 +29,8 @@ const tracks = getAllTracks();
       <div class="bento-grid" style="align-items: start;">
         <div class="bento-card-static bento-span-6" style="display: grid; gap: 1.25rem; padding: 1.85rem;">
           <div>
-            <div class="mono" style="font-size: 0.72rem; font-weight: 600; color: var(--accent);">STEP-BY-STEP PLANNER</div>
-            <h2 style="margin: 0.25rem 0 0; font-size: 1.24rem; font-weight: 700;">Configure Your Learning Plan</h2>
+            <div class="mono" style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">STEP-BY-STEP PLANNER</div>
+            <h2 style="margin: 0.25rem 0 0; font-size: 1.28rem; font-weight: 700;">Personalize Your Roadmap</h2>
           </div>
 
           <label class="field-label">
@@ -43,12 +48,16 @@ const tracks = getAllTracks();
             <select id="track-select" class="field-control">
               <optgroup label="Forward Deployed Engineer (FDE) Tracks">
                 {fdeTracks.map((t) => (
-                  <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem}>{t.title} ({t.totalHours}h)</option>
+                  <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem} data-stages={t.stages.length} data-certs={t.certifications.filter((c) => c.status === "active").map((c) => c.code).join(", ")}>
+                    {t.title} ({t.totalHours}h)
+                  </option>
                 ))}
               </optgroup>
               <optgroup label="Dedicated Quantum Computing Path">
                 {quantumTracks.map((t) => (
-                  <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem}>{t.title} ({t.totalHours}h)</option>
+                  <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem} data-stages={t.stages.length} data-certs={t.certifications.filter((c) => c.status === "active").map((c) => c.code).join(", ")}>
+                    {t.title} ({t.totalHours}h)
+                  </option>
                 ))}
               </optgroup>
             </select>
@@ -59,18 +68,19 @@ const tracks = getAllTracks();
             <input id="pace-input" type="number" min="1" max="60" value="8" class="field-control mono" style="max-width: 150px;" />
           </label>
 
-          <div class="learn-callout" style="padding: 1.25rem;">
-            <div class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--accent); margin-bottom: 0.35rem;">RECOMMENDED PLAN</div>
-            <p id="rec-text" style="margin: 0 0 1rem; font-size: 0.94rem; color: var(--text-secondary);"></p>
+          <div class="ms-callout is-tip" style="padding: 1.25rem;">
+            <div class="ms-callout-head">Recommended Plan &amp; Milestone Estimate</div>
+            <p id="rec-text" style="margin: 0.25rem 0 0.65rem; font-size: 0.94rem; color: var(--text-primary); font-weight: 500;"></p>
+            <p id="rec-certs" class="mono" style="margin: 0 0 1rem; font-size: 0.78rem; color: var(--text-muted);"></p>
             <a id="rec-link" href="/tracks/anthropic-claude" class="pill-primary">Open Track →</a>
           </div>
         </div>
 
         <div class="bento-card-static bento-span-6" style="padding: 1.85rem;">
           <div style="margin-bottom: 1.1rem;">
-            <div class="mono" style="font-size: 0.72rem; font-weight: 600; color: var(--accent);">PACING REFERENCE</div>
-            <h2 style="margin: 0.25rem 0 0.25rem; font-size: 1.24rem; font-weight: 700;">Track Volume &amp; Baseline Timeline</h2>
-            <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Estimated completion time at a steady 8 hours/week cadence.</p>
+            <div class="mono" style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">PACING BENCHMARK</div>
+            <h2 style="margin: 0.25rem 0 0.25rem; font-size: 1.28rem; font-weight: 700;">Track Volume &amp; Baseline Timeline</h2>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Estimated completion at a steady 8 hours/week cadence.</p>
           </div>
 
           <div class="learn-table-wrap">
@@ -79,6 +89,7 @@ const tracks = getAllTracks();
                 <tr>
                   <th>Domain</th>
                   <th>Ecosystem</th>
+                  <th>Level</th>
                   <th>Hours</th>
                   <th>@ 8h/wk</th>
                 </tr>
@@ -90,6 +101,7 @@ const tracks = getAllTracks();
                     <td>
                       <a href={`/tracks/${t.slug}`} style="font-weight: 600;">{t.ecosystem}</a>
                     </td>
+                    <td style="font-size: 0.84rem;">{t.level || "Structured"}</td>
                     <td class="mono">{t.totalHours}h</td>
                     <td class="mono">~{Math.ceil(t.totalHours / 8)} wks</td>
                   </tr>
@@ -103,17 +115,22 @@ const tracks = getAllTracks();
   </section>
 
   <script>
+    import { getLocalWeeklyHours } from "../lib/supabaseClient";
+
     const bgSelect = document.getElementById("bg-select") as HTMLSelectElement | null;
     const trackSelect = document.getElementById("track-select") as HTMLSelectElement | null;
     const paceInput = document.getElementById("pace-input") as HTMLInputElement | null;
     const recText = document.getElementById("rec-text");
+    const recCerts = document.getElementById("rec-certs");
     const recLink = document.getElementById("rec-link") as HTMLAnchorElement | null;
 
+    if (paceInput) paceInput.value = String(getLocalWeeklyHours());
+
     const bgNotes: Record<string, string> = {
-      student: "Start with Stage 1 foundations, complete every module in order, and finish with a documented capstone repository.",
-      developer: "Move quickly through API/Git basics and focus on agent/RAG architecture, POC scoping, and client debugging.",
-      infra: "Build on your cloud/CLI strengths and practice customer discovery, live demos, and problem framing.",
-      "career-switcher": "Keep a steady weekly cadence, verify certification details on official portals, and build one end-to-end project."
+      student: "Start with Stage 1 foundations, complete every numbered unit lab in order, and finish with a documented capstone repository.",
+      developer: "Move quickly through API/Git basics and spend your primary energy on Stage 2 agent/RAG evals, 2-week POC scoping, and client debugging.",
+      infra: "Leverage your cloud/networking instincts on Stage 3 customer boundary troubleshooting while validating formal eval metrics in Stage 2.",
+      "career-switcher": "Protect a steady weekly rhythm, verify official certification prerequisites early, and anchor your portfolio on one measurable end-to-end capstone."
     };
 
     function updateRec() {
@@ -122,15 +139,20 @@ const tracks = getAllTracks();
       const slug = trackSelect?.value || "anthropic-claude";
       const eco = opt?.dataset.eco || "Anthropic (Claude)";
       const hours = Number(opt?.dataset.hours || 60);
+      const stages = Number(opt?.dataset.stages || 4);
+      const certs = opt?.dataset.certs || "";
       const pace = Math.max(1, Number(paceInput?.value || 8));
       const weeks = Math.ceil(hours / pace);
 
       if (recText) {
-        recText.textContent = `${eco} (${hours}h) takes ~${weeks} week(s) at ${pace}h/week. ${bgNotes[bg] || ""}`;
+        recText.textContent = `${eco} (${hours}h across ${stages} stages) takes ~${weeks} week(s) at ${pace}h/week. ${bgNotes[bg] || ""}`;
       }
-      if (recLink) {
+      if (recCerts) {
+        recCerts.textContent = certs ? `Active target credentials: ${certs}` : "Includes track completion deliverables and capstone verification.";
+      }
+      if (recLink && /^[a-z0-9-]+$/i.test(slug)) {
         recLink.href = `/tracks/${slug}`;
-        recLink.textContent = `Open ${eco} Track →`;
+        recLink.textContent = `Open ${eco} Syllabus →`;
       }
     }
 

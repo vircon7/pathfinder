@@ -3,12 +3,20 @@
   "domain": "fde",
   "ecosystem": "Anthropic (Claude)",
   "title": "Claude FDE: API, MCP, Tool Use & Applied Workflows",
+  "overview": "Engineer high-reliability agentic applications with the Claude Messages API, Model Context Protocol (MCP), structured tool execution, automated evals, and customer field delivery.",
+  "level": "Beginner to Applied Architect",
+  "prerequisites": [
+    "Basic Python or TypeScript fluency and familiarity with JSON schemas",
+    "Understanding of Git, command-line workflows, and REST APIs",
+    "Free Anthropic Academy account for official structured coursework"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
       "title": "1. Claude API, Prompting & Tool Foundations",
       "pillar": "Technical Foundations",
+      "summary": "Build deterministic Claude tool-calling loops and expose enterprise systems safely through Model Context Protocol (MCP) servers.",
       "modules": [
         {
           "id": "claude-api-tool-use",
@@ -17,7 +25,16 @@
           "url": "https://anthropic.skilljar.com/",
           "hours": 18,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Master Messages API patterns, prompt caching, strict JSON tool schemas, and building reusable MCP servers to connect Claude to enterprise tools and data.",
+          "units": [
+            "Messages API, extended thinking budgets, and prompt caching for cost reduction",
+            "Designing unambiguous tool schemas, descriptions, and validation errors",
+            "Model Context Protocol (MCP) architecture: tools, resources, and transport layers",
+            "Handling multi-turn tool-result loops and human confirmation gates"
+          ],
+          "deliverable": "Custom MCP server connecting Claude to a local dataset or ticketing API"
         }
       ]
     },
@@ -25,6 +42,7 @@
       "id": "platform-mastery",
       "title": "2. Agentic Coding, Evaluation & Reliability",
       "pillar": "Platform Mastery",
+      "summary": "Design verifiable multi-step Claude workflows with code-based and model-graded evals aligned with CCAR-F architecture concepts.",
       "modules": [
         {
           "id": "claude-evals-reliability",
@@ -33,7 +51,16 @@
           "url": "https://anthropic.skilljar.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Choose the simplest agentic pattern that works—routing, orchestrator-workers, or evaluator-optimizer—backed by golden eval suites and strict fallback behavior.",
+          "units": [
+            "Choosing workflows vs. autonomous agents (Anthropic Building Effective Agents patterns)",
+            "Building empirical eval harnesses: deterministic assertions + LLM-as-a-judge rubrics",
+            "Context engineering: compaction, citation grounding, and minimizing context rot",
+            "Circuit breakers, model tier fallbacks, and CCAR-F exam readiness review"
+          ],
+          "deliverable": "Eval harness scoring 25+ real customer scenarios with latency/cost telemetry"
         }
       ]
     },
@@ -41,6 +68,7 @@
       "id": "fde-field-execution",
       "title": "3. Customer Discovery, Scoping & Field Delivery",
       "pillar": "FDE Field Execution",
+      "summary": "Scope 2-week Claude pilots cleanly, run transparent customer demos, and debug tool-schema or permission mismatches in enterprise environments.",
       "modules": [
         {
           "id": "claude-fde-discovery-debug",
@@ -49,7 +77,16 @@
           "url": "https://anthropic.skilljar.com/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Frame customer workflows around verifiable accuracy, lock down 2-week POC boundaries, and troubleshoot enterprise MCP/proxy/Bedrock-or-Vertex-hosted Claude integrations.",
+          "units": [
+            "Separating high-ROI narrow workflows from open-ended chat wishlists",
+            "2-week POC charter: golden test cases, non-goals, and accuracy sign-off gates",
+            "Debugging tool-call loops, malformed schemas, and enterprise auth boundaries",
+            "Presenting reproducible live demos with deterministic fallback recordings"
+          ],
+          "deliverable": "Customer POC charter + 4-layer Claude/MCP field debugging checklist"
         }
       ]
     },
@@ -57,6 +94,7 @@
       "id": "capstone-delivery",
       "title": "4. Capstone & Field Portfolio",
       "pillar": "Capstone & Proof",
+      "summary": "Deliver a production-styled Claude + MCP application with empirical evals and an operator handoff runbook.",
       "modules": [
         {
           "id": "claude-capstone-pilot",
@@ -65,7 +103,16 @@
           "url": "https://anthropic.skilljar.com/",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Ship an end-to-end Claude workflow or MCP integration with documented prompt caching gains, eval pass rates, fallback paths, and a 5-minute walkthrough.",
+          "units": [
+            "Production-grade Claude/MCP repository with strict schema validation",
+            "Before/after eval benchmark table and token/latency cost breakdown",
+            "Operator runbook covering failure recovery and API key/permission boundaries",
+            "5-minute recorded architectural and live demo walkthrough"
+          ],
+          "deliverable": "Documented Claude/MCP capstone repository + walkthrough video"
         }
       ]
     }

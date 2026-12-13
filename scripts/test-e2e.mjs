@@ -126,6 +126,17 @@ try {
     for (const match of html.matchAll(/src="(\/_astro\/[^"]+)"/g)) {
       jsAssetsToVerify.add(match[1]);
     }
+    for (const match of html.matchAll(/<script(?![^>]*type="application\/json")([^>]*)>/gi)) {
+      const attrs = match[1] || "";
+      if (!/\bsrc="/i.test(attrs)) {
+        errors.push(`${route} contains an inline executable <script> tag (violates strict script-src 'self' CSP)`);
+      }
+    }
+    for (const match of html.matchAll(/<a\b[^>]*target="_blank"[^>]*>/gi)) {
+      if (!/rel="[^"]*noopener[^"]*"/i.test(match[0])) {
+        errors.push(`${route} has target="_blank" link missing rel="noopener": ${match[0].slice(0, 80)}`);
+      }
+    }
     passed.push(`HTTP 200 & landmarks verified: ${route}`);
   }
 
@@ -248,6 +259,19 @@ try {
   const msHtml = htmlByRoute["/tracks/microsoft"] || "";
   for (const code of ["AI-103", "AB-100", "GH-300", "AI-102"]) {
     assertIncludes("/tracks/microsoft", msHtml, code, `Microsoft cert ${code}`);
+  }
+
+  const headersRaw = checkFileExists("dist/_headers");
+  if (!headersRaw) {
+    errors.push("Missing dist/_headers security header configuration");
+  } else {
+    if (!headersRaw.includes("script-src 'self'") || headersRaw.includes("'unsafe-inline'") && headersRaw.split("script-src")[1]?.split(";")[0]?.includes("'unsafe-inline'")) {
+      errors.push("dist/_headers CSP must enforce strict script-src 'self' without unsafe-inline");
+    }
+    if (!headersRaw.includes("X-Frame-Options: DENY") || !headersRaw.includes("X-Content-Type-Options: nosniff") || !headersRaw.includes("Cache-Control: no-store")) {
+      errors.push("dist/_headers missing X-Frame-Options, nosniff, or /admin/* no-store");
+    }
+    passed.push("Verified dist/_headers enforces strict CSP (script-src 'self'), DENY framing, nosniff, and /admin no-store");
   }
 
   passed.push("Verified page-specific controls, auth options, and track certifications across all routes");

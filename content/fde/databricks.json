@@ -3,12 +3,20 @@
   "domain": "fde",
   "ecosystem": "Databricks",
   "title": "Databricks FDE: Lakehouse AI, RAG, Context Engineering & Delivery",
+  "overview": "Turn governed enterprise Lakehouse data into production RAG and agent applications using Unity Catalog, Vector Search, MLflow Tracing & Evals, and Model Serving—aligned to DBX-GENAI-ASSOC and DBX-CONTEXT-ASSOC.",
+  "level": "Beginner to Applied Architect",
+  "prerequisites": [
+    "Basic Python and SQL fluency for working with tabular and document datasets",
+    "Familiarity with notebooks, Git, and REST API invocation",
+    "Databricks Free Edition or Academy learner account"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
       "title": "1. Lakehouse Data Pipelines & Generative AI Fundamentals",
       "pillar": "Technical Foundations",
+      "summary": "Build reliable ingestion pipelines from raw PDFs/docs into governed Delta tables and synced Vector Search indexes.",
       "modules": [
         {
           "id": "dbx-genai-fundamentals",
@@ -17,7 +25,16 @@
           "url": "https://www.databricks.com/learn/training",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Parse unstructured enterprise documents cleanly, choose chunking strategies, manage Delta Change Data Feed, and synchronize Databricks Vector Search endpoints.",
+          "units": [
+            "Document parsing, metadata extraction, and layout-aware chunking pipelines",
+            "Writing cleaned chunks into Unity Catalog Delta tables with lineage & ACL tags",
+            "Configuring embedding endpoints and Delta Sync Vector Search indexes",
+            "Baseline retrieval diagnostics: recall@k and chunk-boundary inspection"
+          ],
+          "deliverable": "Automated Delta -> Vector Search ingestion notebook with metadata filters"
         }
       ]
     },
@@ -25,6 +42,7 @@
       "id": "platform-mastery",
       "title": "2. Agent Chains, Context Engineering, MLflow & Model Serving",
       "pillar": "Platform Mastery",
+      "summary": "Orchestrate Mosaic AI agents with governed tools, trace every step in MLflow, and deploy serving endpoints ready for production traffic.",
       "modules": [
         {
           "id": "dbx-agents-mlflow-serving",
@@ -33,7 +51,16 @@
           "url": "https://www.databricks.com/learn/certification/generative-ai-engineer-associate",
           "hours": 24,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Combine SQL/Python Unity Catalog functions as agent tools, optimize context assembly, score responses with Mosaic AI Agent Evaluation in MLflow, and deploy endpoints.",
+          "units": [
+            "Context engineering: hybrid retrieval, reranking, and structured tool schemas",
+            "Registering governed Unity Catalog functions as safe agent tools",
+            "MLflow Tracing and Agent Evaluation for groundedness, correctness, and cost",
+            "Deploying Mosaic AI Model Serving endpoints aligned to DBX-GENAI-ASSOC & DBX-CONTEXT-ASSOC"
+          ],
+          "deliverable": "MLflow-evaluated Mosaic AI Agent endpoint with Unity Catalog tool lineage"
         }
       ]
     },
@@ -41,6 +68,7 @@
       "id": "fde-field-execution",
       "title": "3. Customer Discovery, Scoping & Field Delivery",
       "pillar": "FDE Field Execution",
+      "summary": "Run data-first customer discovery workshops, lock 2-week Lakehouse POC boundaries, and debug Unity Catalog ACL and pipeline bottlenecks.",
       "modules": [
         {
           "id": "dbx-fde-scoping-debug",
@@ -49,7 +77,16 @@
           "url": "https://www.databricks.com/learn/training",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Assess data readiness early, establish measurable Day-10 pilot criteria, and troubleshoot Unity Catalog permissions, Delta Sync lag, and endpoint cold starts.",
+          "units": [
+            "Data readiness audit: source formats, PII governance, refresh cadence, and golden Q&A",
+            "2-week Databricks POC charter with scoped datasets and non-goals",
+            "Debugging Unity Catalog grants, Vector Search sync delays, and MLflow trace spans",
+            "Delivering executive-ready Review App demos with deterministic sample queries"
+          ],
+          "deliverable": "Data Discovery & 2-Week POC Charter + Lakehouse debugging playbook"
         }
       ]
     },
@@ -57,6 +94,7 @@
       "id": "capstone-delivery",
       "title": "4. Capstone & Field Portfolio",
       "pillar": "Capstone & Proof",
+      "summary": "Ship an end-to-end Lakehouse RAG or Agent capstone with MLflow evaluation traces, schema fallbacks, and a clean operator runbook.",
       "modules": [
         {
           "id": "dbx-capstone-pilot",
@@ -65,7 +103,16 @@
           "url": "https://www.databricks.com/learn/training",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Deliver a complete Lakehouse AI solution featuring Vector Search retrieval, MLflow evaluation benchmarks, schema fallback handling, and a 5-minute walkthrough.",
+          "units": [
+            "Reproducible notebooks/DAB bundle for ingestion, vector index, and agent serving",
+            "MLflow evaluation run comparing retrieval/prompt variants on 25+ golden queries",
+            "Latency, DBU/token cost notes, and Unity Catalog permission checklist",
+            "5-minute recorded customer demo and deployment runbook"
+          ],
+          "deliverable": "Lakehouse RAG/Agent capstone repo with exported MLflow eval report"
         }
       ]
     }

@@ -1,5 +1,5 @@
-// Optional Supabase Edge Function: grounded fallback for PathGuide learner chat.
-// Deploy with: supabase functions deploy learner-chat
+// Optional Supabase Edge Function: grounded fallback for PathGuide AI Architect.
+// Deploy with: npx --yes supabase functions deploy learner-chat --project-ref xjcfedthgaeythnvwlcc
 // Searches only official vendor documentation domains when internal site results miss.
 
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
@@ -15,19 +15,39 @@ const OFFICIAL_PORTALS = [
   { ecosystem: "IBM Quantum", label: "IBM Quantum Learning", href: "https://quantum.cloud.ibm.com/learning", keys: ["ibm", "quantum", "qiskit", "c1000-179"] }
 ];
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://fdepathfinder.pages.dev",
+  "http://localhost:4321",
+  "http://127.0.0.1:4321"
+]);
+
+function getCorsHeaders(origin: string | null) {
+  const allowOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://fdepathfinder.pages.dev";
+  return {
+    "Access-Control-Allow-Origin": allowOrigin,
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type"
+  };
+}
 
 serve(async (req) => {
+  const corsHeaders = getCorsHeaders(req.headers.get("origin"));
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
+  if (req.method !== "POST") {
+    return new Response(JSON.stringify({ error: "Method not allowed" }), {
+      status: 405,
+      headers: { ...corsHeaders, "Content-Type": "application/json" }
+    });
+  }
+
   try {
-    const { question } = await req.json();
-    const q = String(question || "").toLowerCase();
+    const body = await req.json();
+    const q = String(body?.question || "").slice(0, 300).toLowerCase();
 
     const matched = OFFICIAL_PORTALS.filter((p) => p.keys.some((k) => q.includes(k)));
     const sources = (matched.length > 0 ? matched : OFFICIAL_PORTALS.slice(0, 4)).map((p) => ({
@@ -38,13 +58,13 @@ serve(async (req) => {
     return new Response(
       JSON.stringify({
         answer:
-          "Verified details were not found in the local syllabus index. Please consult these official vendor portals directly for authoritative exam codes, prerequisites, and platform documentation:",
+          "Verified details were not found in the local syllabus index. Rather than speculating, consult these authoritative vendor portals directly for exam codes, prerequisites, and platform docs:",
         sources
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (err) {
-    return new Response(JSON.stringify({ error: String(err) }), {
+  } catch {
+    return new Response(JSON.stringify({ error: "Invalid JSON payload" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" }
     });

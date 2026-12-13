@@ -3,12 +3,20 @@
   "domain": "fde",
   "ecosystem": "NVIDIA",
   "title": "NVIDIA FDE: Accelerated AI, NIM, TensorRT-LLM & Enterprise Delivery",
+  "overview": "Deploy high-throughput, low-latency enterprise AI workloads using NVIDIA NIM microservices, NeMo post-training, and TensorRT-LLM—aligning NCA-GENL & NCP-GENL skills with GPU POC scoping and field container debugging.",
+  "level": "Intermediate to Inference Architect",
+  "prerequisites": [
+    "Python engineering fluency plus comfort with Linux containers (Docker / OCI)",
+    "Foundational understanding of neural networks, transformers, and token inference",
+    "Free NVIDIA Developer / Deep Learning Institute (DLI) account"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
       "title": "1. Accelerated Computing & LLM Inference Foundations",
       "pillar": "Technical Foundations",
+      "summary": "Understand GPU memory hierarchies, KV-cache sizing, batching, and parallel inference fundamentals that govern real-world inference economics.",
       "modules": [
         {
           "id": "nv-dli-accelerated-foundations",
@@ -17,7 +25,16 @@
           "url": "https://www.nvidia.com/en-us/training/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Analyze prefill vs. decode bottlenecks, compute VRAM budgets for FP16/FP8/INT4 weights and KV cache, and map throughput/latency SLAs to GPU topologies.",
+          "units": [
+            "GPU execution fundamentals: SMs, tensor cores, HBM bandwidth, and NVLink",
+            "Transformer prefill vs. decode phases, TTFT, and inter-token latency (ITL)",
+            "Sizing model weights, KV-cache footprint, and continuous batching concurrency",
+            "NVIDIA Container Toolkit and GPU driver compatibility basics"
+          ],
+          "deliverable": "GPU sizing & TTFT/throughput calculator notebook for target LLMs"
         }
       ]
     },
@@ -25,6 +42,7 @@
       "id": "platform-mastery",
       "title": "2. NVIDIA NIM, NeMo, RAG & TensorRT-LLM Optimization",
       "pillar": "Platform Mastery",
+      "summary": "Stand up OpenAI-compatible NVIDIA NIM endpoints, compile TensorRT-LLM engines, and customize retrieval/fine-tuning pipelines with NeMo.",
       "modules": [
         {
           "id": "nv-nim-tensorrt-nemo",
@@ -33,7 +51,16 @@
           "url": "https://www.nvidia.com/en-us/training/certification/",
           "hours": 24,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Deploy self-hosted NVIDIA NIM containers, apply FP8/AWQ quantization via TensorRT-LLM, build enterprise NeMo Retriever RAG, and align with NCA-GENL / NCP-GENL.",
+          "units": [
+            "NVIDIA NIM architecture: pulling model containers, NGC keys, and OpenAI-compatible endpoints",
+            "TensorRT-LLM engine compilation, FP8/INT4 quantization, and in-flight batching",
+            "NeMo Guardrails, NeMo Retriever, and LoRA/post-training evaluation workflows",
+            "Quantifying accuracy vs. throughput tradeoffs for NCP-GENL readiness"
+          ],
+          "deliverable": "Benchmarked NIM + TensorRT-LLM inference deployment with throughput chart"
         }
       ]
     },
@@ -41,6 +68,7 @@
       "id": "fde-field-execution",
       "title": "3. Customer Discovery, Scoping & Field Delivery",
       "pillar": "FDE Field Execution",
+      "summary": "Scope 2-week on-prem or VPC GPU pilots with clear SLAs and diagnose NVIDIA driver, CUDA runtime, OOM, and container bottlenecks quickly.",
       "modules": [
         {
           "id": "nv-fde-scoping-debug",
@@ -49,7 +77,16 @@
           "url": "https://www.nvidia.com/en-us/training/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Translate customer concurrency expectations into testable 2-week GPU pilot targets and troubleshoot CUDA version skew, air-gapped registries, and OOM crashes.",
+          "units": [
+            "Discovery intake: air-gap constraints, target P95 TTFT, concurrency, and GPU SKUs",
+            "2-week GPU POC scope charter with synthetic load benchmarks & non-goals",
+            "Triage checklist: nvidia-smi, CUDA/driver skew, NGC proxy egress, and KV-cache OOM",
+            "Live customer demo harness showing streaming speed and guardrail verification"
+          ],
+          "deliverable": "GPU POC Scoping Charter + NVIDIA driver/container field triage runbook"
         }
       ]
     },
@@ -57,6 +94,7 @@
       "id": "capstone-delivery",
       "title": "4. Capstone & Field Portfolio",
       "pillar": "Capstone & Proof",
+      "summary": "Deliver a reproducible NIM or TensorRT-LLM capstone benchmarked under load with VRAM sizing notes and an operator handoff runbook.",
       "modules": [
         {
           "id": "nv-capstone-pilot",
@@ -65,7 +103,16 @@
           "url": "https://www.nvidia.com/en-us/training/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Ship an end-to-end accelerated RAG/inference service backed by NIM or TensorRT-LLM with concurrency benchmarks, eval scores, VRAM budget, and a 5-minute demo.",
+          "units": [
+            "Docker Compose / Helm deployment running NIM LLM + embedding/rerank microservices",
+            "Load test report comparing FP16 vs. quantized tokens/sec and TTFT across concurrency",
+            "Evaluation harness verifying retrieval accuracy and fallback behavior",
+            "5-minute recorded walkthrough and hardware handoff runbook"
+          ],
+          "deliverable": "Benchmark-verified NVIDIA NIM capstone repository + walkthrough"
         }
       ]
     }

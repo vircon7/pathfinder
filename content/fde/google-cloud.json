@@ -3,12 +3,20 @@
   "domain": "fde",
   "ecosystem": "Google Cloud",
   "title": "Google Cloud FDE: Vertex AI & Applied Delivery",
+  "overview": "Design and ship grounded generative AI applications on Google Cloud Vertex AI, Cloud Run, and Gemini models—pairing GAIL/ACE/PMLE readiness with customer discovery, rapid POC scoping, and production debugging.",
+  "level": "Beginner to Professional",
+  "prerequisites": [
+    "Basic Python scripting and familiarity with HTTP APIs and JSON",
+    "Comfort using terminal tools and Git repositories",
+    "Google Cloud Skills Boost account for hands-on Vertex AI labs"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
       "title": "1. Python, Cloud CLI & API Foundations",
       "pillar": "Technical Foundations",
+      "summary": "Set up clean GCP project boundaries, automate workflows with gcloud CLI, and integrate Gemini/Vertex SDKs reliably.",
       "modules": [
         {
           "id": "gcp-foundations-cli-api",
@@ -17,7 +25,16 @@
           "url": "https://www.cloudskillsboost.google/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Manage service accounts safely with Application Default Credentials, build structured Gemini API clients, and deploy lightweight APIs to Cloud Run.",
+          "units": [
+            "gcloud CLI project/billing hygiene and IAM service account impersonation",
+            "Google GenAI Python SDK: multimodal inputs, structured schemas, and streaming",
+            "Packaging stateless AI microservices onto Cloud Run with min/max scaling",
+            "Structured request tracing and token budget instrumentation"
+          ],
+          "deliverable": "Cloud Run-ready Gemini microservice with typed schema validation"
         }
       ]
     },
@@ -25,6 +42,7 @@
       "id": "platform-mastery",
       "title": "2. Vertex AI & Applied GenAI Workflows",
       "pillar": "Platform Mastery",
+      "summary": "Build production RAG with Vertex AI Search, orchestrate multi-tool Gemini agents, and benchmark quality with Vertex Eval Service.",
       "modules": [
         {
           "id": "gcp-vertex-rag-agents",
@@ -33,7 +51,16 @@
           "url": "https://cloud.google.com/learn/certification/machine-learning-engineer",
           "hours": 24,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Ground responses against enterprise knowledge bases with citation verification, implement function calling and Agent Engine flows, and automate regression evals.",
+          "units": [
+            "Vertex AI Model Garden selection, context caching, and throughput planning",
+            "Grounding with Vertex AI Search / BigQuery vector search and citation checks",
+            "Building reliable multi-step agents with deterministic tool schemas",
+            "Automated Vertex AI Evaluation pipelines aligned to GAIL, ACE, and PMLE concepts"
+          ],
+          "deliverable": "Grounded Vertex AI RAG & Agent service with automated eval scores"
         }
       ]
     },
@@ -41,6 +68,7 @@
       "id": "fde-field-execution",
       "title": "3. Customer Discovery, Scoping & Field Delivery",
       "pillar": "FDE Field Execution",
+      "summary": "Execute tight 2-week GCP POCs, present crisp executive demos, and debug VPC Service Controls, IAM, and Cloud Run latency.",
       "modules": [
         {
           "id": "gcp-fde-discovery-debug",
@@ -49,7 +77,16 @@
           "url": "https://www.cloudskillsboost.google/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Align client teams around measurable Day-10 outcomes, prepare resilient live demos, and trace IAM, VPC Service Controls, and quota bottlenecks cleanly.",
+          "units": [
+            "Enterprise GCP discovery: org policies, data residency regions, and review gates",
+            "2-week POC scope sheet with explicit non-goals and eval benchmarks",
+            "Debugging IAM role propagation, VPC-SC perimeters, and cold-start latency",
+            "Running deterministic customer walkthroughs with fallback states"
+          ],
+          "deliverable": "GCP 2-Week POC Charter + Cloud Run/Vertex debugging runbook"
         }
       ]
     },
@@ -57,6 +94,7 @@
       "id": "capstone-delivery",
       "title": "4. Capstone & Field Portfolio",
       "pillar": "Capstone & Proof",
+      "summary": "Ship a deployed Google Cloud AI pilot with benchmarked grounding quality, latency metrics, and customer handoff docs.",
       "modules": [
         {
           "id": "gcp-capstone-pilot",
@@ -65,7 +103,16 @@
           "url": "https://www.cloudskillsboost.google/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Deliver an end-to-end Vertex AI prototype solving a concrete enterprise workflow, supported by evaluation benchmarks, cost notes, and a 5-minute demo.",
+          "units": [
+            "Deployed Cloud Run / Vertex AI pipeline with schema fallback handling",
+            "Golden test set evaluation report measuring citation faithfulness & latency",
+            "Architecture overview and IAM/billing handoff instructions",
+            "5-minute recorded walkthrough showcasing real inputs and failure handling"
+          ],
+          "deliverable": "Google Cloud capstone repository + 5-minute demo walkthrough"
         }
       ]
     }

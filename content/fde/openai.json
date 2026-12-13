@@ -3,12 +3,20 @@
   "domain": "fde",
   "ecosystem": "OpenAI",
   "title": "OpenAI FDE: APIs, Agents, Evals & Applied Delivery",
+  "overview": "Build reliable production applications on the OpenAI Responses API, Structured Outputs, Agents orchestration, and automated Evals—combined with FDE customer discovery, 2-week POC discipline, and client debugging.",
+  "level": "Beginner to Applied Architect",
+  "prerequisites": [
+    "Core Python or TypeScript fluency and JSON schema familiarity",
+    "Experience with Git version control and HTTP/REST API debugging",
+    "Free OpenAI Academy / ChatGPT account for OpenAI Academy learning modules"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
       "title": "1. OpenAI APIs, Tool Calling & Structured Schemas",
       "pillar": "Technical Foundations",
+      "summary": "Replace brittle text parsing with strict Structured Outputs, deterministic tool contracts, and resilient streaming clients.",
       "modules": [
         {
           "id": "oai-api-schemas",
@@ -17,7 +25,16 @@
           "url": "https://academy.openai.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Implement the Responses API with strict JSON Schema enforcement, parallel tool calling, prompt caching, and reasoning-effort tuning for predictable cost and latency.",
+          "units": [
+            "Responses API architecture, conversation state, and reasoning effort controls",
+            "Strict Structured Outputs (`strict: true`) with Pydantic/Zod validation",
+            "Function calling contracts, idempotent tool execution, and refusal handling",
+            "Streaming UI updates, token accounting, and 429/5xx exponential backoff"
+          ],
+          "deliverable": "Schema-enforced Python/TS tool-calling API client with retry telemetry"
         }
       ]
     },
@@ -25,6 +42,7 @@
       "id": "platform-mastery",
       "title": "2. Agents, Evals & Production Reliability",
       "pillar": "Platform Mastery",
+      "summary": "Design multi-agent handoffs with input/output guardrails and continuous OpenAI Evals datasets so regressions are caught before clients see them.",
       "modules": [
         {
           "id": "oai-agents-eval-suites",
@@ -33,7 +51,16 @@
           "url": "https://academy.openai.com/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Build traceable agent handoffs, enforce moderation and PII guardrails, and automate Eval runs (string match, model-graded, and tool-call accuracy) across model tiers.",
+          "units": [
+            "Single-agent loops vs. multi-agent handoffs with explicit state schemas",
+            "OpenAI Evals API: dataset curation, deterministic graders, and LLM rubrics",
+            "Guardrails for prompt injection defense, schema compliance, and scope boundaries",
+            "Model routing (flagship vs. mini/nano) based on eval pass rate & cost/1k runs"
+          ],
+          "deliverable": "Automated OpenAI Eval suite + trace-logged multi-step agent workflow"
         }
       ]
     },
@@ -41,6 +68,7 @@
       "id": "fde-field-execution",
       "title": "3. Customer Discovery, Scoping & Field Delivery",
       "pillar": "FDE Field Execution",
+      "summary": "Convert vague executive AI ideas into scoped 2-week POCs with clear eval thresholds, deterministic demos, and fast enterprise troubleshooting.",
       "modules": [
         {
           "id": "oai-fde-discovery-debug",
@@ -49,7 +77,16 @@
           "url": "https://academy.openai.com/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Lead sharp discovery sessions, agree on Day-10 accuracy benchmarks, and debug customer ZDR/enterprise proxy/rate-limit/schema issues during live delivery.",
+          "units": [
+            "Workflow intake: error tolerance, human sign-off UX, and zero-data-retention needs",
+            "1-page 2-Week POC Charter defining golden inputs, KPIs, and non-goals",
+            "Diagnosing corporate proxy TLS, TPM/RPM tier caps, and non-deterministic tool loops",
+            "Delivering high-trust customer demos with rehearsed edge-case fixtures"
+          ],
+          "deliverable": "2-Week POC Charter + enterprise proxy/rate-limit debugging checklist"
         }
       ]
     },
@@ -57,6 +94,7 @@
       "id": "capstone-delivery",
       "title": "4. Capstone & Field Portfolio",
       "pillar": "Capstone & Proof",
+      "summary": "Ship a tested OpenAI production workflow proving accuracy via Evals, latency/cost discipline, and clean handoff documentation.",
       "modules": [
         {
           "id": "oai-capstone-pilot",
@@ -65,7 +103,16 @@
           "url": "https://academy.openai.com/",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Build and document a customer-facing OpenAI application complete with automated Eval pass rates, fallback logic, token/latency metrics, and a 5-minute walkthrough.",
+          "units": [
+            "Deployed workflow repository using Structured Outputs and tool orchestration",
+            "25+ case Eval suite report comparing baseline vs. tuned prompts/models",
+            "Token cost, P50/P95 latency, and schema-fallback architecture notes",
+            "5-minute recorded demo and operator handoff README"
+          ],
+          "deliverable": "OpenAI capstone GitHub repo with Eval scorecard & walkthrough video"
         }
       ]
     }

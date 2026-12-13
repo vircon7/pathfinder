@@ -6,8 +6,13 @@ const feed = getIndustryNews();
 const categories = [...new Set(feed.items.map((i) => i.category))];
 ---
 <BaseLayout title="Industry News" fullBleed={true}>
-  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+  <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
     <div class="wrap">
+      <nav class="ms-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Overview</a>
+        <span>/</span>
+        <span style="color: var(--text-primary); font-weight: 600;">Industry News</span>
+      </nav>
       <div class="page-head" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
         <p class="page-eyebrow">Industry Briefings</p>
         <h1 class="page-title">AI, Cloud &amp; Platform Updates</h1>
@@ -61,6 +66,8 @@ const categories = [...new Set(feed.items.map((i) => i.category))];
   </section>
 
   <script>
+    import { trackSiteEvent } from "../lib/supabaseClient";
+
     const sel = document.getElementById("news-cat-filter") as HTMLSelectElement | null;
     const cards = Array.from(document.querySelectorAll<HTMLElement>(".news-card"));
     sel?.addEventListener("change", () => {
@@ -68,6 +75,7 @@ const categories = [...new Set(feed.items.map((i) => i.category))];
       for (const card of cards) {
         card.style.display = val === "all" || card.dataset.category === val ? "block" : "none";
       }
+      void trackSiteEvent("page_view", { path: "/news", meta: { category: val.slice(0, 64) } });
     });
   </script>
 </BaseLayout>

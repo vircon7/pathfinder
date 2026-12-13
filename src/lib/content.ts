@@ -21,12 +21,17 @@ export interface ModuleItem {
   hours: number;
   hourSource: "official" | "estimate";
   lastVerified: string;
+  level?: "Beginner" | "Intermediate" | "Advanced";
+  summary?: string;
+  units?: string[];
+  deliverable?: string;
 }
 
 export interface StageItem {
   id: string;
   title: string;
   pillar: string;
+  summary?: string;
   modules: ModuleItem[];
 }
 
@@ -47,6 +52,10 @@ export interface TrackData {
   domain: string;
   ecosystem: string;
   title: string;
+  overview?: string;
+  level?: string;
+  prerequisites?: string[];
+  accentColor?: string;
   lastVerified: string;
   totalHours: number;
   moduleCount: number;

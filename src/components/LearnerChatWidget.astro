@@ -8,53 +8,63 @@
     aria-controls="learner-chat-drawer"
   >
     <span class="chat-dot" aria-hidden="true"></span>
-    <span>Ask PathGuide</span>
+    <span>Ask PathGuide AI</span>
   </button>
 
   <aside
     id="learner-chat-drawer"
     class="chat-drawer"
     role="dialog"
-    aria-label="PathGuide Learning & Certification Assistant"
+    aria-label="PathGuide Learning & Certification Architect"
     hidden
   >
     <div class="chat-header">
       <div>
-        <div class="mono" style="font-size: 0.7rem; font-weight: 600; color: var(--accent);">INTERNAL + OFFICIAL SOURCES</div>
-        <strong style="font-size: 0.96rem; color: var(--text-primary);">PathGuide Learning Assistant</strong>
+        <div class="mono" style="font-size: 0.68rem; font-weight: 700; color: var(--accent); letter-spacing: 0.05em;">
+          CLAUDE-STYLE ARCHITECT · INTERNAL + OFFICIAL DOCS
+        </div>
+        <strong style="font-size: 0.98rem; color: var(--text-primary);">PathGuide AI Career &amp; Syllabus Architect</strong>
       </div>
-      <button type="button" id="chat-close-btn" class="chat-icon-btn" aria-label="Close assistant">✕</button>
+      <div style="display: flex; align-items: center; gap: 0.4rem;">
+        <button type="button" id="chat-expand-btn" class="chat-icon-btn" aria-label="Toggle wide reader mode" title="Toggle Focus Reader">⤢</button>
+        <button type="button" id="chat-close-btn" class="chat-icon-btn" aria-label="Close assistant">✕</button>
+      </div>
     </div>
 
     <div id="chat-messages" class="chat-messages" aria-live="polite">
       <div class="chat-msg is-bot">
-        <p style="margin: 0 0 0.45rem;">
-          Ask me about FDE tracks (Microsoft, AWS, Google Cloud, Anthropic, OpenAI, NVIDIA, Databricks), Quantum Computing, certifications, 2-week POC playbooks, or your progress.
+        <div class="mono" style="font-size: 0.68rem; font-weight: 700; color: var(--accent); margin-bottom: 0.35rem;">
+          PATHGUIDE ARCHITECT · READY
+        </div>
+        <p style="margin: 0 0 0.55rem;">
+          I synthesize across FDE Pathfinder's verified curriculum, your personal study telemetry, and official vendor portals to deliver structured roadmaps, ecosystem comparisons, exam sequencing, and 2-week POC career coaching.
         </p>
-        <p class="mono" style="margin: 0; font-size: 0.72rem; color: var(--text-muted);">
-          Searches site curriculum &amp; your saved progress first, then points only to official vendor portals.
-        </p>
+        <ul style="margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.81rem; color: var(--text-secondary);">
+          <li>Compare ecosystems (e.g., <strong>Microsoft vs Anthropic</strong> or <strong>NVIDIA vs Databricks</strong>)</li>
+          <li>Audit certification traps (retired <span class="mono">AI-102 -&gt; AI-103</span>, prerequisites for <span class="mono">AB-100</span>)</li>
+          <li>Compute personalized study weeks &amp; next highest-leverage module</li>
+        </ul>
       </div>
     </div>
 
     <div class="chat-chips" aria-label="Suggested questions">
-      <button type="button" class="chat-chip" data-q="What replaced Microsoft AI-102 and what certs are needed?">Microsoft AI-103 &amp; AB-100</button>
-      <button type="button" class="chat-chip" data-q="Tell me about the NVIDIA FDE track and certifications">NVIDIA FDE</button>
-      <button type="button" class="chat-chip" data-q="What is my current learning progress?">My progress</button>
-      <button type="button" class="chat-chip" data-q="How do I start Quantum Computing?">Quantum path</button>
+      <button type="button" class="chat-chip" data-q="What replaced Microsoft AI-102 and what order for AI-103, GH-300, AB-100?">AI-103 &amp; AB-100 order</button>
+      <button type="button" class="chat-chip" data-q="Compare Microsoft vs Anthropic FDE">Microsoft vs Anthropic</button>
+      <button type="button" class="chat-chip" data-q="How do I prepare for FDE interviews and 2-week POCs?">FDE career &amp; POCs</button>
+      <button type="button" class="chat-chip" data-q="What is my current learning progress?">My study plan</button>
     </div>
 
     <form id="chat-form" class="chat-form">
       <input
         id="chat-input"
         type="text"
-        placeholder="Ask about tracks, exam codes, or progress..."
+        placeholder="Ask for a study plan, comparison, exam strategy, or POC advice..."
         autocomplete="off"
         required
         class="field-control"
-        style="flex: 1; padding: 0.52rem 0.8rem; font-size: 0.86rem; border-radius: 999px;"
+        style="flex: 1; padding: 0.56rem 0.9rem; font-size: 0.86rem; border-radius: 999px;"
       />
-      <button type="submit" id="chat-send-btn" class="pill-primary" style="padding: 0.5rem 1rem; font-size: 0.84rem;">
+      <button type="submit" id="chat-send-btn" class="pill-primary" style="padding: 0.52rem 1.05rem; font-size: 0.84rem;">
         Ask
       </button>
     </form>
@@ -70,7 +80,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    padding: 0.72rem 1.2rem;
+    padding: 0.74rem 1.24rem;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
     background: var(--text-primary);
@@ -80,7 +90,7 @@
     font-weight: 700;
     cursor: pointer;
     box-shadow: var(--shadow-md);
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.16s ease, opacity 0.16s ease;
   }
   .chat-launcher:hover { transform: translateY(-2px); }
   .chat-dot {
@@ -95,15 +105,20 @@
     right: 1.35rem;
     bottom: 5rem;
     z-index: 65;
-    width: min(410px, calc(100vw - 2rem));
-    max-height: min(600px, calc(100vh - 7rem));
+    width: min(460px, calc(100vw - 2rem));
+    max-height: min(650px, calc(100vh - 6.5rem));
     display: flex;
     flex-direction: column;
     background: var(--surface);
     border: 1px solid var(--border-strong);
-    border-radius: 20px;
+    border-radius: 22px;
     box-shadow: var(--shadow-md);
     overflow: hidden;
+    transition: width 0.2s ease, max-height 0.2s ease;
+  }
+  .chat-drawer.is-wide {
+    width: min(650px, calc(100vw - 2rem));
+    max-height: min(760px, calc(100vh - 6rem));
   }
   .chat-drawer[hidden] { display: none; }
 
@@ -134,16 +149,16 @@
     overflow-y: auto;
     padding: 1rem;
     display: grid;
-    gap: 0.75rem;
+    gap: 0.85rem;
     align-content: start;
   }
 
   .chat-msg {
-    padding: 0.8rem 0.95rem;
-    border-radius: 14px;
+    padding: 0.9rem 1.05rem;
+    border-radius: 16px;
     font-size: 0.86rem;
-    line-height: 1.52;
-    max-width: 94%;
+    line-height: 1.56;
+    max-width: 96%;
   }
   .chat-msg.is-bot {
     background: var(--bg-secondary);
@@ -155,13 +170,14 @@
     background: var(--accent);
     color: #ffffff;
     justify-self: end;
+    border-bottom-right-radius: 4px;
   }
 
   .chat-chips {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    padding: 0.55rem 0.95rem;
+    padding: 0.6rem 0.95rem;
     border-top: 1px solid var(--border);
     background: var(--surface-muted);
   }
@@ -171,10 +187,11 @@
     color: var(--text-secondary);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 0.24rem 0.62rem;
+    padding: 0.26rem 0.66rem;
     font-size: 0.74rem;
     font-weight: 600;
     cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
   }
   .chat-chip:hover { border-color: var(--accent); color: var(--text-primary); }
 
@@ -190,45 +207,23 @@
 
 <script>
   import { getLocalCertMap, getLocalCompletedIds, getLocalWeeklyHours, getSupabaseClient, trackSiteEvent } from "../lib/supabaseClient";
-
-  interface KnowledgeDoc {
-    id: string;
-    kind: string;
-    title: string;
-    ecosystem: string;
-    url: string;
-    officialUrl?: string;
-    keywords: string[];
-    summary: string;
-    details: string[];
-  }
-
-  interface OfficialVendorSource {
-    ecosystem: string;
-    keywords: string[];
-    portalName: string;
-    url: string;
-    certUrl: string;
-  }
-
-  interface ChatIndex {
-    docs: KnowledgeDoc[];
-    officialSources: OfficialVendorSource[];
-  }
+  import { synthesizePathGuideReply, type ChatIndexData, type PathGuideReply } from "../lib/pathguideEngine";
+  import { safeHttpUrl } from "../lib/safeUrl";
 
   const launcher = document.getElementById("chat-launcher-btn");
   const drawer = document.getElementById("learner-chat-drawer");
   const closeBtn = document.getElementById("chat-close-btn");
+  const expandBtn = document.getElementById("chat-expand-btn");
   const messagesEl = document.getElementById("chat-messages");
   const form = document.getElementById("chat-form") as HTMLFormElement | null;
   const input = document.getElementById("chat-input") as HTMLInputElement | null;
 
-  let cachedIndex: ChatIndex | null = null;
+  let cachedIndex: ChatIndexData | null = null;
 
-  async function loadIndex(): Promise<ChatIndex> {
+  async function loadIndex(): Promise<ChatIndexData> {
     if (cachedIndex) return cachedIndex;
     const res = await fetch("/chat-index.json");
-    cachedIndex = (await res.json()) as ChatIndex;
+    cachedIndex = (await res.json()) as ChatIndexData;
     return cachedIndex;
   }
 
@@ -244,6 +239,9 @@
     openDrawer(isClosed);
   });
   closeBtn?.addEventListener("click", () => openDrawer(false));
+  expandBtn?.addEventListener("click", () => {
+    drawer?.classList.toggle("is-wide");
+  });
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && drawer && !drawer.hidden) openDrawer(false);
   });
@@ -257,94 +255,118 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  function appendBotMessage(
-    badge: string,
-    summaryText: string,
-    bullets: string[],
-    links: Array<{ label: string; href: string; external?: boolean }>
-  ) {
+  function serializeReplyForCopy(reply: PathGuideReply): string {
+    const lines = [reply.executiveAnswer, ""];
+    for (const sec of reply.sections) {
+      lines.push(`## ${sec.heading}`);
+      for (const b of sec.bullets) lines.push(`- ${b}`);
+      lines.push("");
+    }
+    if (reply.watchout) lines.push(`Watchout: ${reply.watchout}`);
+    return lines.join("\n").trim();
+  }
+
+  function appendStructuredReply(reply: PathGuideReply) {
     if (!messagesEl) return;
     const box = document.createElement("div");
     box.className = "chat-msg is-bot";
 
+    const topRow = document.createElement("div");
+    topRow.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem;";
+
     const badgeEl = document.createElement("div");
     badgeEl.className = "mono";
-    badgeEl.style.cssText = "font-size:0.68rem; font-weight:600; color:var(--accent); margin-bottom:0.3rem;";
-    badgeEl.textContent = badge;
-    box.appendChild(badgeEl);
+    badgeEl.style.cssText = "font-size:0.67rem; font-weight:700; color:var(--accent); letter-spacing:0.04em;";
+    badgeEl.textContent = reply.badge;
 
-    const p = document.createElement("p");
-    p.style.cssText = "margin:0 0 0.45rem;";
-    p.textContent = summaryText;
-    box.appendChild(p);
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "chat-chip";
+    copyBtn.style.cssText = "font-size:0.68rem; padding:0.15rem 0.5rem;";
+    copyBtn.textContent = "Copy";
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(serializeReplyForCopy(reply));
+        copyBtn.textContent = "Copied";
+        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
+      } catch {}
+    });
 
-    if (bullets.length > 0) {
+    topRow.append(badgeEl, copyBtn);
+    box.appendChild(topRow);
+
+    const execP = document.createElement("p");
+    execP.style.cssText = "margin:0 0 0.65rem; font-weight:500; color:var(--text-primary);";
+    execP.textContent = reply.executiveAnswer;
+    box.appendChild(execP);
+
+    for (const sec of reply.sections) {
+      const secWrap = document.createElement("div");
+      secWrap.style.cssText = "margin-bottom:0.65rem; padding:0.65rem 0.75rem; border-radius:10px; background:var(--surface); border:1px solid var(--border);";
+
+      const h = document.createElement("div");
+      h.style.cssText = "font-size:0.8rem; font-weight:700; color:var(--text-primary); margin-bottom:0.35rem;";
+      h.textContent = sec.heading;
+      secWrap.appendChild(h);
+
       const ul = document.createElement("ul");
-      ul.style.cssText = "margin:0 0 0.55rem; padding-left:1.1rem; display:grid; gap:0.25rem; font-size:0.81rem; color:var(--text-secondary);";
-      for (const b of bullets.slice(0, 4)) {
+      ul.style.cssText = "margin:0; padding-left:1.05rem; display:grid; gap:0.25rem; font-size:0.8rem; color:var(--text-secondary);";
+      for (const b of sec.bullets.slice(0, 5)) {
         const li = document.createElement("li");
         li.textContent = b;
         ul.appendChild(li);
       }
-      box.appendChild(ul);
+      secWrap.appendChild(ul);
+      box.appendChild(secWrap);
     }
 
-    if (links.length > 0) {
+    if (reply.watchout) {
+      const warn = document.createElement("div");
+      warn.style.cssText =
+        "margin-bottom:0.65rem; padding:0.55rem 0.75rem; border-radius:10px; background:var(--status-verify-bg); color:var(--status-verify); font-size:0.78rem; font-weight:600; line-height:1.45;";
+      warn.textContent = `Watchout: ${reply.watchout}`;
+      box.appendChild(warn);
+    }
+
+    if (reply.links.length > 0) {
       const linkRow = document.createElement("div");
-      linkRow.style.cssText = "display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.35rem;";
-      for (const l of links.slice(0, 4)) {
+      linkRow.style.cssText = "display:flex; flex-wrap:wrap; gap:0.55rem; margin-top:0.25rem;";
+      for (const l of reply.links.slice(0, 4)) {
         const a = document.createElement("a");
-        a.href = l.href;
-        a.textContent = l.external ? `${l.label} ↗` : `${l.label} →`;
-        a.style.cssText = "font-size:0.78rem; font-weight:600;";
         if (l.external) {
+          const verifiedUrl = safeHttpUrl(l.href);
+          if (!verifiedUrl) continue;
+          a.href = verifiedUrl;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
+          a.textContent = `${l.label} ↗`;
+        } else {
+          a.href = l.href.startsWith("/") ? l.href : "/";
+          a.textContent = `${l.label} →`;
         }
+        a.style.cssText = "font-size:0.78rem; font-weight:600;";
         linkRow.appendChild(a);
       }
       box.appendChild(linkRow);
     }
 
+    if (reply.followUps.length > 0) {
+      const followRow = document.createElement("div");
+      followRow.style.cssText = "display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.65rem; padding-top:0.55rem; border-top:1px solid var(--border);";
+      for (const fq of reply.followUps.slice(0, 3)) {
+        const fbtn = document.createElement("button");
+        fbtn.type = "button";
+        fbtn.className = "chat-chip";
+        fbtn.style.cssText = "font-size:0.71rem; padding:0.2rem 0.55rem;";
+        fbtn.textContent = fq;
+        fbtn.addEventListener("click", () => { void handleQuestion(fq); });
+        followRow.appendChild(fbtn);
+      }
+      box.appendChild(followRow);
+    }
+
     messagesEl.appendChild(box);
     messagesEl.scrollTop = messagesEl.scrollHeight;
-  }
-
-  function tokenize(text: string): string[] {
-    return text
-      .toLowerCase()
-      .replace(/[^a-z0-9-]+/g, " ")
-      .split(/\s+/)
-      .filter((t) => t.length >= 2);
-  }
-
-  function scoreDoc(doc: KnowledgeDoc, query: string, tokens: string[]): number {
-    const qLower = query.toLowerCase();
-    const haystack = [doc.title, doc.ecosystem, doc.summary, ...doc.keywords, ...doc.details].join(" ").toLowerCase();
-    let score = 0;
-
-    // Strong boost for exact exam/cert code matches (e.g. AI-103, AB-100, GH-300, NCA-GENL)
-    const codeMatches = qLower.match(/\b[a-z]{2,4}-\d{2,4}[a-z]?|\b(?:nca|ncp|dbx|ccar|gail|pmle|ace)[a-z0-9-]*\b/gi) || [];
-    for (const code of codeMatches) {
-      if (doc.keywords.some((k) => k.toLowerCase() === code) || doc.title.toLowerCase().includes(code)) {
-        score += 25;
-      }
-    }
-
-    if (haystack.includes(qLower) && qLower.length > 4) score += 12;
-
-    for (const tok of tokens) {
-      if (doc.ecosystem.toLowerCase().includes(tok)) score += 6;
-      if (doc.title.toLowerCase().includes(tok)) score += 5;
-      if (doc.keywords.some((k) => k.toLowerCase().includes(tok))) score += 4;
-      else if (haystack.includes(tok)) score += 1.5;
-    }
-
-    if (doc.kind === "track") score += 1.5;
-    if (doc.kind === "certification" && (qLower.includes("cert") || qLower.includes("exam") || codeMatches.length > 0)) {
-      score += 3;
-    }
-    return score;
   }
 
   async function queryEdgeFallback(question: string): Promise<{ answer: string; sources: Array<{ label: string; href: string }> } | null> {
@@ -352,7 +374,7 @@
     if (!supabase) return null;
     try {
       const { data, error } = await supabase.functions.invoke("learner-chat", {
-        body: { question }
+        body: { question: question.slice(0, 300) }
       });
       if (error || !data || !data.answer) return null;
       return data as { answer: string; sources: Array<{ label: string; href: string }> };
@@ -363,100 +385,72 @@
 
   async function handleQuestion(question: string) {
     appendUserMessage(question);
-    const qLower = question.toLowerCase();
-
-    // 1. Check learner database / local state first for personal progress questions
-    if (/\b(my progress|my stats|my certs|how am i doing|what's next|whats next|completed|weekly pace)\b/i.test(qLower)) {
-      const completed = getLocalCompletedIds();
-      const pace = getLocalWeeklyHours();
-      const certs = getLocalCertMap();
-      const certEntries = Object.entries(certs);
-      const supabase = getSupabaseClient();
-      let syncNote = "Saved locally in your browser.";
-      if (supabase) {
-        const { data } = await supabase.auth.getUser();
-        if (data?.user) {
-          syncNote = `Synced to your account (${data.user.email || "authenticated"}).`;
-        }
-      }
-
-      appendBotMessage(
-        "SOURCE: YOUR LEARNER DATABASE & LOCAL PROGRESS",
-        `You have completed ${completed.length} module(s) with a study pace of ${pace}h/week. ${syncNote}`,
-        [
-          certEntries.length > 0
-            ? `Tracked certifications: ${certEntries.map(([c, st]) => `${c} (${st})`).join(", ")}`
-            : "No certification statuses logged yet — track them on the Certification Radar.",
-          "Need help on a specific module or blocker? Submit a mentor help request from your Dashboard."
-        ],
-        [
-          { label: "Open Dashboard", href: "/dashboard" },
-          { label: "Certification Radar", href: "/certifications" }
-        ]
-      );
-      trackSiteEvent("chat_query", { path: window.location.pathname, meta: { query: question, source_tier: "personal_db" } });
-      return;
-    }
-
-    // 2. Search internal site knowledge index (/chat-index.json)
     const idx = await loadIndex();
-    const tokens = tokenize(question);
-    const ranked = idx.docs
-      .map((doc) => ({ doc, score: scoreDoc(doc, question, tokens) }))
-      .filter((item) => item.score >= 5)
-      .sort((a, b) => b.score - a.score);
 
-    if (ranked.length > 0) {
-      const top = ranked[0].doc;
-      const related = ranked.slice(1, 3).map((r) => `${r.doc.title} (${r.doc.ecosystem})`);
-      const links: Array<{ label: string; href: string; external?: boolean }> = [
-        { label: `Open in ${top.ecosystem}`, href: top.url }
-      ];
-      if (top.officialUrl) {
-        links.push({ label: "Official Vendor Source", href: top.officialUrl, external: true });
-      }
-      if (ranked[1] && ranked[1].doc.url !== top.url) {
-        links.push({ label: `Related: ${ranked[1].doc.ecosystem}`, href: ranked[1].doc.url });
-      }
+    // 1. Run Claude-style Multi-Document & Personal Telemetry Synthesis Engine
+    const reply = synthesizePathGuideReply(question, idx, {
+      completedIds: getLocalCompletedIds(),
+      weeklyHours: getLocalWeeklyHours(),
+      certMap: getLocalCertMap()
+    });
 
-      appendBotMessage(
-        `SOURCE: INTERNAL ${top.kind.toUpperCase()} INDEX`,
-        `${top.title} — ${top.summary}`,
-        [...top.details, ...(related.length ? [`Also relevant: ${related.join(" · ")}`] : [])],
-        links
-      );
-      trackSiteEvent("chat_query", { path: window.location.pathname, meta: { query: question, source_tier: "internal", doc_id: top.id } });
+    if (reply) {
+      appendStructuredReply(reply);
+      trackSiteEvent("chat_query", {
+        path: window.location.pathname,
+        meta: { query: question.slice(0, 120), source_tier: reply.sourceTier, doc_id: reply.primaryDocId || "" }
+      });
       return;
     }
 
-    // 3. Optional Supabase Edge Function grounded fallback (if deployed)
+    // 2. Optional Supabase Edge Function grounded fallback (if deployed)
     const edgeReply = await queryEdgeFallback(question);
     if (edgeReply) {
-      appendBotMessage(
-        "SOURCE: GROUNDED BACKEND + OFFICIAL PORTALS",
-        edgeReply.answer,
-        [],
-        (edgeReply.sources || []).map((s) => ({ label: s.label, href: s.href, external: /^https?:/.test(s.href) }))
-      );
+      appendStructuredReply({
+        sourceTier: "official_fallback",
+        badge: "PATHGUIDE ARCHITECT · OFFICIAL VENDOR GROUNDING",
+        executiveAnswer: edgeReply.answer,
+        sections: [
+          {
+            heading: "Authoritative Verification Portals",
+            bullets: (edgeReply.sources || []).map((s) => s.label)
+          }
+        ],
+        followUps: ["Compare Microsoft vs Anthropic FDE", "What is my current learning progress?"],
+        links: [
+          ...(edgeReply.sources || []).map((s) => ({ label: s.label, href: s.href, external: /^https?:/.test(s.href) })),
+          { label: "Ask a Mentor on Dashboard", href: "/dashboard" }
+        ]
+      });
       return;
     }
 
-    // 4. Authentic official vendor portals fallback (no unverified claims)
-    const matchedVendors = idx.officialSources.filter((src) =>
-      src.keywords.some((kw) => qLower.includes(kw))
-    );
+    // 3. Built-in Official Vendor Portals fallback
+    const qLower = question.toLowerCase();
+    const matchedVendors = idx.officialSources.filter((src) => src.keywords.some((kw) => qLower.includes(kw)));
     const portals = matchedVendors.length > 0 ? matchedVendors : idx.officialSources.slice(0, 4);
 
-    appendBotMessage(
-      "SOURCE: OFFICIAL VENDOR PORTALS (NOT IN INTERNAL INDEX)",
-      "I could not find an exact match inside FDE Pathfinder's internal curriculum or saved database. Check these official vendor portals directly for authoritative details, or submit a mentor help request on your Dashboard:",
-      portals.map((p) => `${p.ecosystem}: ${p.portalName}`),
-      [
-        ...portals.slice(0, 2).map((p) => ({ label: p.portalName, href: p.certUrl, external: true })),
+    appendStructuredReply({
+      sourceTier: "official_fallback",
+      badge: "PATHGUIDE ARCHITECT · OFFICIAL VENDOR PORTALS",
+      executiveAnswer:
+        "I did not find an exact entry inside FDE Pathfinder's curated curriculum for that topic. Rather than guessing, verify authoritative specs directly on these official vendor portals or escalate to a mentor:",
+      sections: [
+        {
+          heading: "Authoritative Portals",
+          bullets: portals.map((p) => `${p.ecosystem}: ${p.portalName}`)
+        }
+      ],
+      followUps: ["Show all FDE learning paths", "How do FDEs scope a 2-week POC?"],
+      links: [
+        ...portals.slice(0, 3).map((p) => ({ label: p.portalName, href: p.certUrl, external: true })),
         { label: "Ask a Mentor on Dashboard", href: "/dashboard" }
       ]
-    );
-    trackSiteEvent("chat_query", { path: window.location.pathname, meta: { query: question, source_tier: "official_fallback" } });
+    });
+    trackSiteEvent("chat_query", {
+      path: window.location.pathname,
+      meta: { query: question.slice(0, 120), source_tier: "official_fallback" }
+    });
   }
 
   form?.addEventListener("submit", async (ev) => {

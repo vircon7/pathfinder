@@ -441,9 +441,11 @@ const trackMeta = tracks.map((t) => ({
     }
   </style>
 
-  <script define:vars={{ trackMeta }}>
-    window.__FDE_ADMIN_TRACKS__ = trackMeta;
-  </script>
+  <script
+    type="application/json"
+    id="admin-track-meta-json"
+    set:html={JSON.stringify(trackMeta).replace(/</g, "\\u003c")}
+  />
   <script>
     import {
       fetchAdminSnapshot,
@@ -454,11 +456,13 @@ const trackMeta = tracks.map((t) => ({
       updateMilestoneStatusAdmin,
       type AdminDashboardSnapshot
     } from "../lib/supabaseClient";
+    import { safeCsvCell, safeHttpUrl } from "../lib/safeUrl";
 
-    const trackList =
-      (window as unknown as {
-        __FDE_ADMIN_TRACKS__?: Array<{ id: string; domain: string; ecosystem: string; title: string; moduleCount: number }>;
-      }).__FDE_ADMIN_TRACKS__ || [];
+    let trackList: Array<{ id: string; domain: string; ecosystem: string; title: string; moduleCount: number }> = [];
+    try {
+      const raw = document.getElementById("admin-track-meta-json")?.textContent;
+      if (raw) trackList = JSON.parse(raw);
+    } catch {}
     const trackMap = new Map(trackList.map((t) => [t.id, t]));
 
     const supabase = getSupabaseClient();
@@ -501,12 +505,49 @@ const trackMeta = tracks.map((t) => ({
       if (el) el.textContent = val;
     }
 
-    async function doSignOut() {
+    let idleTimerId: number | null = null;
+    const ADMIN_IDLE_MS = 15 * 60 * 1000;
+
+    function clearSensitiveDom() {
+      for (const id of [
+        "exec-narrative-list",
+        "exec-trend-chart",
+        "exec-funnel-bars",
+        "admin-track-tbody",
+        "admin-top-pages",
+        "admin-certs-list",
+        "admin-chat-tbody",
+        "admin-help-list",
+        "admin-projects-list",
+        "admin-providers-list",
+        "admin-audit-tbody",
+        "admin-roster-tbody"
+      ]) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = "";
+      }
+      if (totpQrImg) totpQrImg.removeAttribute("src");
+      if (totpSecretEl) totpSecretEl.textContent = "";
+    }
+
+    function resetIdleTimer() {
+      if (idleTimerId !== null) window.clearTimeout(idleTimerId);
+      if (workspace && !workspace.hidden) {
+        idleTimerId = window.setTimeout(() => {
+          void doSignOut("Session locked after 15 minutes of inactivity.");
+        }, ADMIN_IDLE_MS);
+      }
+    }
+
+    async function doSignOut(reason?: string) {
+      if (idleTimerId !== null) window.clearTimeout(idleTimerId);
+      clearSensitiveDom();
       if (!supabase) return;
       await supabase.auth.signOut();
       enrolledFactorId = null;
       challengeFactorId = null;
       currentSnapshot = null;
+      if (reason && signinMsg) signinMsg.textContent = reason;
       await evaluateAdminGate();
     }
 
@@ -589,6 +630,7 @@ const trackMeta = tracks.map((t) => ({
         navMfaBadge.className = "status-badge is-active";
       }
       showOnly("workspace");
+      resetIdleTimer();
       await loadSnapshot();
     }
 
@@ -689,37 +731,77 @@ const trackMeta = tracks.map((t) => ({
     function renderTrendChart(days: AdminDashboardSnapshot["daily_trend"]) {
       const box = document.getElementById("exec-trend-chart");
       if (!box) return;
-      const peakDay = days.reduce((best, cur) => (cur.views + cur.completions > best.views + best.completions ? cur : best), days[0] || { day: "—", views: 0, completions: 0, signups: 0 });
+      const peakDay = days.reduce(
+        (best, cur) => (cur.views + cur.completions > best.views + best.completions ? cur : best),
+        days[0] || { day: "—", views: 0, completions: 0, signups: 0 }
+      );
       setText("exec-peak-day", `Peak: ${peakDay.day.slice(5)} (${peakDay.views} views)`);
 
       const maxVal = Math.max(1, ...days.map((d) => Math.max(d.views, d.completions * 3, d.signups * 3)));
       const w = 640;
       const h = 170;
       const barW = Math.floor((w - 24) / Math.max(1, days.length));
+      const ns = "http://www.w3.org/2000/svg";
 
-      const bars = days
-        .map((d, idx) => {
-          const x = 12 + idx * barW;
-          const vH = Math.round((d.views / maxVal) * 115);
-          const cH = Math.round(((d.completions * 3) / maxVal) * 115);
-          return `
-            <rect x="${x + 2}" y="${132 - vH}" width="${Math.max(5, barW - 10)}" height="${vH}" rx="4" fill="var(--border-strong)"></rect>
-            <rect x="${x + 5}" y="${132 - cH}" width="${Math.max(4, barW - 16)}" height="${cH}" rx="4" fill="var(--accent)"></rect>
-            <text x="${x + barW / 2 - 2}" y="152" text-anchor="middle" font-size="9" fill="var(--text-muted)">${d.day.slice(5)}</text>
-          `;
-        })
-        .join("");
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("style", "width:100%; height:auto; display:block;");
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", "14-day views and completions trend");
 
-      box.innerHTML = `
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="14-day views and completions trend">
-          <line x1="12" y1="132" x2="${w - 12}" y2="132" stroke="var(--border)" stroke-width="1" />
-          ${bars}
-        </svg>
-        <div class="mono" style="display:flex; flex-wrap:wrap; gap:1rem; font-size:0.72rem; color:var(--text-muted); margin-top:0.35rem;">
-          <span>■ Gray: Page Views</span>
-          <span style="color:var(--accent);">■ Blue: Module Completions (3x scale)</span>
-        </div>
-      `;
+      const axis = document.createElementNS(ns, "line");
+      axis.setAttribute("x1", "12");
+      axis.setAttribute("y1", "132");
+      axis.setAttribute("x2", String(w - 12));
+      axis.setAttribute("y2", "132");
+      axis.setAttribute("stroke", "var(--border)");
+      axis.setAttribute("stroke-width", "1");
+      svg.appendChild(axis);
+
+      days.forEach((d, idx) => {
+        const x = 12 + idx * barW;
+        const vH = Math.round((d.views / maxVal) * 115);
+        const cH = Math.round(((d.completions * 3) / maxVal) * 115);
+
+        const rView = document.createElementNS(ns, "rect");
+        rView.setAttribute("x", String(x + 2));
+        rView.setAttribute("y", String(132 - vH));
+        rView.setAttribute("width", String(Math.max(5, barW - 10)));
+        rView.setAttribute("height", String(vH));
+        rView.setAttribute("rx", "4");
+        rView.setAttribute("fill", "var(--border-strong)");
+
+        const rComp = document.createElementNS(ns, "rect");
+        rComp.setAttribute("x", String(x + 5));
+        rComp.setAttribute("y", String(132 - cH));
+        rComp.setAttribute("width", String(Math.max(4, barW - 16)));
+        rComp.setAttribute("height", String(cH));
+        rComp.setAttribute("rx", "4");
+        rComp.setAttribute("fill", "var(--accent)");
+
+        const txt = document.createElementNS(ns, "text");
+        txt.setAttribute("x", String(x + barW / 2 - 2));
+        txt.setAttribute("y", "152");
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "9");
+        txt.setAttribute("fill", "var(--text-muted)");
+        txt.textContent = d.day.slice(5);
+
+        svg.append(rView, rComp, txt);
+      });
+
+      const legend = document.createElement("div");
+      legend.className = "mono";
+      legend.style.cssText = "display:flex; flex-wrap:wrap; gap:1rem; font-size:0.72rem; color:var(--text-muted); margin-top:0.35rem;";
+      const leg1 = document.createElement("span");
+      leg1.textContent = "■ Gray: Page Views";
+      const leg2 = document.createElement("span");
+      leg2.style.color = "var(--accent)";
+      leg2.textContent = "■ Blue: Module Completions (3x scale)";
+      legend.append(leg1, leg2);
+
+      box.textContent = "";
+      box.append(svg, legend);
     }
 
     function renderFunnel(snap: AdminDashboardSnapshot) {
@@ -735,19 +817,26 @@ const trackMeta = tracks.map((t) => ({
         { label: "Certifications Passed", val: s.certs_passed_total }
       ];
       const topVal = Math.max(1, ...steps.map((st) => st.val));
-      box.innerHTML = "";
+      box.textContent = "";
       for (const st of steps) {
         const pct = Math.round((st.val / topVal) * 100);
         const row = document.createElement("div");
-        row.innerHTML = `
-          <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.2rem;">
-            <span>${st.label}</span>
-            <strong class="mono">${st.val} (${pct}%)</strong>
-          </div>
-          <div style="height:8px; border-radius:999px; background:var(--bg-secondary); overflow:hidden;">
-            <div style="height:100%; width:${pct}%; background:var(--accent);"></div>
-          </div>
-        `;
+        const top = document.createElement("div");
+        top.style.cssText = "display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.2rem;";
+        const lbl = document.createElement("span");
+        lbl.textContent = st.label;
+        const val = document.createElement("strong");
+        val.className = "mono";
+        val.textContent = `${st.val} (${pct}%)`;
+        top.append(lbl, val);
+
+        const track = document.createElement("div");
+        track.style.cssText = "height:8px; border-radius:999px; background:var(--bg-secondary); overflow:hidden;";
+        const fill = document.createElement("div");
+        fill.style.cssText = `height:100%; width:${pct}%; background:var(--accent);`;
+        track.appendChild(fill);
+
+        row.append(top, track);
         box.appendChild(row);
       }
     }
@@ -755,7 +844,7 @@ const trackMeta = tracks.map((t) => ({
     function renderTracks(snap: AdminDashboardSnapshot) {
       const tbody = document.getElementById("admin-track-tbody");
       if (!tbody) return;
-      tbody.innerHTML = "";
+      tbody.textContent = "";
       let fdeLearners = 0;
       let qLearners = 0;
 
@@ -768,20 +857,47 @@ const trackMeta = tracks.map((t) => ({
         const depthPct = meta?.moduleCount ? Math.min(100, Math.round((Number(avg) / meta.moduleCount) * 100)) : 0;
 
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><span class="meta-chip">${meta ? meta.domain.toUpperCase() : "OTHER"}</span></td>
-          <td style="font-weight:600; color:var(--text-primary);">${meta ? meta.ecosystem : t.track_id}</td>
-          <td class="mono">${t.learners}</td>
-          <td class="mono">${t.completed_modules}</td>
-          <td style="min-width:110px;">
-            <div class="mono" style="font-size:0.74rem;">${avg} (${depthPct}%)</div>
-            <div style="height:5px; border-radius:999px; background:var(--bg-secondary); overflow:hidden; margin-top:0.2rem;">
-              <div style="height:100%; width:${depthPct}%; background:var(--accent);"></div>
-            </div>
-          </td>
-          <td class="mono">${t.projects}</td>
-          <td class="mono">${t.open_help}</td>
-        `;
+
+        const tdDom = document.createElement("td");
+        const domChip = document.createElement("span");
+        domChip.className = "meta-chip";
+        domChip.textContent = meta ? meta.domain.toUpperCase() : "OTHER";
+        tdDom.appendChild(domChip);
+
+        const tdEco = document.createElement("td");
+        tdEco.style.cssText = "font-weight:600; color:var(--text-primary);";
+        tdEco.textContent = meta ? meta.ecosystem : t.track_id;
+
+        const tdLearners = document.createElement("td");
+        tdLearners.className = "mono";
+        tdLearners.textContent = String(t.learners);
+
+        const tdComp = document.createElement("td");
+        tdComp.className = "mono";
+        tdComp.textContent = String(t.completed_modules);
+
+        const tdDepth = document.createElement("td");
+        tdDepth.style.minWidth = "110px";
+        const depthLbl = document.createElement("div");
+        depthLbl.className = "mono";
+        depthLbl.style.fontSize = "0.74rem";
+        depthLbl.textContent = `${avg} (${depthPct}%)`;
+        const barWrap = document.createElement("div");
+        barWrap.style.cssText = "height:5px; border-radius:999px; background:var(--bg-secondary); overflow:hidden; margin-top:0.2rem;";
+        const barFill = document.createElement("div");
+        barFill.style.cssText = `height:100%; width:${depthPct}%; background:var(--accent);`;
+        barWrap.appendChild(barFill);
+        tdDepth.append(depthLbl, barWrap);
+
+        const tdProj = document.createElement("td");
+        tdProj.className = "mono";
+        tdProj.textContent = String(t.projects);
+
+        const tdHelp = document.createElement("td");
+        tdHelp.className = "mono";
+        tdHelp.textContent = String(t.open_help);
+
+        tr.append(tdDom, tdEco, tdLearners, tdComp, tdDepth, tdProj, tdHelp);
         tbody.appendChild(tr);
       }
       setText("domain-split-badge", `FDE: ${fdeLearners} · Quantum: ${qLearners}`);
@@ -790,9 +906,13 @@ const trackMeta = tracks.map((t) => ({
     function renderTopPages(pages: AdminDashboardSnapshot["top_pages"]) {
       const box = document.getElementById("admin-top-pages");
       if (!box) return;
-      box.innerHTML = "";
+      box.textContent = "";
       if (pages.length === 0) {
-        box.innerHTML = `<span class="mono" style="font-size:0.78rem; color:var(--text-muted);">No page telemetry recorded yet.</span>`;
+        const empty = document.createElement("span");
+        empty.className = "mono";
+        empty.style.cssText = "font-size:0.78rem; color:var(--text-muted);";
+        empty.textContent = "No page telemetry recorded yet.";
+        box.appendChild(empty);
         return;
       }
       const maxViews = Math.max(1, ...pages.map((p) => p.views));
@@ -811,7 +931,9 @@ const trackMeta = tracks.map((t) => ({
         top.append(pathEl, cntEl);
         const bar = document.createElement("div");
         bar.style.cssText = "height:4px; border-radius:999px; background:var(--border); margin-top:0.3rem; overflow:hidden;";
-        bar.innerHTML = `<div style="height:100%; width:${pct}%; background:var(--accent);"></div>`;
+        const fill = document.createElement("div");
+        fill.style.cssText = `height:100%; width:${pct}%; background:var(--accent);`;
+        bar.appendChild(fill);
         row.append(top, bar);
         box.appendChild(row);
       }
@@ -820,9 +942,13 @@ const trackMeta = tracks.map((t) => ({
     function renderCertPipeline(certs: AdminDashboardSnapshot["cert_pipeline"]) {
       const box = document.getElementById("admin-certs-list");
       if (!box) return;
-      box.innerHTML = "";
+      box.textContent = "";
       if (certs.length === 0) {
-        box.innerHTML = `<span class="mono" style="font-size:0.78rem; color:var(--text-muted);">No certification statuses logged yet.</span>`;
+        const empty = document.createElement("span");
+        empty.className = "mono";
+        empty.style.cssText = "font-size:0.78rem; color:var(--text-muted);";
+        empty.textContent = "No certification statuses logged yet.";
+        box.appendChild(empty);
         return;
       }
       for (const c of certs) {
@@ -843,9 +969,15 @@ const trackMeta = tracks.map((t) => ({
     function renderChatInsights(items: AdminDashboardSnapshot["chat_insights"]) {
       const tbody = document.getElementById("admin-chat-tbody");
       if (!tbody) return;
-      tbody.innerHTML = "";
+      tbody.textContent = "";
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="mono">No PathGuide AI queries recorded in this window yet.</td></tr>`;
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.className = "mono";
+        td.textContent = "No PathGuide AI queries recorded in this window yet.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
       for (const item of items) {
@@ -853,8 +985,10 @@ const trackMeta = tracks.map((t) => ({
         const tdQ = document.createElement("td");
         tdQ.textContent = item.query;
         const tdTier = document.createElement("td");
-        tdTier.innerHTML = `<span class="status-badge ${item.source_tier === "official_fallback" ? "is-verify" : "is-active"}"></span>`;
-        (tdTier.querySelector("span") as HTMLElement).textContent = item.source_tier;
+        const tierBadge = document.createElement("span");
+        tierBadge.className = `status-badge ${item.source_tier === "official_fallback" ? "is-verify" : "is-active"}`;
+        tierBadge.textContent = item.source_tier;
+        tdTier.appendChild(tierBadge);
         const tdHits = document.createElement("td");
         tdHits.className = "mono";
         tdHits.textContent = String(item.hits);
@@ -869,21 +1003,29 @@ const trackMeta = tracks.map((t) => ({
     function renderProviders(list: AdminDashboardSnapshot["provider_breakdown"]) {
       const box = document.getElementById("admin-providers-list");
       if (!box) return;
-      box.innerHTML = "";
+      box.textContent = "";
       const total = Math.max(1, list.reduce((acc, p) => acc + p.count, 0));
       for (const p of list) {
         const pct = Math.round((p.count / total) * 100);
         const row = document.createElement("div");
         row.style.cssText = "padding:0.5rem 0.7rem; border-radius:8px; background:var(--bg-secondary); font-size:0.83rem;";
-        row.innerHTML = `
-          <div style="display:flex; justify-content:space-between;">
-            <span class="mono">${p.provider}</span>
-            <strong class="mono">${p.count} (${pct}%)</strong>
-          </div>
-          <div style="height:4px; border-radius:999px; background:var(--border); margin-top:0.3rem; overflow:hidden;">
-            <div style="height:100%; width:${pct}%; background:var(--accent);"></div>
-          </div>
-        `;
+        const top = document.createElement("div");
+        top.style.cssText = "display:flex; justify-content:space-between;";
+        const pName = document.createElement("span");
+        pName.className = "mono";
+        pName.textContent = p.provider;
+        const pCount = document.createElement("strong");
+        pCount.className = "mono";
+        pCount.textContent = `${p.count} (${pct}%)`;
+        top.append(pName, pCount);
+
+        const barWrap = document.createElement("div");
+        barWrap.style.cssText = "height:4px; border-radius:999px; background:var(--border); margin-top:0.3rem; overflow:hidden;";
+        const barFill = document.createElement("div");
+        barFill.style.cssText = `height:100%; width:${pct}%; background:var(--accent);`;
+        barWrap.appendChild(barFill);
+
+        row.append(top, barWrap);
         box.appendChild(row);
       }
     }
@@ -917,7 +1059,10 @@ const trackMeta = tracks.map((t) => ({
       const list = currentSnapshot.help_requests.filter((h) => filter === "all" || h.status === filter);
       container.innerHTML = "";
       if (list.length === 0) {
-        container.innerHTML = `<p style="margin:0; font-size:0.86rem; color:var(--text-muted);">No help requests match this filter.</p>`;
+        const p = document.createElement("p");
+        p.style.cssText = "margin:0; font-size:0.86rem; color:var(--text-muted);";
+        p.textContent = "No help requests match this filter.";
+        container.appendChild(p);
         return;
       }
       for (const h of list) {
@@ -983,7 +1128,10 @@ const trackMeta = tracks.map((t) => ({
       if (!container || !currentSnapshot) return;
       container.innerHTML = "";
       if (currentSnapshot.milestones.length === 0) {
-        container.innerHTML = `<p style="margin:0; font-size:0.86rem; color:var(--text-muted);">No capstone milestones submitted yet.</p>`;
+        const p = document.createElement("p");
+        p.style.cssText = "margin:0; font-size:0.86rem; color:var(--text-muted);";
+        p.textContent = "No capstone milestones submitted yet.";
+        container.appendChild(p);
         return;
       }
       for (const m of currentSnapshot.milestones) {
@@ -998,17 +1146,19 @@ const trackMeta = tracks.map((t) => ({
         notes.textContent = `${trackMap.get(m.track_id)?.ecosystem || m.track_id}${m.notes ? ` · ${m.notes}` : ""}`;
         const links = document.createElement("div");
         links.style.cssText = "display:flex; gap:0.75rem; margin-top:0.3rem; font-size:0.82rem; font-weight:600;";
-        if (m.project_url) {
+        const safeRepo = safeHttpUrl(m.project_url);
+        if (safeRepo) {
           const a = document.createElement("a");
-          a.href = m.project_url;
+          a.href = safeRepo;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
           a.textContent = "Repository ↗";
           links.appendChild(a);
         }
-        if (m.demo_url) {
+        const safeDemo = safeHttpUrl(m.demo_url);
+        if (safeDemo) {
           const d = document.createElement("a");
-          d.href = m.demo_url;
+          d.href = safeDemo;
           d.target = "_blank";
           d.rel = "noopener noreferrer";
           d.textContent = "Demo ↗";
@@ -1052,17 +1202,24 @@ const trackMeta = tracks.map((t) => ({
         return true;
       });
 
-      tbody.innerHTML = "";
+      tbody.textContent = "";
       for (const l of rows) {
         const tr = document.createElement("tr");
         const tdLearner = document.createElement("td");
-        tdLearner.innerHTML = `<strong style="color:var(--text-primary); display:block;"></strong><span class="mono" style="font-size:0.72rem; color:var(--text-muted);"></span>`;
-        (tdLearner.querySelector("strong") as HTMLElement).textContent = l.display_name;
-        (tdLearner.querySelector("span") as HTMLElement).textContent = l.email || l.user_id;
+        const nameStrong = document.createElement("strong");
+        nameStrong.style.cssText = "color:var(--text-primary); display:block;";
+        nameStrong.textContent = l.display_name;
+        const emailSpan = document.createElement("span");
+        emailSpan.className = "mono";
+        emailSpan.style.cssText = "font-size:0.72rem; color:var(--text-muted);";
+        emailSpan.textContent = l.email || l.user_id;
+        tdLearner.append(nameStrong, emailSpan);
 
         const tdProv = document.createElement("td");
-        tdProv.innerHTML = `<span class="meta-chip"></span>`;
-        (tdProv.querySelector("span") as HTMLElement).textContent = l.auth_provider;
+        const provChip = document.createElement("span");
+        provChip.className = "meta-chip";
+        provChip.textContent = l.auth_provider;
+        tdProv.appendChild(provChip);
 
         const tdTrack = document.createElement("td");
         tdTrack.textContent = l.selected_track_id ? (trackMap.get(l.selected_track_id)?.ecosystem || l.selected_track_id) : "Unassigned";
@@ -1080,9 +1237,10 @@ const trackMeta = tracks.map((t) => ({
         tdCerts.textContent = String(l.certs_passed);
 
         const tdCap = document.createElement("td");
-        if (l.capstone_repo_url) {
+        const safeCap = safeHttpUrl(l.capstone_repo_url);
+        if (safeCap) {
           const a = document.createElement("a");
-          a.href = l.capstone_repo_url;
+          a.href = safeCap;
           a.target = "_blank";
           a.rel = "noopener noreferrer";
           a.textContent = `${l.capstone_status} ↗`;
@@ -1194,8 +1352,11 @@ const trackMeta = tracks.map((t) => ({
       });
     });
 
-    navSignoutBtn?.addEventListener("click", doSignOut);
-    document.getElementById("denied-signout-btn")?.addEventListener("click", doSignOut);
+    navSignoutBtn?.addEventListener("click", () => void doSignOut());
+    document.getElementById("denied-signout-btn")?.addEventListener("click", () => void doSignOut());
+    ["click", "keydown", "mousemove", "scroll"].forEach((evt) => {
+      document.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
     windowSelect?.addEventListener("change", loadSnapshot);
     document.getElementById("admin-refresh-btn")?.addEventListener("click", loadSnapshot);
     document.getElementById("admin-print-btn")?.addEventListener("click", () => window.print());
@@ -1250,7 +1411,7 @@ const trackMeta = tracks.map((t) => ({
             l.open_help,
             l.last_seen_at
           ]
-            .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+            .map((v) => safeCsvCell(v))
             .join(",")
         )
       ];

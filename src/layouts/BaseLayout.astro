@@ -34,22 +34,13 @@ const navLinks = [
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script is:inline>
-      (() => {
-        const saved = localStorage.getItem("fde_pathfinder_theme_v1") || "system";
-        if (saved === "light" || saved === "dark") {
-          document.documentElement.setAttribute("data-theme", saved);
-        } else {
-          document.documentElement.removeAttribute("data-theme");
-        }
-      })();
-    </script>
+    <script is:inline src="/theme-init.js"></script>
     <style is:global>
       :root {
-        --bg-primary: #ffffff;
+        --bg-primary: #fbfbfd;
         --bg-secondary: #f5f5f7;
         --surface: #ffffff;
-        --surface-muted: #f9fafb;
+        --surface-muted: #f2f2f7;
         --text-primary: #1d1d1f;
         --text-secondary: #424245;
         --text-muted: #6e6e73;
@@ -57,10 +48,10 @@ const navLinks = [
         --border-strong: rgba(0, 0, 0, 0.16);
         --accent: #0071e3;
         --accent-hover: #0062c4;
-        --accent-soft: rgba(0, 113, 227, 0.09);
-        --nav-bg: rgba(255, 255, 255, 0.8);
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-        --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, 0.12);
+        --accent-soft: rgba(0, 113, 227, 0.1);
+        --nav-bg: rgba(251, 251, 253, 0.78);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px -6px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 18px 40px -16px rgba(0, 0, 0, 0.14);
         --status-active: #047857;
         --status-active-bg: rgba(16, 185, 129, 0.12);
         --status-verify: #b45309;
@@ -69,8 +60,8 @@ const navLinks = [
         --status-retired-bg: rgba(239, 68, 68, 0.12);
         --status-beta: #0369a1;
         --status-beta-bg: rgba(14, 165, 233, 0.12);
-        --radius-card: 18px;
-        --radius-item: 12px;
+        --radius-card: 22px;
+        --radius-item: 14px;
         --card: var(--surface);
         --surface-2: var(--bg-secondary);
         --muted: var(--text-muted);
@@ -134,10 +125,10 @@ const navLinks = [
       }
 
       :root[data-theme="light"] {
-        --bg-primary: #ffffff;
+        --bg-primary: #fbfbfd;
         --bg-secondary: #f5f5f7;
         --surface: #ffffff;
-        --surface-muted: #f9fafb;
+        --surface-muted: #f2f2f7;
         --text-primary: #1d1d1f;
         --text-secondary: #424245;
         --text-muted: #6e6e73;
@@ -145,10 +136,10 @@ const navLinks = [
         --border-strong: rgba(0, 0, 0, 0.16);
         --accent: #0071e3;
         --accent-hover: #0062c4;
-        --accent-soft: rgba(0, 113, 227, 0.09);
-        --nav-bg: rgba(255, 255, 255, 0.8);
-        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03);
-        --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, 0.12);
+        --accent-soft: rgba(0, 113, 227, 0.1);
+        --nav-bg: rgba(251, 251, 253, 0.78);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px -6px rgba(0, 0, 0, 0.05);
+        --shadow-md: 0 18px 40px -16px rgba(0, 0, 0, 0.14);
         --status-active: #047857;
         --status-active-bg: rgba(16, 185, 129, 0.12);
         --status-verify: #b45309;
@@ -444,14 +435,118 @@ const navLinks = [
       .status-badge.is-beta { color: var(--status-beta); background: var(--status-beta-bg); }
 
       .learn-callout {
-        padding: 0.95rem 1.15rem;
+        padding: 1rem 1.2rem;
         border-radius: var(--radius-item);
         background: var(--bg-secondary);
         border: 1px solid var(--border);
-        border-left: 3px solid var(--accent);
+        border-left: 3.5px solid var(--accent);
         font-size: 0.9rem;
         color: var(--text-secondary);
-        line-height: 1.55;
+        line-height: 1.58;
+      }
+      .ms-callout {
+        padding: 1.05rem 1.25rem;
+        border-radius: var(--radius-item);
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--accent);
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+      .ms-callout.is-important { border-left-color: #7c3aed; }
+      .ms-callout.is-warning { border-left-color: var(--status-verify); }
+      .ms-callout.is-tip { border-left-color: var(--status-active); }
+      .ms-callout-head {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--accent);
+        margin-bottom: 0.38rem;
+      }
+      .ms-callout.is-important .ms-callout-head { color: #7c3aed; }
+      .ms-callout.is-warning .ms-callout-head { color: var(--status-verify); }
+      .ms-callout.is-tip .ms-callout-head { color: var(--status-active); }
+
+      .ms-breadcrumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        margin-bottom: 1.1rem;
+      }
+      .ms-breadcrumb a { color: var(--text-secondary); font-weight: 500; }
+      .ms-breadcrumb a:hover { color: var(--accent); }
+
+      .ms-meta-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+        gap: 0.85rem 1.1rem;
+        padding: 1rem 1.25rem;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        margin-top: 1.4rem;
+      }
+      .ms-meta-cell { min-width: 0; }
+      .ms-meta-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
+      }
+      .ms-meta-val {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        line-height: 1.35;
+      }
+
+      .apple-gradient-text {
+        background: linear-gradient(135deg, var(--accent) 0%, #5e5ce6 52%, #0071e3 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .apple-segmented {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        padding: 0.35rem;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .hero-ambient {
+        background:
+          radial-gradient(900px 420px at 50% -80px, rgba(0, 113, 227, 0.11), transparent 68%),
+          var(--bg-primary);
+      }
+      :root[data-theme="dark"] .hero-ambient {
+        background:
+          radial-gradient(900px 420px at 50% -80px, rgba(41, 151, 255, 0.16), transparent 68%),
+          var(--bg-primary);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .hero-ambient {
+          background:
+            radial-gradient(900px 420px at 50% -80px, rgba(41, 151, 255, 0.16), transparent 68%),
+            var(--bg-primary);
+        }
       }
 
       .learn-table-wrap {
@@ -692,33 +787,11 @@ const navLinks = [
     <LearnerChatWidget />
 
     <script>
+      import { initThemeToggle } from "../lib/theme";
       import { trackSiteEvent } from "../lib/supabaseClient";
+
+      initThemeToggle();
       trackSiteEvent("page_view", { path: window.location.pathname });
-    </script>
-
-    <script>
-      const modes = ["system", "light", "dark"];
-      const btn = document.getElementById("theme-toggle");
-
-      function setMode(mode: string) {
-        if (mode === "light" || mode === "dark") {
-          document.documentElement.setAttribute("data-theme", mode);
-        } else {
-          document.documentElement.removeAttribute("data-theme");
-        }
-        localStorage.setItem("fde_pathfinder_theme_v1", mode);
-        const label = mode[0].toUpperCase() + mode.slice(1);
-        if (btn) btn.textContent = `Theme: ${label}`;
-      }
-
-      const initial = localStorage.getItem("fde_pathfinder_theme_v1") || "system";
-      setMode(initial);
-
-      btn?.addEventListener("click", () => {
-        const current = localStorage.getItem("fde_pathfinder_theme_v1") || "system";
-        const next = modes[(modes.indexOf(current) + 1) % modes.length];
-        setMode(next);
-      });
     </script>
   </body>
 </html>

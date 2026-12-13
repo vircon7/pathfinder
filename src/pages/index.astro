@@ -9,198 +9,262 @@ const allTracks = getAllTracks();
 const news = getIndustryNews();
 const totalModules = allTracks.reduce((sum, t) => sum + t.moduleCount, 0);
 const totalHours = allTracks.reduce((sum, t) => sum + t.totalHours, 0);
+const totalCerts = allTracks.reduce((sum, t) => sum + t.certifications.length, 0);
 const featured = fdeTracks[0] || allTracks[0];
 ---
 <BaseLayout title="Forward Deployed Engineer & Quantum Learning Hub" fullBleed={true}>
-  <!-- Band 1: Hero & Key Bento Metrics -->
-  <section class="band">
+  <!-- Band 1: Apple Keynote Hero & Asymmetric Bento Architecture -->
+  <section class="band hero-ambient" style="padding: 4.5rem 0 4.75rem;">
     <div class="wrap">
-      <div style="text-align: center; max-width: 820px; margin: 0 auto 3.5rem;">
-        <p class="page-eyebrow">Open-Source Learning Hub · 100% Free</p>
-        <h1 style="margin: 0 0 1.15rem; font-size: clamp(2.4rem, 5vw, 4rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em;">
-          From core engineering to field delivery in AI and Quantum.
+      <div style="text-align: center; max-width: 860px; margin: 0 auto 3.5rem;">
+        <div
+          class="mono"
+          style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.34rem 0.9rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 1.35rem;"
+        >
+          OPEN-SOURCE CURRICULUM · 100% FREE · CLOUD &amp; AI READY
+        </div>
+        <h1 style="margin: 0 0 1.25rem; font-size: clamp(2.5rem, 5.6vw, 4.4rem); font-weight: 800; line-height: 1.04; letter-spacing: -0.036em;">
+          Ship AI <span class="apple-gradient-text">in the field.</span><br />
+          Master Quantum from scratch.
         </h1>
-        <p style="margin: 0 auto 2rem; max-width: 60ch; font-size: 1.08rem; color: var(--text-secondary); line-height: 1.65;">
-          {brand.tagline}. Follow structured roadmaps for Forward Deployed Engineers and beginners starting in Quantum Computing.
+        <p style="margin: 0 auto 2.15rem; max-width: 62ch; font-size: 1.12rem; color: var(--text-secondary); line-height: 1.62;">
+          {brand.tagline}. Structured Microsoft Learn–style syllabi across Microsoft, Anthropic, OpenAI, NVIDIA, AWS, Google Cloud, and Databricks—plus a dedicated beginner-to-capstone Quantum path.
         </p>
-        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.85rem;">
-          <a href="/start-here" class="pill-primary">Start Career Compass</a>
-          <a href="#catalog" class="pill-secondary">Browse All {allTracks.length} Paths</a>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem;">
+          <a href="/start-here" class="pill-primary" style="padding: 0.78rem 1.55rem; font-size: 0.95rem;">Start Career Compass</a>
+          <a href="#catalog" class="pill-secondary" style="padding: 0.76rem 1.5rem; font-size: 0.95rem;">Explore {allTracks.length} Paths</a>
         </div>
       </div>
 
+      <!-- Asymmetric Apple Bento Showcase -->
       <div class="bento-grid">
-        <div class="bento-card bento-span-3" style="background: var(--bg-secondary);">
-          <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.35rem;">ACCESS MODEL</div>
-          <div style="font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em;">$0 Free</div>
-          <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.3rem;">Open-source roadmaps for students and engineers.</div>
+        <div
+          class="bento-span-6"
+          style="padding: 2rem; border-radius: var(--radius-card); background: #0b0c10; color: #f5f5f7; border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow-md); display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;"
+        >
+          <div>
+            <div class="mono" style="font-size: 0.72rem; font-weight: 600; color: #2997ff; letter-spacing: 0.06em; margin-bottom: 0.45rem;">
+              THE 4-STAGE FDE ARCHITECTURE
+            </div>
+            <h2 style="margin: 0 0 0.65rem; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.18;">
+              Engineering rigor meets 14-day customer delivery.
+            </h2>
+            <p style="margin: 0; font-size: 0.94rem; color: #a1a1a6; line-height: 1.6;">
+              Every ecosystem follows a disciplined sequence from API foundations through platform mastery, discovery &amp; POC scoping, and evaluated capstones.
+            </p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.65rem;">
+            <div style="padding: 0.8rem; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);">
+              <div class="mono" style="font-size: 0.68rem; color: #2997ff;">STAGE 01</div>
+              <div style="font-size: 0.84rem; font-weight: 600; margin-top: 0.2rem;">Foundations</div>
+            </div>
+            <div style="padding: 0.8rem; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);">
+              <div class="mono" style="font-size: 0.68rem; color: #2997ff;">STAGE 02</div>
+              <div style="font-size: 0.84rem; font-weight: 600; margin-top: 0.2rem;">Platform Mastery</div>
+            </div>
+            <div style="padding: 0.8rem; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);">
+              <div class="mono" style="font-size: 0.68rem; color: #2997ff;">STAGE 03</div>
+              <div style="font-size: 0.84rem; font-weight: 600; margin-top: 0.2rem;">Field Execution</div>
+            </div>
+            <div style="padding: 0.8rem; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);">
+              <div class="mono" style="font-size: 0.68rem; color: #2997ff;">STAGE 04</div>
+              <div style="font-size: 0.84rem; font-weight: 600; margin-top: 0.2rem;">Capstone Proof</div>
+            </div>
+          </div>
         </div>
-        <div class="bento-card bento-span-3" style="background: var(--bg-secondary);">
-          <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.35rem;">LEARNING PATHS</div>
-          <div style="font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em;">{allTracks.length} Tracks</div>
-          <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.3rem;">{fdeTracks.length} FDE engineering paths · {quantumTracks.length} Quantum path.</div>
-        </div>
-        <div class="bento-card bento-span-3" style="background: var(--bg-secondary);">
-          <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.35rem;">CURRICULUM VOLUME</div>
-          <div style="font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em;">{totalHours} Hours</div>
-          <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.3rem;">Structured across {totalModules} verified modules.</div>
-        </div>
-        <div class="bento-card bento-span-3" style="background: var(--bg-secondary);">
-          <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.35rem;">PROGRESS SYNC</div>
-          <div style="font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em;">Local + OAuth</div>
-          <div style="font-size: 0.86rem; color: var(--text-secondary); margin-top: 0.3rem;">Browser storage first with optional cloud backup.</div>
+
+        <div class="bento-span-6 bento-grid" style="align-content: stretch;">
+          <div class="bento-card bento-span-6" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600;">CURRICULUM VOLUME</div>
+            <div style="margin: 0.65rem 0 0.25rem; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.03em;">{totalHours}h</div>
+            <div style="font-size: 0.86rem; color: var(--text-secondary);">Across {totalModules} structured modules &amp; hands-on unit checklists.</div>
+          </div>
+
+          <div class="bento-card bento-span-6" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600;">ECOSYSTEM COVERAGE</div>
+            <div style="margin: 0.65rem 0 0.25rem; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.03em;">{fdeTracks.length} + {quantumTracks.length}</div>
+            <div style="font-size: 0.86rem; color: var(--text-secondary);">{fdeTracks.length} FDE tracks plus {quantumTracks.length} dedicated Quantum path.</div>
+          </div>
+
+          <div class="bento-card bento-span-6" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600;">CERTIFICATION RADAR</div>
+            <div style="margin: 0.65rem 0 0.25rem; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.03em;">{totalCerts}</div>
+            <div style="font-size: 0.86rem; color: var(--text-secondary);">Verified active, beta, verify &amp; retirement notes (no stale exams).</div>
+          </div>
+
+          <div class="bento-card bento-span-6" style="display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="mono" style="font-size: 0.72rem; color: var(--accent); font-weight: 600;">LEARNER SYNC</div>
+            <div style="margin: 0.65rem 0 0.25rem; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.03em;">$0 Free</div>
+            <div style="font-size: 0.86rem; color: var(--text-secondary);">Browser progress + optional Google / GitHub / LinkedIn OAuth sync.</div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Band 2: Interactive Syllabus Preview -->
+  <!-- Band 2: Interactive Apple-Segmented Syllabus Compare -->
   <section class="band-alt">
     <div class="wrap">
-      <div class="section-head">
-        <p class="page-eyebrow">Interactive Syllabus Preview</p>
-        <h2 class="section-title">Compare Ecosystems Side by Side</h2>
-        <p class="section-desc">
-          Select an ecosystem below to inspect its learning stages, target roles, and mapped credential statuses.
+      <div class="section-head" style="text-align: center; max-width: 72ch; margin: 0 auto 2rem;">
+        <p class="page-eyebrow">Interactive Syllabus Inspector</p>
+        <h2 class="section-title" style="font-size: clamp(1.65rem, 3.2vw, 2.35rem);">Compare Every Ecosystem Side by Side</h2>
+        <p class="section-desc" style="margin: 0 auto;">
+          Select an AI, Cloud, or Quantum track below to inspect its learning stages, level, target roles, and live certification status.
         </p>
       </div>
 
-      <div id="spot-bar" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;">
-        {allTracks.map((t, i) => (
-          <button
-            type="button"
-            class={`eco-seg ${i === 0 ? "is-active" : ""}`}
-            data-slug={t.slug}
-            data-eco={t.ecosystem}
-            data-domain={t.domain.toUpperCase()}
-            data-title={t.title}
-            data-hours={`${t.totalHours}h`}
-            data-mods={`${t.moduleCount} modules`}
-            data-verified={t.lastVerified}
-            data-roles={t.outcomes.targetRoles.join(" · ")}
-            data-stages={JSON.stringify(t.stages.map((s) => ({
-              pillar: s.pillar,
-              title: s.title,
-              hours: s.modules.reduce((acc, m) => acc + m.hours, 0)
-            })))}
-            data-certs={t.certifications.map((c) => `${c.code} (${c.status})`).join(" · ")}
-          >
-            {t.ecosystem}
-          </button>
-        ))}
+      <div id="spot-bar" style="display: flex; justify-content: center; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.75rem;">
+        <div class="apple-segmented">
+          {allTracks.map((t, i) => (
+            <button
+              type="button"
+              class={`eco-seg ${i === 0 ? "is-active" : ""}`}
+              data-slug={t.slug}
+              data-eco={t.ecosystem}
+              data-domain={t.domain.toUpperCase()}
+              data-title={t.title}
+              data-overview={t.overview || ""}
+              data-level={t.level || "Intermediate"}
+              data-hours={`${t.totalHours}h`}
+              data-mods={`${t.moduleCount} modules`}
+              data-verified={t.lastVerified}
+              data-roles={t.outcomes.targetRoles.join(" · ")}
+              data-stages={JSON.stringify(t.stages.map((s) => ({
+                pillar: s.pillar,
+                title: s.title,
+                hours: s.modules.reduce((acc, m) => acc + m.hours, 0),
+                deliverable: s.modules[0]?.deliverable || ""
+              })))}
+              data-certs={t.certifications.map((c) => `${c.code} (${c.status})`).join(" · ")}
+            >
+              {t.ecosystem}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div class="bento-card-static" style="padding: 2rem;">
+      <div class="bento-card-static" style="padding: 2.15rem;">
         <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border);">
-          <div style="max-width: 62ch;">
-            <div id="spot-kicker" class="mono" style="font-size: 0.76rem; font-weight: 600; color: var(--accent); margin-bottom: 0.35rem;">
-              {featured ? `${featured.ecosystem} · ${featured.domain.toUpperCase()}` : ""}
+          <div style="max-width: 64ch; min-width: 0;">
+            <div id="spot-kicker" class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--accent); margin-bottom: 0.35rem;">
+              {featured ? `${featured.ecosystem} · ${featured.domain.toUpperCase()} · ${featured.level || "Structured"}` : ""}
             </div>
-            <h3 id="spot-title" style="margin: 0 0 0.55rem; font-size: 1.5rem; font-weight: 700; line-height: 1.25;">
+            <h3 id="spot-title" style="margin: 0 0 0.55rem; font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;">
               {featured ? featured.title : ""}
             </h3>
-            <p id="spot-roles" style="margin: 0; font-size: 0.92rem; color: var(--text-secondary);">
-              <strong>Target Roles:</strong> {featured ? featured.outcomes.targetRoles.join(" · ") : ""}
+            <p id="spot-overview" style="margin: 0 0 0.75rem; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.6;">
+              {featured?.overview || ""}
+            </p>
+            <p id="spot-roles" style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+              <strong style="color: var(--text-secondary);">Target Roles:</strong> {featured ? featured.outcomes.targetRoles.join(" · ") : ""}
             </p>
           </div>
 
-          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.65rem;">
+          <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 0.75rem;">
             <span id="spot-stats" class="meta-chip">
               {featured ? `${featured.totalHours}h · ${featured.moduleCount} modules · Verified ${featured.lastVerified}` : ""}
             </span>
             <a id="spot-link" href={featured ? `/tracks/${featured.slug}` : "/dashboard"} class="pill-primary">
-              Open Full Roadmap →
+              Open Full Syllabus →
             </a>
           </div>
         </div>
 
-        <div id="spot-stage-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        <div id="spot-stage-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1rem; margin-top: 1.5rem;">
           {featured && featured.stages.map((st, idx) => (
-            <div style="padding: 1.1rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border);">
-              <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">STAGE 0{idx + 1} · {st.modules.reduce((a, m) => a + m.hours, 0)}h</div>
-              <div style="font-weight: 700; font-size: 0.95rem; margin-top: 0.28rem;">{st.pillar}</div>
-              <div style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 0.25rem;">{st.title}</div>
+            <div style="padding: 1.15rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem;">
+              <div>
+                <div class="mono" style="font-size: 0.7rem; font-weight: 600; color: var(--accent);">STAGE 0{idx + 1} · {st.modules.reduce((a, m) => a + m.hours, 0)}h</div>
+                <div style="font-weight: 700; font-size: 0.96rem; margin-top: 0.3rem;">{st.pillar}</div>
+                <div style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.28rem; line-height: 1.48;">{st.title}</div>
+              </div>
+              {st.modules[0]?.deliverable && (
+                <div class="mono" style="font-size: 0.72rem; color: var(--text-muted); padding-top: 0.5rem; border-top: 1px solid var(--border);">
+                  Output: {st.modules[0].deliverable}
+                </div>
+              )}
             </div>
           ))}
         </div>
 
-        <div style="margin-top: 1.4rem; padding-top: 1.15rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.86rem;">
+        <div style="margin-top: 1.45rem; padding-top: 1.15rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; font-size: 0.86rem;">
           <div>
             <strong style="color: var(--text-secondary);">Mapped Credentials:</strong>{" "}
             <span id="spot-certs" class="mono" style="color: var(--text-muted);">
               {featured ? featured.certifications.map((c) => `${c.code} (${c.status})`).join(" · ") : ""}
             </span>
           </div>
-          <a href="/certifications" style="font-weight: 600;">View Certification Radar →</a>
+          <a href="/certifications" style="font-weight: 600;">Open Certification Radar →</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Band 3: Dark Showcase — FDE Field Pillars -->
+  <!-- Band 3: Dark Showcase — 14-Day FDE Delivery Model -->
   <section class="band-dark">
     <div class="wrap">
-      <div style="max-width: 64ch; margin-bottom: 2.5rem;">
-        <p class="mono" style="margin: 0 0 0.5rem; font-size: 0.76rem; font-weight: 600; color: #2997ff; letter-spacing: 0.06em;">
-          FDE FIELD EXECUTION
+      <div style="max-width: 66ch; margin-bottom: 2.5rem;">
+        <p class="mono" style="margin: 0 0 0.5rem; font-size: 0.74rem; font-weight: 600; color: #2997ff; letter-spacing: 0.06em;">
+          FIELD EXECUTION OPERATING MODEL
         </p>
-        <h2 style="margin: 0 0 0.75rem; font-size: clamp(1.8rem, 3.5vw, 2.65rem); font-weight: 800; letter-spacing: -0.025em; line-height: 1.12;">
-          How Forward Deployed Engineers Deliver in the Field
+        <h2 style="margin: 0 0 0.75rem; font-size: clamp(1.85rem, 3.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.028em; line-height: 1.1;">
+          How Top AI Teams Deliver a 2-Week Customer POC
         </h2>
         <p style="margin: 0; font-size: 1rem; color: #a1a1a6; line-height: 1.65;">
-          Technical platform skills are paired with customer discovery, 2-week POC scoping, live demo reliability, and client debugging.
+          Platform syntax alone doesn't land production contracts. Forward Deployed Engineers combine deep cloud/AI architecture with disciplined scoping, empirical evals, and calm client debugging.
         </p>
       </div>
 
       <div class="bento-grid" style="margin-bottom: 2.25rem;">
-        <div class="bento-span-3" style="padding: 1.5rem; border-radius: 18px; background: #15171c; border: 1px solid rgba(255,255,255,0.09);">
-          <div class="mono" style="font-size: 0.74rem; color: #2997ff; margin-bottom: 0.45rem;">01 · DISCOVERY</div>
-          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Customer Problem Framing</h3>
+        <div class="bento-span-3" style="padding: 1.55rem; border-radius: 18px; background: #14161b; border: 1px solid rgba(255,255,255,0.09);">
+          <div class="mono" style="font-size: 0.72rem; color: #2997ff; margin-bottom: 0.5rem;">DAY 01–02 · DISCOVERY</div>
+          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Workflow &amp; Data Audit</h3>
           <p style="margin: 0; font-size: 0.88rem; color: #a1a1a6; line-height: 1.6;">
-            Identify workflow bottlenecks, data constraints, and success criteria with stakeholders.
+            Map customer bottlenecks, sensitivity rules, P95 latency targets, and human review points before writing code.
           </p>
         </div>
 
-        <div class="bento-span-3" style="padding: 1.5rem; border-radius: 18px; background: #15171c; border: 1px solid rgba(255,255,255,0.09);">
-          <div class="mono" style="font-size: 0.74rem; color: #2997ff; margin-bottom: 0.45rem;">02 · POC SCOPING</div>
-          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">2-Week Pilot Boundaries</h3>
+        <div class="bento-span-3" style="padding: 1.55rem; border-radius: 18px; background: #14161b; border: 1px solid rgba(255,255,255,0.09);">
+          <div class="mono" style="font-size: 0.72rem; color: #2997ff; margin-bottom: 0.5rem;">DAY 03–04 · SCOPING</div>
+          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Explicit POC Non-Goals</h3>
           <p style="margin: 0; font-size: 0.88rem; color: #a1a1a6; line-height: 1.6;">
-            Define clear deliverables, non-goals, and evaluation metrics before building.
+            Lock one vertical slice, 25+ golden test queries, and exit metrics upfront so scope creep stays zero.
           </p>
         </div>
 
-        <div class="bento-span-3" style="padding: 1.5rem; border-radius: 18px; background: #15171c; border: 1px solid rgba(255,255,255,0.09);">
-          <div class="mono" style="font-size: 0.74rem; color: #2997ff; margin-bottom: 0.45rem;">03 · PRODUCTION</div>
-          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Grounding, Evals &amp; Cost</h3>
+        <div class="bento-span-3" style="padding: 1.55rem; border-radius: 18px; background: #14161b; border: 1px solid rgba(255,255,255,0.09);">
+          <div class="mono" style="font-size: 0.72rem; color: #2997ff; margin-bottom: 0.5rem;">DAY 05–10 · EVALS</div>
+          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Grounding, Fallbacks &amp; Cost</h3>
           <p style="margin: 0; font-size: 0.88rem; color: #a1a1a6; line-height: 1.6;">
-            Validate accuracy, latency, fallbacks, and token/compute spend on real inputs.
+            Measure citation groundedness, schema compliance, token spend per 1k runs, and fallback resilience.
           </p>
         </div>
 
-        <div class="bento-span-3" style="padding: 1.5rem; border-radius: 18px; background: #15171c; border: 1px solid rgba(255,255,255,0.09);">
-          <div class="mono" style="font-size: 0.74rem; color: #2997ff; margin-bottom: 0.45rem;">04 · CLIENT DELIVERY</div>
-          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Live Demos &amp; Debugging</h3>
+        <div class="bento-span-3" style="padding: 1.55rem; border-radius: 18px; background: #14161b; border: 1px solid rgba(255,255,255,0.09);">
+          <div class="mono" style="font-size: 0.72rem; color: #2997ff; margin-bottom: 0.5rem;">DAY 11–14 · HANDOFF</div>
+          <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700;">Live Demos &amp; Runbooks</h3>
           <p style="margin: 0; font-size: 0.88rem; color: #a1a1a6; line-height: 1.6;">
-            Troubleshoot permissions, networking, and payloads cleanly in customer environments.
+            Deliver deterministic live walkthroughs and diagnose RBAC, proxy, or firewall blockers methodically.
           </p>
         </div>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 0.85rem;">
         <a href="/playbook" class="pill-primary">Read FDE Field Playbook</a>
-        <a href="/capstones" class="pill-secondary" style="background: transparent; color: #f5f5f7; border-color: rgba(255,255,255,0.28);">View Capstone Checklist</a>
+        <a href="/capstones" class="pill-secondary" style="background: transparent; color: #f5f5f7; border-color: rgba(255,255,255,0.28);">Inspect Capstone Rubric</a>
       </div>
     </div>
   </section>
 
-  <!-- Band 4: Learning Catalog & Syllabus Matrix -->
+  <!-- Band 4: Structured Catalog & Microsoft Learn Curriculum Matrix -->
   <section id="catalog" class="band">
     <div class="wrap">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 2.25rem;">
         <div class="section-head" style="margin-bottom: 0;">
-          <p class="page-eyebrow">Structured Roadmaps</p>
+          <p class="page-eyebrow">Structured Syllabi</p>
           <h2 class="section-title">All Learning Paths</h2>
-          <p class="section-desc">Filter by domain or search by vendor, role, or certification code.</p>
+          <p class="section-desc">Filter by domain or search by platform, role, or exam code (e.g., AI-103, AB-100, CCAR-F, NCA-GENL, C1000-179).</p>
         </div>
 
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;">
@@ -210,35 +274,35 @@ const featured = fdeTracks[0] || allTracks[0];
           <input
             id="path-search"
             type="search"
-            placeholder="Search tracks or exam codes..."
+            placeholder="Search paths or codes..."
             class="field-control-inline"
             style="min-width: min(100%, 220px); border-radius: 999px; padding: 0.48rem 0.95rem;"
           />
         </div>
       </div>
 
-      <div id="fde-section" style="margin-bottom: 3.25rem;">
+      <div id="fde-section" style="margin-bottom: 3.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.15rem;">
-          <h3 style="margin: 0; font-size: 1.22rem; font-weight: 700;">Forward Deployed Engineer (FDE) Tracks</h3>
-          <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Engineering · Discovery · POC Scoping · Delivery</span>
+          <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;">Forward Deployed Engineer (FDE) Tracks</h3>
+          <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Engineering · Discovery · POC Scoping · Delivery</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1.25rem;">
           {fdeTracks.map((track) => (
             <article
               class="bento-card searchable-track"
               data-domain="fde"
-              data-search={`${track.ecosystem} ${track.title} ${track.outcomes.targetRoles.join(" ")} ${track.certifications.map((c) => `${c.code} ${c.name}`).join(" ")}`.toLowerCase()}
-              style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.35rem;"
+              data-search={`${track.ecosystem} ${track.title} ${track.overview || ""} ${track.outcomes.targetRoles.join(" ")} ${track.certifications.map((c) => `${c.code} ${c.name}`).join(" ")}`.toLowerCase()}
+              style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;"
             >
               <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                  <span class="mono" style="font-size: 0.76rem; font-weight: 600; color: var(--accent);">{track.ecosystem}</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem;">
+                  <span class="mono" style="font-size: 0.74rem; font-weight: 700; color: var(--accent); text-transform: uppercase;">{track.ecosystem}</span>
                   <span class="meta-chip">{track.totalHours}h · {track.moduleCount} modules</span>
                 </div>
-                <h4 style="margin: 0 0 0.55rem; font-size: 1.16rem; font-weight: 700; line-height: 1.32;">{track.title}</h4>
-                <p style="margin: 0 0 1rem; font-size: 0.88rem; color: var(--text-secondary);">
-                  {track.stages.map((s) => s.pillar).join(" → ")}
+                <h4 style="margin: 0 0 0.5rem; font-size: 1.16rem; font-weight: 700; line-height: 1.3;">{track.title}</h4>
+                <p style="margin: 0 0 0.9rem; font-size: 0.87rem; color: var(--text-secondary); line-height: 1.55;">
+                  {track.overview || track.stages.map((s) => s.pillar).join(" -> ")}
                 </p>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
                   {track.certifications.map((cert) => (
@@ -249,8 +313,8 @@ const featured = fdeTracks[0] || allTracks[0];
                 </div>
               </div>
 
-              <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.95rem; border-top: 1px solid var(--border); font-size: 0.86rem;">
-                <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Verified {track.lastVerified}</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.95rem; border-top: 1px solid var(--border); font-size: 0.85rem;">
+                <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">{track.level || "Structured"}</span>
                 <a href={`/tracks/${track.slug}`} style="font-weight: 600;">Open syllabus →</a>
               </div>
             </article>
@@ -258,28 +322,28 @@ const featured = fdeTracks[0] || allTracks[0];
         </div>
       </div>
 
-      <div id="quantum-section" style="margin-bottom: 3.25rem;">
+      <div id="quantum-section" style="margin-bottom: 3.5rem;">
         <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.15rem;">
-          <h3 style="margin: 0; font-size: 1.22rem; font-weight: 700;">Dedicated Quantum Computing Path</h3>
-          <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Qubits · Qiskit · Algorithms · PQC · Capstone Notebook</span>
+          <h3 style="margin: 0; font-size: 1.25rem; font-weight: 700;">Dedicated Quantum Computing Path</h3>
+          <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Qubits · Qiskit v2.X · Algorithms · PQC · Capstone Notebook</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 1.25rem;">
           {quantumTracks.map((track) => (
             <article
               class="bento-card searchable-track"
               data-domain="quantum"
-              data-search={`${track.ecosystem} ${track.title} ${track.outcomes.targetRoles.join(" ")} ${track.certifications.map((c) => `${c.code} ${c.name}`).join(" ")}`.toLowerCase()}
-              style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.35rem;"
+              data-search={`${track.ecosystem} ${track.title} ${track.overview || ""} ${track.outcomes.targetRoles.join(" ")} ${track.certifications.map((c) => `${c.code} ${c.name}`).join(" ")}`.toLowerCase()}
+              style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem;"
             >
               <div>
-                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;">
-                  <span class="mono" style="font-size: 0.76rem; font-weight: 600; color: var(--accent);">{track.ecosystem}</span>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.7rem;">
+                  <span class="mono" style="font-size: 0.74rem; font-weight: 700; color: var(--accent); text-transform: uppercase;">{track.ecosystem}</span>
                   <span class="meta-chip">{track.totalHours}h · {track.moduleCount} modules</span>
                 </div>
-                <h4 style="margin: 0 0 0.55rem; font-size: 1.16rem; font-weight: 700; line-height: 1.32;">{track.title}</h4>
-                <p style="margin: 0 0 1rem; font-size: 0.88rem; color: var(--text-secondary);">
-                  {track.stages.map((s) => s.pillar).join(" → ")}
+                <h4 style="margin: 0 0 0.5rem; font-size: 1.16rem; font-weight: 700; line-height: 1.3;">{track.title}</h4>
+                <p style="margin: 0 0 0.9rem; font-size: 0.87rem; color: var(--text-secondary); line-height: 1.55;">
+                  {track.overview || track.stages.map((s) => s.pillar).join(" -> ")}
                 </p>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
                   {track.certifications.map((cert) => (
@@ -290,8 +354,8 @@ const featured = fdeTracks[0] || allTracks[0];
                 </div>
               </div>
 
-              <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.95rem; border-top: 1px solid var(--border); font-size: 0.86rem;">
-                <span class="mono" style="font-size: 0.76rem; color: var(--text-muted);">Verified {track.lastVerified}</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.95rem; border-top: 1px solid var(--border); font-size: 0.85rem;">
+                <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">{track.level || "Beginner Friendly"}</span>
                 <a href={`/tracks/${track.slug}`} style="font-weight: 600;">Start quantum path →</a>
               </div>
             </article>
@@ -299,11 +363,11 @@ const featured = fdeTracks[0] || allTracks[0];
         </div>
       </div>
 
-      <!-- Microsoft Learn–Style Syllabus Summary Table -->
+      <!-- Microsoft Learn–Style Curriculum Matrix -->
       <div>
         <div class="section-head" style="margin-bottom: 1rem;">
-          <h3 style="margin: 0 0 0.25rem; font-size: 1.18rem; font-weight: 700;">Curriculum Matrix</h3>
-          <p class="section-desc" style="font-size: 0.9rem;">At-a-glance comparison of stages, estimated hours, and primary target roles.</p>
+          <h3 style="margin: 0 0 0.25rem; font-size: 1.22rem; font-weight: 700;">Curriculum Architecture Matrix</h3>
+          <p class="section-desc" style="font-size: 0.92rem;">Side-by-side Microsoft Learn–style comparison of stages, modules, study volume, and credential targets.</p>
         </div>
 
         <div class="learn-table-wrap">
@@ -313,7 +377,7 @@ const featured = fdeTracks[0] || allTracks[0];
                 <th>Domain</th>
                 <th>Ecosystem</th>
                 <th>Learning Path</th>
-                <th>Stages</th>
+                <th>Level</th>
                 <th>Modules</th>
                 <th>Est. Hours</th>
                 <th>Verified</th>
@@ -327,7 +391,7 @@ const featured = fdeTracks[0] || allTracks[0];
                   <td>
                     <a href={`/tracks/${track.slug}`} style="font-weight: 600;">{track.title}</a>
                   </td>
-                  <td class="mono">{track.stages.length}</td>
+                  <td style="white-space: nowrap;">{track.level || "Structured"}</td>
                   <td class="mono">{track.moduleCount}</td>
                   <td class="mono">{track.totalHours}h</td>
                   <td class="mono" style="white-space: nowrap;">{track.lastVerified}</td>
@@ -345,9 +409,9 @@ const featured = fdeTracks[0] || allTracks[0];
     <div class="wrap">
       <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem;">
         <div class="section-head" style="margin-bottom: 0;">
-          <p class="page-eyebrow">Industry Briefings</p>
+          <p class="page-eyebrow">Verified Briefings</p>
           <h2 class="section-title">What Vendors Are Shipping</h2>
-          <p class="section-desc">Concise notes on models, agent standards, and exam changes.</p>
+          <p class="section-desc">Concise notes on agent protocols, SDK updates, and exam transitions.</p>
         </div>
         <a href="/news" style="font-weight: 600; font-size: 0.9rem;">All briefings →</a>
       </div>
@@ -360,7 +424,8 @@ const featured = fdeTracks[0] || allTracks[0];
               <span>{item.date}</span>
             </div>
             <h3 style="margin: 0 0 0.45rem; font-size: 1.08rem; font-weight: 700; line-height: 1.35;">{item.title}</h3>
-            <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">{item.summary}</p>
+            <p style="margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;">{item.summary}</p>
+            <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" style="font-size: 0.84rem; font-weight: 600;">Read official source ↗</a>
           </article>
         ))}
       </div>
@@ -370,20 +435,23 @@ const featured = fdeTracks[0] || allTracks[0];
   <style>
     .eco-seg {
       appearance: none;
-      background: var(--surface);
+      background: transparent;
       color: var(--text-secondary);
-      border: 1px solid var(--border-strong);
+      border: none;
       border-radius: 999px;
-      padding: 0.46rem 0.98rem;
-      font-size: 0.84rem;
+      padding: 0.46rem 0.95rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .eco-seg:hover {
+      color: var(--text-primary);
     }
     .eco-seg.is-active {
       background: var(--text-primary);
       color: var(--bg-primary);
-      border-color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
     }
     .cat-pill {
       appearance: none;
@@ -405,9 +473,12 @@ const featured = fdeTracks[0] || allTracks[0];
   </style>
 
   <script>
+    import { trackSiteEvent } from "../lib/supabaseClient";
+
     const ecoBtns = Array.from(document.querySelectorAll<HTMLButtonElement>(".eco-seg"));
     const spotKicker = document.getElementById("spot-kicker");
     const spotTitle = document.getElementById("spot-title");
+    const spotOverview = document.getElementById("spot-overview");
     const spotRoles = document.getElementById("spot-roles");
     const spotStats = document.getElementById("spot-stats");
     const spotLink = document.getElementById("spot-link") as HTMLAnchorElement | null;
@@ -418,26 +489,60 @@ const featured = fdeTracks[0] || allTracks[0];
       btn.addEventListener("click", () => {
         for (const b of ecoBtns) b.classList.toggle("is-active", b === btn);
         const d = btn.dataset;
-        if (spotKicker) spotKicker.textContent = `${d.eco || ""} · ${d.domain || ""}`;
+        if (spotKicker) spotKicker.textContent = `${d.eco || ""} · ${d.domain || ""} · ${d.level || ""}`;
         if (spotTitle) spotTitle.textContent = d.title || "";
-        if (spotRoles) spotRoles.innerHTML = `<strong>Target Roles:</strong> ${d.roles || ""}`;
+        if (spotOverview) spotOverview.textContent = d.overview || "";
+        if (spotRoles) {
+          spotRoles.textContent = "";
+          const strong = document.createElement("strong");
+          strong.style.color = "var(--text-secondary)";
+          strong.textContent = "Target Roles:";
+          spotRoles.appendChild(strong);
+          spotRoles.appendChild(document.createTextNode(` ${d.roles || ""}`));
+        }
         if (spotStats) spotStats.textContent = `${d.hours || ""} · ${d.mods || ""} · Verified ${d.verified || ""}`;
-        if (spotLink && d.slug) spotLink.href = `/tracks/${d.slug}`;
+        if (spotLink && d.slug && /^[a-z0-9-]+$/i.test(d.slug)) {
+          spotLink.href = `/tracks/${d.slug}`;
+          void trackSiteEvent("page_view", { path: "/", meta: { spotlight: d.slug } });
+        }
         if (spotCerts) spotCerts.textContent = d.certs || "";
 
         if (spotGrid && d.stages) {
           try {
-            const stages = JSON.parse(d.stages) as Array<{ pillar: string; title: string; hours: number }>;
-            spotGrid.innerHTML = stages
-              .map(
-                (st, idx) => `
-                <div style="padding: 1.1rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border);">
-                  <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">STAGE 0${idx + 1} · ${st.hours}h</div>
-                  <div style="font-weight: 700; font-size: 0.95rem; margin-top: 0.28rem;">${st.pillar}</div>
-                  <div style="font-size: 0.83rem; color: var(--text-secondary); margin-top: 0.25rem;">${st.title}</div>
-                </div>`
-              )
-              .join("");
+            const stages = JSON.parse(d.stages) as Array<{ pillar: string; title: string; hours: number; deliverable?: string }>;
+            spotGrid.textContent = "";
+            stages.forEach((st, idx) => {
+              const card = document.createElement("div");
+              card.style.cssText =
+                "padding: 1.15rem; border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; gap: 0.55rem;";
+
+              const top = document.createElement("div");
+              const k = document.createElement("div");
+              k.className = "mono";
+              k.style.cssText = "font-size: 0.7rem; font-weight: 600; color: var(--accent);";
+              k.textContent = `STAGE 0${idx + 1} · ${Number(st.hours) || 0}h`;
+
+              const p = document.createElement("div");
+              p.style.cssText = "font-weight: 700; font-size: 0.96rem; margin-top: 0.3rem;";
+              p.textContent = st.pillar || "";
+
+              const t = document.createElement("div");
+              t.style.cssText = "font-size: 0.84rem; color: var(--text-secondary); margin-top: 0.28rem; line-height: 1.48;";
+              t.textContent = st.title || "";
+
+              top.append(k, p, t);
+              card.appendChild(top);
+
+              if (st.deliverable) {
+                const deliv = document.createElement("div");
+                deliv.className = "mono";
+                deliv.style.cssText = "font-size: 0.72rem; color: var(--text-muted); padding-top: 0.5rem; border-top: 1px solid var(--border);";
+                deliv.textContent = `Output: ${st.deliverable}`;
+                card.appendChild(deliv);
+              }
+
+              spotGrid.appendChild(card);
+            });
           } catch {}
         }
       });

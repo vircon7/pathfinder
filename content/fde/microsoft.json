@@ -3,12 +3,20 @@
   "domain": "fde",
   "ecosystem": "Microsoft",
   "title": "Microsoft FDE: Azure AI, Copilot & Enterprise Delivery",
+  "overview": "Master end-to-end enterprise AI engineering on Microsoft Foundry, Azure AI Apps, and GitHub Copilot—paired with customer discovery, 2-week POC scoping, and production handoff practices tailored to Forward Deployed Engineers.",
+  "level": "Beginner to Architect",
+  "prerequisites": [
+    "Comfort with Python or TypeScript basics and Git version control",
+    "Familiarity with REST APIs, JSON schemas, and HTTP status debugging",
+    "Free Microsoft Learn and GitHub accounts for sandboxed hands-on labs"
+  ],
   "lastVerified": "2026-12-13",
   "stages": [
     {
       "id": "foundations",
       "title": "1. Core Engineering & API Foundations",
       "pillar": "Technical Foundations",
+      "summary": "Build reliable async Python services, typed REST integrations, and containerized workflows ready for enterprise Azure deployments.",
       "modules": [
         {
           "id": "ms-foundations-python-apis",
@@ -17,7 +25,16 @@
           "url": "https://learn.microsoft.com/en-us/training/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Design resilient async HTTP clients, handle token streaming, enforce structured JSON outputs, and implement retry/backoff policies for production LLM calls.",
+          "units": [
+            "Async I/O patterns, connection pooling, and timeout budgets for LLM APIs",
+            "Prompt engineering with deterministic system instructions and schema validation",
+            "Streaming server-sent events (SSE) and token/cost instrumentation",
+            "Graceful error handling across rate limits (429), auth failures, and fallbacks"
+          ],
+          "deliverable": "Typed Python async SDK wrapper with unit tests and latency logging"
         },
         {
           "id": "ms-foundations-git-containers",
@@ -26,7 +43,16 @@
           "url": "https://skills.github.com/",
           "hours": 8,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Beginner",
+          "summary": "Standardize branch hygiene, 12-factor secret injection, and reproducible Docker containers so customer POCs deploy consistently across laptops and Azure Container Apps.",
+          "units": [
+            "Feature branching, clean PR reviews, and CI lint/test gates in GitHub Actions",
+            "Zero-secret environment management with .env templates and Managed Identity patterns",
+            "Multi-stage Dockerfiles for lightweight Python/FastAPI AI services",
+            "Reproducible local devcontainers for customer handoff"
+          ],
+          "deliverable": "Containerized starter microservice with CI workflow and zero committed secrets"
         }
       ]
     },
@@ -34,6 +60,7 @@
       "id": "platform-mastery",
       "title": "2. Azure AI Foundry, Agents & GitHub Copilot Mastery",
       "pillar": "Platform Mastery",
+      "summary": "Architect grounded enterprise RAG, multi-step agents, evaluation pipelines, and AI-assisted SDLC workflows aligned to AI-103, AB-100, and GH-300.",
       "modules": [
         {
           "id": "ms-azure-ai-foundry",
@@ -42,7 +69,16 @@
           "url": "https://learn.microsoft.com/en-us/credentials/certifications/exams/ai-103/",
           "hours": 24,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Provision Microsoft Foundry projects, index enterprise data with Azure AI Search hybrid retrieval, orchestrate multi-tool agents, and gate quality with automated Foundry evaluations.",
+          "units": [
+            "Microsoft Foundry hub/project topology, model catalog selection, and quota planning",
+            "Hybrid RAG with Azure AI Search (vector + BM25 + semantic ranker & ACL filtering)",
+            "Agent orchestration, function calling, and human-in-the-loop approval checkpoints",
+            "Automated evaluation suites for groundedness, relevance, safety, and regression gating"
+          ],
+          "deliverable": "Evaluated Azure AI Foundry RAG + Agent prototype with benchmark report"
         },
         {
           "id": "ms-gh-copilot-workflows",
@@ -51,7 +87,16 @@
           "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/gh-300",
           "hours": 10,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Configure custom repository instructions, Copilot coding/review workflows, IP exclusions, and telemetry governance aligned to GitHub Copilot (GH-300).",
+          "units": [
+            "Context scoping with .github/copilot-instructions.md and prompt files",
+            "Copilot Agent Mode, test generation, and structured PR code-review workflows",
+            "Enterprise privacy, content exclusions, and license/policy guardrails",
+            "Measuring developer velocity vs. code quality during client enablement"
+          ],
+          "deliverable": "Repository instruction pack + GH-300 enterprise governance checklist"
         }
       ]
     },
@@ -59,6 +104,7 @@
       "id": "fde-field-execution",
       "title": "3. Customer Discovery, Scoping & Field Delivery",
       "pillar": "FDE Field Execution",
+      "summary": "Translate ambiguous stakeholder goals into a crisp 2-week POC charter, deliver zero-panic live demos, and isolate client-side blockers under pressure.",
       "modules": [
         {
           "id": "ms-fde-scoping-demos",
@@ -67,7 +113,16 @@
           "url": "https://learn.microsoft.com/en-us/credentials/certifications/exams/ab-100/",
           "hours": 14,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Intermediate",
+          "summary": "Run structured customer discovery interviews, define measurable Day-10 exit criteria, document explicit non-goals, and design deterministic live demo fixtures.",
+          "units": [
+            "Discovery question bank: workflow latency, data classification, and human sign-off",
+            "Writing a 1-page 2-Week POC Charter with KPI thresholds and explicit non-goals",
+            "Architecture tradeoff framing for CIO/CTO stakeholders (AB-100 mindset)",
+            "Rehearsed demo scripts with cached deterministic fallback states"
+          ],
+          "deliverable": "Signed-style 2-Week POC Scope Sheet + recorded dry-run demo script"
         },
         {
           "id": "ms-fde-client-debugging",
@@ -76,7 +131,16 @@
           "url": "https://learn.microsoft.com/en-us/training/",
           "hours": 12,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Systematically triage enterprise Azure blockers across Entra ID RBAC, Private Endpoints, corporate proxies, CORS/CSP headers, and tail latency spikes.",
+          "units": [
+            "4-layer triage protocol: Identity (Entra RBAC) -> Network (VNet/Private Link) -> Payload -> Model",
+            "Diagnosing Private Endpoint DNS resolution and firewall egress rules",
+            "Profiling P50/P95 end-to-end latency across retrieval, reranking, and generation",
+            "Building customer-facing runbooks and Day-2 escalation playbooks"
+          ],
+          "deliverable": "Customer troubleshooting diagnostic matrix + P95 latency optimization log"
         }
       ]
     },
@@ -84,6 +148,7 @@
       "id": "capstone-delivery",
       "title": "4. Capstone & Field Portfolio",
       "pillar": "Capstone & Proof",
+      "summary": "Ship an enterprise-ready Microsoft AI capstone repository that proves engineering rigor, eval discipline, and customer handoff readiness.",
       "modules": [
         {
           "id": "ms-capstone-pilot",
@@ -92,7 +157,16 @@
           "url": "https://learn.microsoft.com/en-us/training/",
           "hours": 16,
           "hourSource": "estimate",
-          "lastVerified": "2026-12-13"
+          "lastVerified": "2026-12-13",
+          "level": "Advanced",
+          "summary": "Deliver a complete Microsoft Foundry AI application solving a concrete business bottleneck, accompanied by eval benchmarks, architecture diagrams, and a 5-minute walkthrough.",
+          "units": [
+            "End-to-end implementation with hybrid search, tool orchestration, and schema fallbacks",
+            "Evaluation dataset of 25+ realistic edge cases with pass/fail metrics",
+            "Cost per 1,000 requests and P95 latency measurement notes",
+            "Operator runbook + 5-minute executive & engineering demo recording"
+          ],
+          "deliverable": "Public GitHub capstone repository + 5-minute walkthrough logged in Dashboard"
         }
       ]
     }
