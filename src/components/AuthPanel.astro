@@ -7,26 +7,26 @@
         </div>
         <strong style="display:block; font-size:0.98rem;">Sign In with Your Preferred Account (Optional Sync)</strong>
         <span id="auth-hint" style="font-size:0.86rem; color:var(--text-secondary);">
-          Progress saves locally in your browser automatically. Sign in with Google (Gmail), Microsoft (Outlook), LinkedIn, GitHub, or Email Magic Link to sync across devices.
+          Progress saves locally in your browser automatically. Sign in with Email Magic Link (works immediately for Gmail, Outlook, or any email) or an enabled OAuth provider.
         </span>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
-        <button type="button" class="pill-secondary oauth-btn" data-provider="google" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Google (Gmail)</button>
-        <button type="button" class="pill-secondary oauth-btn" data-provider="azure" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Microsoft (Outlook)</button>
-        <button type="button" class="pill-secondary oauth-btn" data-provider="linkedin_oidc" style="padding:0.44rem 0.95rem; font-size:0.84rem;">LinkedIn</button>
-        <button type="button" class="pill-secondary oauth-btn" data-provider="github" style="padding:0.44rem 0.95rem; font-size:0.84rem;">GitHub</button>
+        <button type="button" class="pill-secondary oauth-btn" data-provider="google" data-label="Google (Gmail)" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Google (Gmail)</button>
+        <button type="button" class="pill-secondary oauth-btn" data-provider="azure" data-label="Microsoft (Outlook)" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Microsoft (Outlook)</button>
+        <button type="button" class="pill-secondary oauth-btn" data-provider="linkedin_oidc" data-label="LinkedIn" style="padding:0.44rem 0.95rem; font-size:0.84rem;">LinkedIn</button>
+        <button type="button" class="pill-secondary oauth-btn" data-provider="github" data-label="GitHub" style="padding:0.44rem 0.95rem; font-size:0.84rem;">GitHub</button>
       </div>
     </div>
 
     <form id="email-magic-form" style="display:flex; flex-wrap:wrap; align-items:center; gap:0.6rem; padding-top:0.85rem; border-top:1px solid var(--border);">
       <label for="magic-email-input" style="font-size:0.83rem; font-weight:600; color:var(--text-secondary);">
-        Or use any email (Gmail / Outlook / Work):
+        Instant Email Magic Link (Gmail / Outlook / Work):
       </label>
       <input
         id="magic-email-input"
         type="email"
         required
-        placeholder="you@example.com"
+        placeholder="you@gmail.com"
         class="field-control"
         style="flex:1; min-width:210px; max-width:300px; padding:0.42rem 0.78rem; font-size:0.85rem;"
       />
@@ -66,6 +66,7 @@
   const signOutBtn = document.getElementById("sign-out-btn");
   const magicForm = document.getElementById("email-magic-form") as HTMLFormElement | null;
   const magicEmail = document.getElementById("magic-email-input") as HTMLInputElement | null;
+  const oauthButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".oauth-btn"));
 
   const providerScopes: Record<string, string> = {
     google: "email profile",
@@ -73,6 +74,34 @@
     linkedin_oidc: "openid profile email",
     github: "read:user user:email"
   };
+
+  let enabledProviders: Record<string, boolean> | null = null;
+
+  async function detectEnabledProviders() {
+    const url = import.meta.env.PUBLIC_SUPABASE_URL as string | undefined;
+    const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY as string | undefined;
+    if (!url || !anonKey) return;
+    try {
+      const res = await fetch(`${url}/auth/v1/settings`, {
+        headers: { apikey: anonKey }
+      });
+      if (!res.ok) return;
+      const data = (await res.json()) as { external?: Record<string, boolean> };
+      if (data?.external) {
+        enabledProviders = data.external;
+        for (const btn of oauthButtons) {
+          const prov = btn.dataset.provider;
+          if (!prov) continue;
+          if (enabledProviders[prov] === false) {
+            btn.style.opacity = "0.68";
+            btn.title = `${btn.dataset.label || prov} OAuth is not enabled in Supabase yet — use Email Magic Link below.`;
+          }
+        }
+      }
+    } catch {
+      // Non-blocking: fall back to standard OAuth handling
+    }
+  }
 
   function setAuthUI(user: { email?: string; user_metadata?: Record<string, unknown> } | null) {
     if (!signedOutView || !signedInView) return;
@@ -91,9 +120,10 @@
     }
   }
 
-  document.querySelectorAll<HTMLButtonElement>(".oauth-btn").forEach((btn) => {
+  for (const btn of oauthButtons) {
     btn.addEventListener("click", async () => {
       const provider = btn.dataset.provider as "google" | "github" | "azure" | "linkedin_oidc" | undefined;
+      const label = btn.dataset.label || provider || "OAuth";
       if (!provider) return;
 
       if (!supabase) {
@@ -104,7 +134,16 @@
         return;
       }
 
-      if (authHint) authHint.textContent = "Redirecting to provider sign-in...";
+      if (enabledProviders && enabledProviders[provider] === false) {
+        if (authHint) {
+          authHint.textContent =
+            `${label} OAuth is not enabled in Supabase Auth Providers yet. Enter your email below for an instant Magic Link sign-in (works right now for Gmail & Outlook), or enable ${label} in Supabase Dashboard -> Authentication -> Providers.`;
+        }
+        magicEmail?.focus();
+        return;
+      }
+
+      if (authHint) authHint.textContent = `Redirecting to ${label} sign-in...`;
 
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -115,10 +154,10 @@
       });
 
       if (error && authHint) {
-        authHint.textContent = `Sign-in error (${provider}): ${error.message}. If this provider is not yet enabled in your Supabase Auth settings, try Email Magic Link below.`;
+        authHint.textContent = `Sign-in error (${label}): ${error.message}. Use Email Magic Link below or enable ${label} in Supabase Auth Providers.`;
       }
     });
-  });
+  }
 
   magicForm?.addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -144,7 +183,7 @@
     if (authHint) {
       authHint.textContent = error
         ? `Magic link error: ${error.message}`
-        : `Check ${email} for your one-click sign-in link.`;
+        : `Sign-in link sent! Check ${email} (and spam folder) and click the link to return signed in.`;
     }
   });
 
@@ -153,6 +192,8 @@
     await supabase.auth.signOut();
     setAuthUI(null);
   });
+
+  detectEnabledProviders();
 
   if (supabase) {
     supabase.auth.getSession().then(async ({ data }) => {
