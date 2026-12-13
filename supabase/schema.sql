@@ -1,4 +1,4 @@
--- FDE Pathfinder: Strategic Learner Analytics, Auth Sync & Admin Console Schema
+-- FDE Pathfinder: Hardened Executive Admin Backend (AAL2 TOTP MFA + Telemetry + Audit Logs)
 -- Safe to re-run in Supabase SQL Editor (Project -> SQL Editor -> New Query)
 
 create extension if not exists pgcrypto;
@@ -76,8 +76,39 @@ create table if not exists public.help_requests (
 create table if not exists public.admin_users (
   email text primary key,
   role text not null default 'admin',
+  is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
+
+alter table public.admin_users add column if not exists is_active boolean not null default true;
+
+-- Product & AI Assistant Telemetry Events (non-PII write-only for visitors, MFA-admin read-only)
+create table if not exists public.site_events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete set null,
+  session_id text,
+  event_type text not null,
+  track_id text,
+  path text,
+  meta jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_site_events_created_at on public.site_events (created_at desc);
+create index if not exists idx_site_events_type on public.site_events (event_type);
+
+-- Enterprise Admin Audit Trail
+create table if not exists public.admin_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_user_id uuid references auth.users(id) on delete set null,
+  actor_email text not null,
+  action text not null,
+  target_id text,
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists idx_admin_audit_created_at on public.admin_audit_logs (created_at desc);
 
 alter table public.learner_profiles enable row level security;
 alter table public.module_progress enable row level security;
@@ -85,8 +116,11 @@ alter table public.cert_progress enable row level security;
 alter table public.learner_milestones enable row level security;
 alter table public.help_requests enable row level security;
 alter table public.admin_users enable row level security;
+alter table public.site_events enable row level security;
+alter table public.admin_audit_logs enable row level security;
 
-create or replace function public.is_admin()
+-- 1. Check whether authenticated user's email is in active admin allowlist
+create or replace function public.is_admin_email()
 returns boolean
 language sql
 stable
@@ -96,58 +130,120 @@ as $$
   select exists (
     select 1
     from public.admin_users au
-    where lower(au.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    where au.is_active = true
+      and lower(au.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
 $$;
 
-create or replace function public.is_current_user_admin()
+-- 2. Strict Admin + MFA (AAL2) guard enforced inside Postgres JWT claims
+create or replace function public.is_admin_mfa()
 returns boolean
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select public.is_admin();
+  select public.is_admin_email()
+     and coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2';
 $$;
 
--- Learner & Admin Row-Level Security Policies
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select public.is_admin_mfa();
+$$;
+
+create or replace function public.get_admin_auth_status()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select jsonb_build_object(
+    'authenticated', (auth.uid() is not null),
+    'email', coalesce(auth.jwt() ->> 'email', ''),
+    'is_admin_email', public.is_admin_email(),
+    'aal', coalesce(auth.jwt() ->> 'aal', 'aal1'),
+    'mfa_verified', (coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2')
+  );
+$$;
+
+-- Hardened Row-Level Security Policies (Cross-learner reads/writes require AAL2 MFA admin)
 drop policy if exists "Users manage own profile" on public.learner_profiles;
 create policy "Users manage own profile"
   on public.learner_profiles for all
-  using (auth.uid() = user_id or public.is_admin())
-  with check (auth.uid() = user_id or public.is_admin());
+  using (auth.uid() = user_id or public.is_admin_mfa())
+  with check (auth.uid() = user_id or public.is_admin_mfa());
 
 drop policy if exists "Users manage own module progress" on public.module_progress;
 create policy "Users manage own module progress"
   on public.module_progress for all
-  using (auth.uid() = user_id or public.is_admin())
+  using (auth.uid() = user_id or public.is_admin_mfa())
   with check (auth.uid() = user_id);
 
 drop policy if exists "Users manage own cert progress" on public.cert_progress;
 create policy "Users manage own cert progress"
   on public.cert_progress for all
-  using (auth.uid() = user_id or public.is_admin())
+  using (auth.uid() = user_id or public.is_admin_mfa())
   with check (auth.uid() = user_id);
 
 drop policy if exists "Users manage own milestones" on public.learner_milestones;
 create policy "Users manage own milestones"
   on public.learner_milestones for all
-  using (auth.uid() = user_id or public.is_admin())
-  with check (auth.uid() = user_id or public.is_admin());
+  using (auth.uid() = user_id or public.is_admin_mfa())
+  with check (auth.uid() = user_id or public.is_admin_mfa());
 
 drop policy if exists "Users manage own help requests" on public.help_requests;
 create policy "Users manage own help requests"
   on public.help_requests for all
-  using (auth.uid() = user_id or public.is_admin())
-  with check (auth.uid() = user_id or public.is_admin());
+  using (auth.uid() = user_id or public.is_admin_mfa())
+  with check (auth.uid() = user_id or public.is_admin_mfa());
 
 drop policy if exists "Admins read admin_users" on public.admin_users;
 create policy "Admins read admin_users"
   on public.admin_users for select
-  using (public.is_admin());
+  using (public.is_admin_mfa());
 
--- Strategic Admin Snapshot RPC (returns cohort KPIs, funnel stats, learner roster, help queue, and project milestones)
-create or replace function public.get_admin_dashboard_snapshot()
+drop policy if exists "Anyone can insert site_events" on public.site_events;
+create policy "Anyone can insert site_events"
+  on public.site_events for insert
+  with check (user_id is null or auth.uid() = user_id);
+
+drop policy if exists "Admins read site_events" on public.site_events;
+create policy "Admins read site_events"
+  on public.site_events for select
+  using (public.is_admin_mfa());
+
+drop policy if exists "Admins read/write audit logs" on public.admin_audit_logs;
+create policy "Admins read/write audit logs"
+  on public.admin_audit_logs for all
+  using (public.is_admin_mfa())
+  with check (public.is_admin_mfa());
+
+-- Admin Audit Helper RPC
+create or replace function public.log_admin_action(p_action text, p_target_id text default null, p_details jsonb default '{}'::jsonb)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.is_admin_mfa() then
+    raise exception 'MFA_REQUIRED: Admin + AAL2 MFA privileges required';
+  end if;
+
+  insert into public.admin_audit_logs (actor_user_id, actor_email, action, target_id, details)
+  values (auth.uid(), coalesce(auth.jwt() ->> 'email', 'unknown'), p_action, p_target_id, coalesce(p_details, '{}'::jsonb));
+end;
+$$;
+
+-- CEO / Executive Admin Dashboard Snapshot RPC (Strictly enforces Admin Email + AAL2 MFA)
+create or replace function public.get_admin_dashboard_snapshot(p_days integer default 30)
 returns jsonb
 language plpgsql
 security definer
@@ -155,24 +251,54 @@ set search_path = public
 as $$
 declare
   result jsonb;
+  window_days integer := greatest(1, least(coalesce(p_days, 30), 3650));
 begin
-  if not public.is_admin() then
-    raise exception 'Forbidden: admin privileges required';
+  if not public.is_admin_email() then
+    raise exception 'Forbidden: account is not authorized for executive admin portal';
   end if;
+
+  if coalesce(auth.jwt() ->> 'aal', 'aal1') <> 'aal2' then
+    raise exception 'MFA_REQUIRED: Verify Authenticator TOTP (AAL2) before loading executive telemetry';
+  end if;
+
+  insert into public.admin_audit_logs (actor_user_id, actor_email, action, details)
+  values (auth.uid(), coalesce(auth.jwt() ->> 'email', 'unknown'), 'view_executive_snapshot', jsonb_build_object('window_days', window_days));
 
   select jsonb_build_object(
     'generated_at', now(),
+    'window_days', window_days,
     'summary', (
       select jsonb_build_object(
         'total_learners', (select count(*) from public.learner_profiles),
+        'new_learners_window', (select count(*) from public.learner_profiles where created_at >= now() - make_interval(days => window_days)),
+        'active_24h', (select count(*) from public.learner_profiles where last_seen_at >= now() - interval '1 day'),
         'active_7d', (select count(*) from public.learner_profiles where last_seen_at >= now() - interval '7 days'),
         'active_30d', (select count(*) from public.learner_profiles where last_seen_at >= now() - interval '30 days'),
         'activated_learners', (select count(distinct user_id) from public.module_progress where status = 'completed'),
+        'power_learners_3plus', (select count(*) from (select user_id from public.module_progress where status = 'completed' group by user_id having count(*) >= 3) q),
         'total_modules_completed', (select count(*) from public.module_progress where status = 'completed'),
         'open_help_requests', (select count(*) from public.help_requests where status in ('open', 'in_progress')),
-        'submitted_projects', (select count(*) from public.learner_milestones where status in ('submitted', 'reviewed'))
+        'resolved_help_requests', (select count(*) from public.help_requests where status = 'resolved'),
+        'submitted_projects', (select count(*) from public.learner_milestones where status in ('submitted', 'reviewed')),
+        'reviewed_projects', (select count(*) from public.learner_milestones where status = 'reviewed'),
+        'certs_passed_total', (select count(*) from public.cert_progress where status = 'passed'),
+        'site_sessions_window', (select count(distinct session_id) from public.site_events where session_id is not null and created_at >= now() - make_interval(days => window_days)),
+        'page_views_window', (select count(*) from public.site_events where event_type = 'page_view' and created_at >= now() - make_interval(days => window_days)),
+        'chat_queries_window', (select count(*) from public.site_events where event_type = 'chat_query' and created_at >= now() - make_interval(days => window_days)),
+        'chat_internal_hits_window', (select count(*) from public.site_events where event_type = 'chat_query' and (meta->>'source_tier') = 'internal' and created_at >= now() - make_interval(days => window_days))
       )
     ),
+    'daily_trend', coalesce((
+      select jsonb_agg(row_to_json(d) order by d.day asc)
+      from (
+        select
+          to_char(gs.day, 'YYYY-MM-DD') as day,
+          (select count(*)::int from public.module_progress mp where mp.status = 'completed' and mp.completed_at::date = gs.day::date) as completions,
+          (select count(*)::int from public.site_events se where se.event_type = 'page_view' and se.created_at::date = gs.day::date) as views,
+          (select count(*)::int from public.learner_profiles lp where lp.created_at::date = gs.day::date) as signups
+        from generate_series((now() - interval '13 days')::date, now()::date, interval '1 day') as gs(day)
+      ) d
+    ), '[]'::jsonb),
     'provider_breakdown', coalesce((
       select jsonb_agg(row_to_json(p))
       from (
@@ -188,12 +314,42 @@ begin
         select
           coalesce(mp.track_id, lp.selected_track_id, 'unassigned') as track_id,
           count(distinct coalesce(mp.user_id, lp.user_id))::int as learners,
-          count(mp.module_id) filter (where mp.status = 'completed')::int as completed_modules
+          count(mp.module_id) filter (where mp.status = 'completed')::int as completed_modules,
+          (select count(*)::int from public.learner_milestones lm where lm.track_id = coalesce(mp.track_id, lp.selected_track_id, 'unassigned')) as projects,
+          (select count(*)::int from public.help_requests hr where hr.track_id = coalesce(mp.track_id, lp.selected_track_id, 'unassigned') and hr.status in ('open', 'in_progress')) as open_help
         from public.learner_profiles lp
         full outer join public.module_progress mp on mp.user_id = lp.user_id
         group by 1
         order by 3 desc, 2 desc
       ) t
+    ), '[]'::jsonb),
+    'top_pages', coalesce((
+      select jsonb_agg(row_to_json(pg))
+      from (
+        select coalesce(path, '/') as path, count(*)::int as views
+        from public.site_events
+        where event_type = 'page_view'
+          and created_at >= now() - make_interval(days => window_days)
+        group by 1
+        order by 2 desc
+        limit 10
+      ) pg
+    ), '[]'::jsonb),
+    'chat_insights', coalesce((
+      select jsonb_agg(row_to_json(ci))
+      from (
+        select
+          coalesce(meta->>'query', '') as query,
+          coalesce(meta->>'source_tier', 'internal') as source_tier,
+          count(*)::int as hits,
+          max(created_at) as last_asked_at
+        from public.site_events
+        where event_type = 'chat_query'
+          and created_at >= now() - make_interval(days => window_days)
+        group by 1, 2
+        order by 3 desc, 4 desc
+        limit 15
+      ) ci
     ), '[]'::jsonb),
     'cert_pipeline', coalesce((
       select jsonb_agg(row_to_json(c))
@@ -221,12 +377,13 @@ begin
           lp.capstone_status,
           lp.capstone_repo_url,
           lp.last_seen_at,
+          lp.created_at,
           (select count(*)::int from public.module_progress mp where mp.user_id = lp.user_id and mp.status = 'completed') as modules_completed,
           (select count(*)::int from public.cert_progress cp where cp.user_id = lp.user_id and cp.status = 'passed') as certs_passed,
           (select count(*)::int from public.help_requests hr where hr.user_id = lp.user_id and hr.status in ('open', 'in_progress')) as open_help
         from public.learner_profiles lp
         order by lp.last_seen_at desc nulls last
-        limit 250
+        limit 300
       ) l
     ), '[]'::jsonb),
     'help_requests', coalesce((
@@ -271,12 +428,18 @@ begin
         order by lm.created_at desc
         limit 100
       ) m
+    ), '[]'::jsonb),
+    'audit_logs', coalesce((
+      select jsonb_agg(row_to_json(al))
+      from (
+        select id, actor_email, action, target_id, details, created_at
+        from public.admin_audit_logs
+        order by created_at desc
+        limit 50
+      ) al
     ), '[]'::jsonb)
   ) into result;
 
   return result;
 end;
 $$;
-
--- To grant yourself admin access, run in Supabase SQL Editor with your sign-in email:
--- insert into public.admin_users (email) values ('your-admin-email@example.com') on conflict do nothing;

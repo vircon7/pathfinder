@@ -116,7 +116,9 @@ try {
     assertIncludes(route, html, "<nav", "navigation landmark");
     assertIncludes(route, html, "<footer", "footer landmark");
     assertIncludes(route, html, 'id="theme-toggle"', "theme toggle button");
-    assertIncludes(route, html, 'id="chat-launcher-btn"', "PathGuide chat widget");
+    if (route !== "/admin") {
+      assertIncludes(route, html, 'id="chat-launcher-btn"', "PathGuide chat widget");
+    }
 
     for (const match of html.matchAll(/href="(\/[^"#?]*)(?:[#?][^"]*)?"/g)) {
       internalLinksToVerify.add(match[1] || "/");
@@ -196,9 +198,21 @@ try {
   assertIncludes("/dashboard", dashboard, 'id="help-form"', "Mentor help request form");
 
   const adminHtml = htmlByRoute["/admin"] || "";
-  assertIncludes("/admin", adminHtml, 'id="admin-gate"', "Admin access gate");
+  if (home.includes('href="/admin"')) {
+    errors.push("Public home page should not expose /admin link in public footer");
+  }
+  if (adminHtml.includes('id="chat-launcher-btn"')) {
+    errors.push("/admin must be isolated and should not mount public learner chat widget");
+  }
+  assertIncludes("/admin", adminHtml, 'content="noindex, nofollow"', "noindex meta tag");
+  assertIncludes("/admin", adminHtml, 'id="admin-signin-card"', "Admin sign-in gate");
+  assertIncludes("/admin", adminHtml, 'id="admin-mfa-gate"', "Admin TOTP MFA gate");
+  assertIncludes("/admin", adminHtml, 'id="admin-totp-enroll"', "Admin TOTP enrollment UI");
+  assertIncludes("/admin", adminHtml, 'id="admin-totp-verify"', "Admin TOTP challenge UI");
   assertIncludes("/admin", adminHtml, 'id="admin-workspace"', "Admin workspace");
-  assertIncludes("/admin", adminHtml, 'id="admin-demo-btn"', "Admin demo telemetry button");
+  assertIncludes("/admin", adminHtml, 'id="exec-trend-chart"', "Executive 14-day trend chart");
+  assertIncludes("/admin", adminHtml, 'id="exec-funnel-bars"', "Executive conversion funnel");
+  assertIncludes("/admin", adminHtml, 'id="admin-audit-tbody"', "Admin security audit table");
   assertIncludes("/admin", adminHtml, 'id="admin-roster-tbody"', "Admin learner roster");
   assertIncludes("/admin", adminHtml, 'id="admin-help-list"', "Admin help queue");
   assertIncludes("/admin", adminHtml, 'id="admin-projects-list"', "Admin projects review");

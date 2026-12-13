@@ -1,0 +1,372 @@
+---
+import { getBrand } from "../lib/content";
+
+interface Props {
+  title?: string;
+}
+
+const brand = getBrand();
+const { title = "Executive Admin Portal" } = Astro.props;
+const pageTitle = `${title} — ${brand.name}`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{pageTitle}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem("fde_pathfinder_theme_v1") || "system";
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+      })();
+    </script>
+    <style is:global>
+      :root {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f5f5f7;
+        --surface: #ffffff;
+        --surface-muted: #f9fafb;
+        --text-primary: #1d1d1f;
+        --text-secondary: #424245;
+        --text-muted: #6e6e73;
+        --border: rgba(0, 0, 0, 0.08);
+        --border-strong: rgba(0, 0, 0, 0.16);
+        --accent: #0071e3;
+        --accent-hover: #0062c4;
+        --accent-soft: rgba(0, 113, 227, 0.09);
+        --nav-bg: rgba(255, 255, 255, 0.85);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+        --shadow-md: 0 14px 32px -12px rgba(0, 0, 0, 0.12);
+        --status-active: #047857;
+        --status-active-bg: rgba(16, 185, 129, 0.12);
+        --status-verify: #b45309;
+        --status-verify-bg: rgba(245, 158, 11, 0.14);
+        --status-retired: #b91c1c;
+        --status-retired-bg: rgba(239, 68, 68, 0.12);
+        --status-beta: #0369a1;
+        --status-beta-bg: rgba(14, 165, 233, 0.12);
+        --radius-card: 18px;
+        --radius-item: 12px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg-primary: #060709;
+          --bg-secondary: #101218;
+          --surface: #151820;
+          --surface-muted: #1b1f29;
+          --text-primary: #f5f5f7;
+          --text-secondary: #d2d2d7;
+          --text-muted: #98989f;
+          --border: rgba(255, 255, 255, 0.09);
+          --border-strong: rgba(255, 255, 255, 0.18);
+          --accent: #2997ff;
+          --accent-hover: #52abff;
+          --accent-soft: rgba(41, 151, 255, 0.15);
+          --nav-bg: rgba(6, 7, 9, 0.84);
+          --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+          --shadow-md: 0 18px 40px -14px rgba(0, 0, 0, 0.78);
+          --status-active: #34d399;
+          --status-active-bg: rgba(52, 211, 153, 0.14);
+          --status-verify: #fbbf24;
+          --status-verify-bg: rgba(251, 191, 36, 0.14);
+          --status-retired: #f87171;
+          --status-retired-bg: rgba(248, 113, 113, 0.14);
+          --status-beta: #38bdf8;
+          --status-beta-bg: rgba(56, 189, 248, 0.14);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg-primary: #060709;
+        --bg-secondary: #101218;
+        --surface: #151820;
+        --surface-muted: #1b1f29;
+        --text-primary: #f5f5f7;
+        --text-secondary: #d2d2d7;
+        --text-muted: #98989f;
+        --border: rgba(255, 255, 255, 0.09);
+        --border-strong: rgba(255, 255, 255, 0.18);
+        --accent: #2997ff;
+        --accent-hover: #52abff;
+        --accent-soft: rgba(41, 151, 255, 0.15);
+        --nav-bg: rgba(6, 7, 9, 0.84);
+        --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+        --shadow-md: 0 18px 40px -14px rgba(0, 0, 0, 0.78);
+        --status-active: #34d399;
+        --status-active-bg: rgba(52, 211, 153, 0.14);
+        --status-verify: #fbbf24;
+        --status-verify-bg: rgba(251, 191, 36, 0.14);
+        --status-retired: #f87171;
+        --status-retired-bg: rgba(248, 113, 113, 0.14);
+        --status-beta: #38bdf8;
+        --status-beta-bg: rgba(56, 189, 248, 0.14);
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-size: 15px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      code, pre, .mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+      .admin-nav-bar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: var(--nav-bg);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border-bottom: 1px solid var(--border);
+      }
+      .admin-nav-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        min-height: 56px;
+        padding: 0.5rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+      }
+      .admin-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-weight: 700;
+        color: var(--text-primary);
+      }
+      .admin-mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: inline-grid;
+        place-items: center;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 800;
+      }
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+      .bento-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+      .bento-span-12 { grid-column: span 12; }
+      .bento-span-8 { grid-column: span 8; }
+      .bento-span-6 { grid-column: span 6; }
+      .bento-span-4 { grid-column: span 4; }
+      .bento-span-3 { grid-column: span 3; }
+      @media (max-width: 960px) {
+        .bento-span-8, .bento-span-6, .bento-span-4, .bento-span-3 { grid-column: span 12; }
+      }
+      .bento-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: 1.35rem;
+        box-shadow: var(--shadow-sm);
+      }
+      .meta-chip {
+        display: inline-flex;
+        align-items: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        font-weight: 500;
+        padding: 0.22rem 0.58rem;
+        border-radius: 999px;
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+      }
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 0.22rem 0.62rem;
+        border-radius: 999px;
+      }
+      .status-badge.is-active { color: var(--status-active); background: var(--status-active-bg); }
+      .status-badge.is-verify { color: var(--status-verify); background: var(--status-verify-bg); }
+      .status-badge.is-retired { color: var(--status-retired); background: var(--status-retired-bg); }
+      .status-badge.is-beta { color: var(--status-beta); background: var(--status-beta-bg); }
+
+      .learn-callout {
+        padding: 0.95rem 1.15rem;
+        border-radius: var(--radius-item);
+        background: var(--bg-secondary);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+      }
+      .learn-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+      .learn-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.86rem;
+      }
+      .learn-table th {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.71rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        background: var(--bg-secondary);
+        padding: 0.75rem 0.95rem;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .learn-table td {
+        padding: 0.75rem 0.95rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-secondary);
+        vertical-align: top;
+      }
+      .learn-table tr:last-child td { border-bottom: none; }
+      .field-control {
+        padding: 0.52rem 0.78rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-muted);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.88rem;
+      }
+      .pill-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.56rem 1.15rem;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: none;
+        cursor: pointer;
+      }
+      .pill-primary:hover { background: var(--accent-hover); text-decoration: none; }
+      .pill-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.54rem 1.1rem;
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: 1px solid var(--border-strong);
+        cursor: pointer;
+      }
+      .pill-secondary:hover { background: var(--bg-secondary); text-decoration: none; }
+      .admin-footer {
+        border-top: 1px solid var(--border);
+        background: var(--bg-secondary);
+        color: var(--text-muted);
+        font-size: 0.78rem;
+        padding: 1.5rem 0;
+        margin-top: 3rem;
+      }
+      @media print {
+        .admin-nav-bar, .no-print { display: none !important; }
+        body { background: #ffffff; color: #000000; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="admin-nav-bar">
+      <div class="admin-nav-inner">
+        <div class="admin-brand">
+          <span class="admin-mark">{brand.shortMark}</span>
+          <span>{brand.name}</span>
+          <span class="meta-chip" style="color: var(--accent);">EXECUTIVE ADMIN PORTAL</span>
+        </div>
+
+        <nav aria-label="Admin Navigation" style="display:flex; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+          <span id="nav-mfa-badge" class="status-badge is-verify">AAL1 · MFA Required</span>
+          <span id="nav-admin-email" class="mono" style="font-size:0.78rem; color:var(--text-muted);">Signed Out</span>
+          <button type="button" id="theme-toggle" class="pill-secondary" style="padding:0.32rem 0.78rem; font-size:0.76rem;">
+            Theme: System
+          </button>
+          <button type="button" id="admin-signout-btn" class="pill-secondary" style="display:none; padding:0.32rem 0.78rem; font-size:0.76rem;">
+            Sign Out
+          </button>
+          <a href="/" class="mono" style="font-size:0.78rem; color:var(--text-secondary); padding:0.25rem 0.45rem;">← Public Site</a>
+        </nav>
+      </div>
+    </header>
+
+    <main style="padding: 2rem 0 3rem;">
+      <slot />
+    </main>
+
+    <footer class="admin-footer">
+      <div class="wrap" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.75rem;">
+        <span>{brand.name} · Restricted Executive Operations &amp; Telemetry Console (AAL2 MFA Enforced)</span>
+        <span class="mono">Protected by Supabase Row-Level Security</span>
+      </div>
+    </footer>
+
+    <script>
+      const modes = ["system", "light", "dark"];
+      const btn = document.getElementById("theme-toggle");
+      function setMode(mode: string) {
+        if (mode === "light" || mode === "dark") {
+          document.documentElement.setAttribute("data-theme", mode);
+        } else {
+          document.documentElement.removeAttribute("data-theme");
+        }
+        localStorage.setItem("fde_pathfinder_theme_v1", mode);
+        const label = mode[0].toUpperCase() + mode.slice(1);
+        if (btn) btn.textContent = `Theme: ${label}`;
+      }
+      setMode(localStorage.getItem("fde_pathfinder_theme_v1") || "system");
+      btn?.addEventListener("click", () => {
+        const current = localStorage.getItem("fde_pathfinder_theme_v1") || "system";
+        const next = modes[(modes.indexOf(current) + 1) % modes.length];
+        setMode(next);
+      });
+    </script>
+  </body>
+</html>

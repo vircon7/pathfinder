@@ -1,108 +1,220 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import AuthPanel from "../components/AuthPanel.astro";
+import AdminLayout from "../layouts/AdminLayout.astro";
 import { getAllTracks } from "../lib/content";
 
 const tracks = getAllTracks();
 const trackMeta = tracks.map((t) => ({
   id: t.id,
+  domain: t.domain,
   ecosystem: t.ecosystem,
   title: t.title,
-  moduleCount: t.moduleCount
+  moduleCount: t.moduleCount,
+  totalHours: t.totalHours
 }));
 ---
-<BaseLayout title="Admin Analytics & Learner Operations Console" fullBleed={true}>
-  <section class="band-alt" style="padding: 3rem 0 2.5rem;">
-    <div class="wrap">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:1.25rem;">
-        <div style="max-width: 66ch;">
-          <p class="page-eyebrow">Admin Operations &amp; Telemetry</p>
-          <h1 class="page-title" style="margin-bottom: 0.5rem;">Learner Insights, Support Queue &amp; Project Review</h1>
-          <p class="page-lead">
-            Role-gated backend console tracking sign-ins by provider, 7-day/30-day active learners, track completion funnels, certification pipelines, capstone submissions, and mentor help requests.
-          </p>
-        </div>
-
-        <div style="display:flex; flex-wrap:wrap; gap:0.65rem; align-items:center;">
-          <span id="admin-mode-badge" class="status-badge is-verify">Auth Check Pending</span>
-          <button type="button" id="admin-refresh-btn" class="pill-secondary" style="padding:0.45rem 1rem; font-size:0.84rem;">Refresh Live Data</button>
-          <button type="button" id="admin-demo-btn" class="pill-primary" style="padding:0.47rem 1.05rem; font-size:0.84rem;">Preview Demo Telemetry</button>
-        </div>
+<AdminLayout title="Executive Operations & MFA Admin Portal">
+  <div class="wrap">
+    <!-- 1. Admin Sign-In Gate (Hidden once signed in) -->
+    <section id="admin-signin-card" class="bento-card" style="max-width: 640px; margin: 2.5rem auto; padding: 2rem;">
+      <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.35rem;">
+        RESTRICTED ACCESS · STEP 1 OF 2
       </div>
-    </div>
-  </section>
+      <h1 style="margin:0 0 0.5rem; font-size:1.6rem; font-weight:800; letter-spacing:-0.025em;">
+        Executive Admin Sign-In
+      </h1>
+      <p style="margin:0 0 1.35rem; font-size:0.92rem; color:var(--text-secondary);">
+        This portal is strictly restricted to authorized administrators in <code class="mono">public.admin_users</code> and enforces Authenticator App TOTP MFA (AAL2) before any learner data is accessible.
+      </p>
 
-  <section class="band" style="padding: 2.25rem 0 5rem; border-bottom: none;">
-    <div class="wrap">
-      <AuthPanel />
+      <div style="display:grid; gap:1rem;">
+        <button type="button" id="admin-google-btn" class="pill-primary" style="justify-content:center; padding:0.68rem 1.25rem;">
+          Sign in with Google (Authorized Admin)
+        </button>
 
-      <!-- Access Control Gate -->
-      <div id="admin-gate" class="bento-card-static" style="padding: 1.65rem; margin-bottom: 1.75rem;">
-        <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.3rem;">ADMIN ACCESS GATE</div>
-        <h2 style="margin:0 0 0.45rem; font-size:1.18rem; font-weight:700;">Live Telemetry Requires an Authorized Admin Account</h2>
-        <p id="admin-gate-msg" style="margin:0 0 1rem; font-size:0.92rem; color:var(--text-secondary);">
-          Checking authentication and admin role via Supabase RLS...
-        </p>
-        <div class="learn-callout">
-          <strong style="display:block; color:var(--text-primary); margin-bottom:0.35rem;">How to enable Admin access in Supabase SQL Editor:</strong>
-          <code style="display:block; font-size:0.82rem; overflow-x:auto;">
-            insert into public.admin_users (email) values ('your-email@example.com') on conflict do nothing;
-          </code>
-          <span style="display:block; margin-top:0.45rem; font-size:0.84rem;">
-            You can also click <strong>Preview Demo Telemetry</strong> above to inspect every strategic view before learners sign up.
+        <form id="admin-magic-form" style="display:flex; flex-wrap:wrap; gap:0.6rem; padding-top:0.95rem; border-top:1px solid var(--border);">
+          <input
+            id="admin-magic-email"
+            type="email"
+            required
+            placeholder="admin@company.com"
+            class="field-control"
+            style="flex:1; min-width:220px;"
+          />
+          <button type="submit" class="pill-secondary">Send Admin Magic Link</button>
+        </form>
+
+        <p id="admin-signin-msg" class="mono" style="margin:0; font-size:0.8rem; color:var(--text-muted);"></p>
+      </div>
+    </section>
+
+    <!-- 2. Unauthorized Email Gate -->
+    <section id="admin-denied-card" hidden class="bento-card" style="max-width: 640px; margin: 2.5rem auto; padding: 2rem;">
+      <div class="status-badge is-retired" style="margin-bottom:0.65rem;">403 · Unauthorized Identity</div>
+      <h2 style="margin:0 0 0.5rem; font-size:1.35rem; font-weight:800;">Executive Portal Access Denied</h2>
+      <p id="admin-denied-msg" style="margin:0 0 1.15rem; font-size:0.92rem; color:var(--text-secondary);">
+        This account is not listed in <code class="mono">public.admin_users</code>.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem;">
+        <button type="button" id="denied-signout-btn" class="pill-primary">Sign Out &amp; Switch Account</button>
+        <a href="/" class="pill-secondary">Return to Public Site</a>
+      </div>
+    </section>
+
+    <!-- 3. TOTP Authenticator MFA Gate (AAL1 -> AAL2) -->
+    <section id="admin-mfa-gate" hidden class="bento-card" style="max-width: 640px; margin: 2.5rem auto; padding: 2rem;">
+      <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.35rem;">
+        TWO-FACTOR VERIFICATION · STEP 2 OF 2 (AAL2)
+      </div>
+      <h2 style="margin:0 0 0.5rem; font-size:1.45rem; font-weight:800;">Authenticator App Verification Required</h2>
+      <p style="margin:0 0 1.25rem; font-size:0.9rem; color:var(--text-secondary);">
+        PostgreSQL Row-Level Security blocks all executive telemetry until your session reaches <strong>AAL2</strong> via a TOTP Authenticator App (Google Authenticator, Microsoft Authenticator, or 1Password).
+      </p>
+
+      <!-- First-time TOTP Enrollment -->
+      <div id="admin-totp-enroll" hidden style="display:grid; gap:1rem; padding:1.15rem; border-radius:14px; background:var(--bg-secondary); border:1px solid var(--border);">
+        <div>
+          <strong style="display:block; font-size:0.96rem;">First-Time Setup: Scan QR Code in Your Authenticator App</strong>
+          <span style="font-size:0.84rem; color:var(--text-secondary);">
+            Scan the QR code below or enter the setup secret manually, then enter the 6-digit code to lock MFA onto your admin account.
           </span>
         </div>
+        <div style="display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center;">
+          <img id="totp-qr-img" alt="TOTP Authenticator QR Code" width="164" height="164" style="background:#ffffff; padding:8px; border-radius:12px; border:1px solid var(--border);" />
+          <div style="flex:1; min-width:210px;">
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.25rem;">MANUAL SETUP SECRET</div>
+            <code id="totp-secret" style="display:block; word-break:break-all; padding:0.55rem 0.7rem; border-radius:8px; background:var(--surface); border:1px solid var(--border); font-size:0.8rem;"></code>
+          </div>
+        </div>
+        <form id="totp-enroll-form" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+          <input id="totp-enroll-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" class="field-control mono" style="width:150px; letter-spacing:0.15em;" />
+          <button type="submit" class="pill-primary">Verify &amp; Activate MFA</button>
+        </form>
       </div>
 
-      <!-- Main Admin Analytics Workspace -->
-      <div id="admin-workspace" hidden style="display:grid; gap:1.75rem;">
-        <!-- 1. Executive KPI Strip -->
+      <!-- Existing TOTP Challenge -->
+      <div id="admin-totp-verify" hidden style="display:grid; gap:0.85rem; padding:1.15rem; border-radius:14px; background:var(--bg-secondary); border:1px solid var(--border);">
+        <strong style="font-size:0.96rem;">Enter 6-Digit Code from Your Authenticator App</strong>
+        <form id="totp-verify-form" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+          <input id="totp-verify-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" class="field-control mono" style="width:160px; letter-spacing:0.18em;" />
+          <button type="submit" class="pill-primary">Unlock Executive Portal</button>
+        </form>
+      </div>
+
+      <p id="mfa-status-msg" class="mono" style="margin:0.9rem 0 0; font-size:0.8rem; color:var(--accent);"></p>
+    </section>
+
+    <!-- 4. Executive CEO / Leadership Workspace (Unlocked ONLY at AAL2) -->
+    <div id="admin-workspace" hidden style="display:grid; gap:1.5rem;">
+      <!-- Executive Toolbar -->
+      <section class="bento-card" style="padding:1.4rem 1.55rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+        <div>
+          <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent);">EXECUTIVE COMMAND CENTER</div>
+          <h1 style="margin:0.15rem 0 0.25rem; font-size:1.55rem; font-weight:800; letter-spacing:-0.025em;">
+            Platform Growth, Learning Health &amp; Operations
+          </h1>
+          <div id="exec-generated-at" class="mono" style="font-size:0.76rem; color:var(--text-muted);">Loading snapshot...</div>
+        </div>
+
+        <div class="no-print" style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
+          <select id="exec-window-select" class="field-control" style="padding:0.44rem 0.75rem; font-size:0.83rem;">
+            <option value="7">Last 7 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="90">Last 90 Days</option>
+            <option value="3650">All Time</option>
+          </select>
+          <button type="button" id="admin-refresh-btn" class="pill-secondary">Refresh</button>
+          <button type="button" id="admin-brief-btn" class="pill-secondary">Download Brief (.md)</button>
+          <button type="button" id="admin-export-csv" class="pill-secondary">Export Cohort CSV</button>
+          <button type="button" id="admin-print-btn" class="pill-primary">Print / Save PDF</button>
+        </div>
+      </section>
+
+      <!-- Section Tabs -->
+      <div class="no-print" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+        <button type="button" class="exec-tab is-active" data-tab="all">All Executive Views</button>
+        <button type="button" class="exec-tab" data-tab="overview">Growth &amp; Funnel</button>
+        <button type="button" class="exec-tab" data-tab="curriculum">Curriculum &amp; PathGuide AI</button>
+        <button type="button" class="exec-tab" data-tab="ops">Mentor Queue &amp; Capstones</button>
+        <button type="button" class="exec-tab" data-tab="governance">Cohort Roster &amp; Audit Log</button>
+      </div>
+
+      <!-- VIEW 1: North-Star KPIs, Funnel & 14-Day Trend -->
+      <div class="exec-section" data-section="overview" style="display:grid; gap:1.15rem;">
         <div class="bento-grid">
-          <div class="bento-card bento-span-4" style="padding:1.35rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">LOGGED-IN LEARNERS</div>
-            <div id="kpi-total" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
-            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Total synced accounts</div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">REGISTERED LEARNERS</div>
+            <div id="kpi-total" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+            <div id="kpi-new-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">+0 in window</div>
           </div>
-          <div class="bento-card bento-span-4" style="padding:1.35rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">ACTIVELY LEARNING (7D WAU)</div>
-            <div id="kpi-wau" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
-            <div id="kpi-mau" class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">30d MAU: 0</div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">ACTIVE LEARNERS (WAU / MAU)</div>
+            <div id="kpi-wau" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+            <div id="kpi-stickiness" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">MAU: 0 · DAU: 0</div>
           </div>
-          <div class="bento-card bento-span-4" style="padding:1.35rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">ACTIVATION RATE</div>
-            <div id="kpi-activation" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0%</div>
-            <div id="kpi-activated-sub" class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">0 learners with &ge;1 module</div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">ACTIVATION RATE</div>
+            <div id="kpi-activation" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0%</div>
+            <div id="kpi-power" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 power learners (&ge;3 mods)</div>
           </div>
-          <div class="bento-card bento-span-4" style="padding:1.35rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">MODULES COMPLETED</div>
-            <div id="kpi-modules" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
-            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Cumulative syllabus progress</div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">MODULES COMPLETED</div>
+            <div id="kpi-modules" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+            <div class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">Verified syllabus completions</div>
           </div>
-          <div class="bento-card bento-span-4" style="padding:1.35rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">OPEN HELP REQUESTS</div>
-            <div id="kpi-help" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem; color:var(--accent);">0</div>
-            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Learners requesting mentor support</div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">SITE TRAFFIC (WINDOW)</div>
+            <div id="kpi-views" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+            <div id="kpi-sessions" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 unique sessions</div>
           </div>
-          <div class="bento-card bento-span-4" style="padding:1.35rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--text-muted);">SUBMITTED PROJECTS</div>
-            <div id="kpi-projects" style="font-size:1.85rem; font-weight:800; margin-top:0.25rem;">0</div>
-            <div class="mono" style="font-size:0.76rem; color:var(--text-secondary); margin-top:0.2rem;">Capstone repos &amp; walkthroughs</div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">PATHGUIDE AI HIT RATE</div>
+            <div id="kpi-ai-rate" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">—</div>
+            <div id="kpi-ai-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 queries in window</div>
+          </div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">MENTOR HELP SLA</div>
+            <div id="kpi-help" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem; color:var(--accent);">0</div>
+            <div id="kpi-help-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 resolved</div>
+          </div>
+          <div class="bento-card bento-span-3">
+            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">CAPSTONES &amp; CERTS</div>
+            <div id="kpi-projects" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+            <div id="kpi-certs-passed" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 certs passed</div>
           </div>
         </div>
 
-        <!-- 2. Track Funnel + Auth Provider & Certification Pipeline -->
-        <div class="bento-grid" style="align-items:start;">
-          <section class="bento-card-static bento-span-8" style="padding:1.6rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.25rem;">CURRICULUM FUNNEL</div>
-            <h2 style="margin:0 0 0.85rem; font-size:1.18rem; font-weight:700;">Track Adoption &amp; Completion Depth</h2>
+        <div class="bento-grid">
+          <section class="bento-card bento-span-7" style="grid-column: span 7;">
+            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">14-DAY MOMENTUM</div>
+            <h2 style="margin:0.2rem 0 0.8rem; font-size:1.12rem; font-weight:700;">Daily Page Views, Sign-Ups &amp; Completions</h2>
+            <div id="exec-trend-chart" style="min-height:170px;"></div>
+          </section>
+
+          <section class="bento-card bento-span-5" style="grid-column: span 5;">
+            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">CONVERSION FUNNEL</div>
+            <h2 style="margin:0.2rem 0 0.8rem; font-size:1.12rem; font-weight:700;">Learner Lifecycle Stages</h2>
+            <div id="exec-funnel-bars" style="display:grid; gap:0.65rem;"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- VIEW 2: Curriculum, Top Pages, Cert Pipeline & PathGuide AI Content Gaps -->
+      <div class="exec-section" data-section="curriculum" style="display:grid; gap:1.15rem;">
+        <div class="bento-grid">
+          <section class="bento-card bento-span-8">
+            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">ECOSYSTEM PERFORMANCE</div>
+            <h2 style="margin:0.2rem 0 0.85rem; font-size:1.14rem; font-weight:700;">Track Adoption, Depth &amp; Blocker Signals</h2>
             <div class="learn-table-wrap">
               <table class="learn-table">
                 <thead>
                   <tr>
-                    <th>Track</th>
+                    <th>Domain</th>
+                    <th>Track / Ecosystem</th>
                     <th>Learners</th>
-                    <th>Completed Modules</th>
-                    <th>Avg Modules / Learner</th>
+                    <th>Completions</th>
+                    <th>Avg / Learner</th>
+                    <th>Capstones</th>
+                    <th>Open Help</th>
                   </tr>
                 </thead>
                 <tbody id="admin-track-tbody"></tbody>
@@ -110,27 +222,47 @@ const trackMeta = tracks.map((t) => ({
             </div>
           </section>
 
-          <div class="bento-span-4" style="display:grid; gap:1.15rem;">
-            <section class="bento-card-static" style="padding:1.45rem;">
-              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.25rem;">IDENTITY MIX</div>
-              <h2 style="margin:0 0 0.75rem; font-size:1.1rem; font-weight:700;">Logins by Provider</h2>
-              <div id="admin-providers-list" style="display:grid; gap:0.55rem;"></div>
+          <div class="bento-span-4" style="display:grid; gap:1rem;">
+            <section class="bento-card">
+              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">TOP DESTINATIONS</div>
+              <h2 style="margin:0.2rem 0 0.7rem; font-size:1.06rem; font-weight:700;">Most Visited Routes</h2>
+              <div id="admin-top-pages" style="display:grid; gap:0.45rem;"></div>
             </section>
 
-            <section class="bento-card-static" style="padding:1.45rem;">
-              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.25rem;">CREDENTIAL PIPELINE</div>
-              <h2 style="margin:0 0 0.75rem; font-size:1.1rem; font-weight:700;">Certification Intent &amp; Passes</h2>
-              <div id="admin-certs-list" style="display:grid; gap:0.55rem;"></div>
+            <section class="bento-card">
+              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">CREDENTIAL PIPELINE</div>
+              <h2 style="margin:0.2rem 0 0.7rem; font-size:1.06rem; font-weight:700;">Certification Intent &amp; Passes</h2>
+              <div id="admin-certs-list" style="display:grid; gap:0.45rem;"></div>
             </section>
           </div>
         </div>
 
-        <!-- 3. Mentor Help Queue & Intervention -->
-        <section class="bento-card-static" style="padding:1.65rem;">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
+        <section class="bento-card">
+          <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">AI ASSISTANT INTELLIGENCE</div>
+          <h2 style="margin:0.2rem 0 0.8rem; font-size:1.14rem; font-weight:700;">Top PathGuide Learner Questions &amp; Content Gaps</h2>
+          <div class="learn-table-wrap">
+            <table class="learn-table">
+              <thead>
+                <tr>
+                  <th>Question Asked</th>
+                  <th>Resolution Tier</th>
+                  <th>Queries</th>
+                  <th>Last Asked</th>
+                </tr>
+              </thead>
+              <tbody id="admin-chat-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW 3: Mentor Support & Capstone Review -->
+      <div class="exec-section" data-section="ops" style="display:grid; gap:1.15rem;">
+        <section class="bento-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem; margin-bottom:0.9rem;">
             <div>
-              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.2rem;">LEARNER SUPPORT</div>
-              <h2 style="margin:0; font-size:1.2rem; font-weight:700;">Help Requests &amp; Mentor Replies</h2>
+              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">LEARNER INTERVENTION</div>
+              <h2 style="margin:0.2rem 0 0; font-size:1.16rem; font-weight:700;">Mentor Help Queue</h2>
             </div>
             <select id="admin-help-filter" class="field-control" style="padding:0.4rem 0.75rem;">
               <option value="all">All Requests</option>
@@ -139,35 +271,59 @@ const trackMeta = tracks.map((t) => ({
               <option value="resolved">Resolved</option>
             </select>
           </div>
-          <div id="admin-help-list" style="display:grid; gap:0.85rem;"></div>
+          <div id="admin-help-list" style="display:grid; gap:0.8rem;"></div>
         </section>
 
-        <!-- 4. Projects & Capstone Milestones -->
-        <section class="bento-card-static" style="padding:1.65rem;">
-          <div style="margin-bottom:1rem;">
-            <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.2rem;">PORTFOLIO PROOF</div>
-            <h2 style="margin:0; font-size:1.2rem; font-weight:700;">Submitted Projects, Repos &amp; Milestones</h2>
-          </div>
-          <div id="admin-projects-list" style="display:grid; gap:0.85rem;"></div>
+        <section class="bento-card">
+          <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">PORTFOLIO PROOF</div>
+          <h2 style="margin:0.2rem 0 0.9rem; font-size:1.16rem; font-weight:700;">Capstone Submissions &amp; Review</h2>
+          <div id="admin-projects-list" style="display:grid; gap:0.8rem;"></div>
         </section>
+      </div>
 
-        <!-- 5. Learner Roster & Drill-Down -->
-        <section class="bento-card-static" style="padding:1.65rem;">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
-            <div>
-              <div class="mono" style="font-size:0.72rem; color:var(--accent); font-weight:600; margin-bottom:0.2rem;">COHORT ROSTER</div>
-              <h2 style="margin:0; font-size:1.2rem; font-weight:700;">Individual Learner Progress</h2>
+      <!-- VIEW 4: Cohort Roster, Identity Mix & Admin Security Audit Log -->
+      <div class="exec-section" data-section="governance" style="display:grid; gap:1.15rem;">
+        <div class="bento-grid">
+          <section class="bento-card bento-span-4">
+            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">IDENTITY MIX</div>
+            <h2 style="margin:0.2rem 0 0.75rem; font-size:1.08rem; font-weight:700;">Sign-Ins by Provider</h2>
+            <div id="admin-providers-list" style="display:grid; gap:0.5rem;"></div>
+          </section>
+
+          <section class="bento-card bento-span-8">
+            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">SECURITY &amp; GOVERNANCE</div>
+            <h2 style="margin:0.2rem 0 0.75rem; font-size:1.08rem; font-weight:700;">Executive Admin Audit Trail</h2>
+            <div class="learn-table-wrap">
+              <table class="learn-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Admin Email</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-audit-tbody"></tbody>
+              </table>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
-              <input id="admin-learner-search" type="search" placeholder="Search name, email, or track..." class="field-control" style="min-width:210px; padding:0.42rem 0.8rem;" />
-              <select id="admin-learner-segment" class="field-control" style="padding:0.42rem 0.75rem;">
+          </section>
+        </div>
+
+        <section class="bento-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem; margin-bottom:0.9rem;">
+            <div>
+              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">COHORT DIRECTORY</div>
+              <h2 style="margin:0.2rem 0 0; font-size:1.16rem; font-weight:700;">All Learners &amp; Individual Progress</h2>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+              <input id="admin-learner-search" type="search" placeholder="Search name, email, or track..." class="field-control" style="min-width:210px;" />
+              <select id="admin-learner-segment" class="field-control">
                 <option value="all">All Learners</option>
                 <option value="active">Active (&ge;1 module)</option>
-                <option value="stalled">Zero Modules (Needs Nudge)</option>
-                <option value="help">Has Open Help Request</option>
-                <option value="capstone">Has Capstone Repo</option>
+                <option value="stalled">Stalled (0 modules)</option>
+                <option value="help">Needs Help</option>
+                <option value="capstone">Has Capstone</option>
               </select>
-              <button type="button" id="admin-export-csv" class="pill-secondary" style="padding:0.42rem 0.95rem; font-size:0.82rem;">Export CSV</button>
             </div>
           </div>
 
@@ -176,11 +332,11 @@ const trackMeta = tracks.map((t) => ({
               <thead>
                 <tr>
                   <th>Learner</th>
-                  <th>Login Provider</th>
-                  <th>Active Track</th>
+                  <th>Provider</th>
+                  <th>Track</th>
                   <th>Modules</th>
                   <th>Pace</th>
-                  <th>Certs Passed</th>
+                  <th>Certs</th>
                   <th>Capstone</th>
                   <th>Open Help</th>
                   <th>Last Seen</th>
@@ -192,7 +348,32 @@ const trackMeta = tracks.map((t) => ({
         </section>
       </div>
     </div>
-  </section>
+  </div>
+
+  <style>
+    .exec-tab {
+      appearance: none;
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.44rem 0.95rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .exec-tab.is-active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    @media (max-width: 960px) {
+      .bento-grid > section[style*="span 7"],
+      .bento-grid > section[style*="span 5"] {
+        grid-column: span 12 !important;
+      }
+    }
+  </style>
 
   <script define:vars={{ trackMeta }}>
     window.__FDE_ADMIN_TRACKS__ = trackMeta;
@@ -200,165 +381,50 @@ const trackMeta = tracks.map((t) => ({
   <script>
     import {
       fetchAdminSnapshot,
+      getAdminAuthStatus,
       getSupabaseClient,
+      logAdminAction,
       updateHelpRequestAdmin,
       updateMilestoneStatusAdmin,
       type AdminDashboardSnapshot
     } from "../lib/supabaseClient";
 
-    const trackList = ((window as unknown as { __FDE_ADMIN_TRACKS__?: Array<{ id: string; ecosystem: string; title: string; moduleCount: number }> }).__FDE_ADMIN_TRACKS__) || [];
-    const trackNameMap = new Map(trackList.map((t) => [t.id, `${t.ecosystem}`]));
+    const trackList =
+      (window as unknown as {
+        __FDE_ADMIN_TRACKS__?: Array<{ id: string; domain: string; ecosystem: string; title: string }>;
+      }).__FDE_ADMIN_TRACKS__ || [];
+    const trackMap = new Map(trackList.map((t) => [t.id, t]));
 
-    const gateEl = document.getElementById("admin-gate");
-    const gateMsg = document.getElementById("admin-gate-msg");
+    const supabase = getSupabaseClient();
+    const signinCard = document.getElementById("admin-signin-card");
+    const deniedCard = document.getElementById("admin-denied-card");
+    const deniedMsg = document.getElementById("admin-denied-msg");
+    const mfaGate = document.getElementById("admin-mfa-gate");
+    const totpEnrollBox = document.getElementById("admin-totp-enroll");
+    const totpVerifyBox = document.getElementById("admin-totp-verify");
+    const totpQrImg = document.getElementById("totp-qr-img") as HTMLImageElement | null;
+    const totpSecretEl = document.getElementById("totp-secret");
+    const mfaStatusMsg = document.getElementById("mfa-status-msg");
     const workspace = document.getElementById("admin-workspace");
-    const modeBadge = document.getElementById("admin-mode-badge");
-    const refreshBtn = document.getElementById("admin-refresh-btn");
-    const demoBtn = document.getElementById("admin-demo-btn");
 
+    const navMfaBadge = document.getElementById("nav-mfa-badge");
+    const navEmail = document.getElementById("nav-admin-email");
+    const navSignoutBtn = document.getElementById("admin-signout-btn");
+    const signinMsg = document.getElementById("admin-signin-msg");
+    const windowSelect = document.getElementById("exec-window-select") as HTMLSelectElement | null;
     const helpFilter = document.getElementById("admin-help-filter") as HTMLSelectElement | null;
     const learnerSearch = document.getElementById("admin-learner-search") as HTMLInputElement | null;
     const learnerSegment = document.getElementById("admin-learner-segment") as HTMLSelectElement | null;
-    const exportCsvBtn = document.getElementById("admin-export-csv");
 
+    let enrolledFactorId: string | null = null;
+    let challengeFactorId: string | null = null;
     let currentSnapshot: AdminDashboardSnapshot | null = null;
-    let isDemoMode = false;
 
-    function buildDemoSnapshot(): AdminDashboardSnapshot {
-      const now = new Date().toISOString();
-      return {
-        generated_at: now,
-        summary: {
-          total_learners: 42,
-          active_7d: 29,
-          active_30d: 38,
-          activated_learners: 33,
-          total_modules_completed: 146,
-          open_help_requests: 3,
-          submitted_projects: 11
-        },
-        provider_breakdown: [
-          { provider: "google", count: 18 },
-          { provider: "linkedin_oidc", count: 11 },
-          { provider: "azure", count: 8 },
-          { provider: "github", count: 5 }
-        ],
-        track_stats: [
-          { track_id: "fde-microsoft-azure-ai", learners: 14, completed_modules: 52 },
-          { track_id: "fde-anthropic-claude", learners: 9, completed_modules: 31 },
-          { track_id: "fde-aws-bedrock-ai", learners: 7, completed_modules: 24 },
-          { track_id: "fde-nvidia-ai-platform", learners: 5, completed_modules: 18 },
-          { track_id: "quantum-ibm-qiskit-path", learners: 4, completed_modules: 13 },
-          { track_id: "fde-databricks-genai", learners: 3, completed_modules: 8 }
-        ],
-        cert_pipeline: [
-          { cert_code: "AI-103", planned: 9, scheduled: 3, passed: 4 },
-          { cert_code: "GH-300", planned: 6, scheduled: 2, passed: 7 },
-          { cert_code: "AB-100", planned: 5, scheduled: 1, passed: 1 },
-          { cert_code: "NCA-GENL", planned: 4, scheduled: 1, passed: 2 },
-          { cert_code: "C1000-179", planned: 3, scheduled: 1, passed: 1 }
-        ],
-        learners: [
-          {
-            user_id: "demo-1",
-            display_name: "Aarav Patel",
-            email: "aarav.patel@example.com",
-            auth_provider: "google",
-            selected_track_id: "fde-microsoft-azure-ai",
-            weekly_hours: 10,
-            capstone_status: "submitted",
-            capstone_repo_url: "https://github.com/example/azure-fde-pilot",
-            last_seen_at: now,
-            modules_completed: 6,
-            certs_passed: 1,
-            open_help: 1
-          },
-          {
-            user_id: "demo-2",
-            display_name: "Maya Lin",
-            email: "maya.lin@example.com",
-            auth_provider: "linkedin_oidc",
-            selected_track_id: "fde-nvidia-ai-platform",
-            weekly_hours: 12,
-            capstone_status: "reviewed",
-            capstone_repo_url: "https://github.com/example/nim-rag-bench",
-            last_seen_at: now,
-            modules_completed: 4,
-            certs_passed: 1,
-            open_help: 0
-          },
-          {
-            user_id: "demo-3",
-            display_name: "Jordan Brooks",
-            email: "jordan.brooks@outlook.com",
-            auth_provider: "azure",
-            selected_track_id: "quantum-ibm-qiskit-path",
-            weekly_hours: 6,
-            capstone_status: "in_progress",
-            capstone_repo_url: null,
-            last_seen_at: now,
-            modules_completed: 0,
-            certs_passed: 0,
-            open_help: 1
-          }
-        ],
-        help_requests: [
-          {
-            id: "help-demo-1",
-            user_id: "demo-1",
-            learner_name: "Aarav Patel",
-            learner_email: "aarav.patel@example.com",
-            track_id: "fde-microsoft-azure-ai",
-            module_id: "ms-fde-scoping-demos",
-            category: "scoping",
-            message: "Looking for feedback on how tightly to bound our 2-week customer support RAG POC.",
-            status: "open",
-            admin_reply: null,
-            created_at: now
-          },
-          {
-            id: "help-demo-2",
-            user_id: "demo-3",
-            learner_name: "Jordan Brooks",
-            learner_email: "jordan.brooks@outlook.com",
-            track_id: "quantum-ibm-qiskit-path",
-            module_id: "q-first-circuit",
-            category: "technical",
-            message: "Qiskit v2.X Sampler primitive example syntax question before running local simulator.",
-            status: "in_progress",
-            admin_reply: "Use StatevectorSampler from qiskit.primitives for local v2.X circuit sampling.",
-            created_at: now
-          }
-        ],
-        milestones: [
-          {
-            id: "ms-demo-1",
-            user_id: "demo-1",
-            learner_name: "Aarav Patel",
-            learner_email: "aarav.patel@example.com",
-            track_id: "fde-microsoft-azure-ai",
-            title: "Azure Foundry Multi-Step Triage Pilot",
-            project_url: "https://github.com/example/azure-fde-pilot",
-            demo_url: "https://example.com/demo-video",
-            notes: "p95 latency 1.4s with deterministic fallback routing.",
-            status: "submitted",
-            created_at: now
-          },
-          {
-            id: "ms-demo-2",
-            user_id: "demo-2",
-            learner_name: "Maya Lin",
-            learner_email: "maya.lin@example.com",
-            track_id: "fde-nvidia-ai-platform",
-            title: "NVIDIA NIM Quantized Inference Benchmark",
-            project_url: "https://github.com/example/nim-rag-bench",
-            demo_url: null,
-            notes: "FP8 vs BF16 throughput & VRAM sizing comparison.",
-            status: "reviewed",
-            created_at: now
-          }
-        ]
-      };
+    function showOnly(panel: "signin" | "denied" | "mfa" | "workspace") {
+      if (signinCard) signinCard.hidden = panel !== "signin";
+      if (deniedCard) deniedCard.hidden = panel !== "denied";
+      if (mfaGate) mfaGate.hidden = panel !== "mfa";
+      if (workspace) workspace.hidden = panel !== "workspace";
     }
 
     function setText(id: string, val: string) {
@@ -366,83 +432,344 @@ const trackMeta = tracks.map((t) => ({
       if (el) el.textContent = val;
     }
 
+    async function doSignOut() {
+      if (!supabase) return;
+      await supabase.auth.signOut();
+      enrolledFactorId = null;
+      challengeFactorId = null;
+      currentSnapshot = null;
+      await evaluateAdminGate();
+    }
+
+    async function setupMfaUi() {
+      if (!supabase) return;
+      if (totpEnrollBox) totpEnrollBox.hidden = true;
+      if (totpVerifyBox) totpVerifyBox.hidden = true;
+
+      const { data: factorsData, error: fErr } = await supabase.auth.mfa.listFactors();
+      if (fErr) {
+        if (mfaStatusMsg) mfaStatusMsg.textContent = `MFA status error: ${fErr.message}`;
+        return;
+      }
+
+      const verifiedTotp = (factorsData?.totp || []).filter((f) => f.status === "verified");
+      if (verifiedTotp.length > 0) {
+        challengeFactorId = verifiedTotp[0].id;
+        if (totpVerifyBox) totpVerifyBox.hidden = false;
+        (document.getElementById("totp-verify-code") as HTMLInputElement | null)?.focus();
+        return;
+      }
+
+      // Clean up any stale unverified TOTP factor before enrolling fresh
+      for (const stale of (factorsData?.all || []).filter((f) => f.factor_type === "totp" && f.status !== "verified")) {
+        await supabase.auth.mfa.unenroll({ factorId: stale.id });
+      }
+
+      const { data: enrollData, error: eErr } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: "FDE Pathfinder Executive Portal"
+      });
+      if (eErr || !enrollData) {
+        if (mfaStatusMsg) mfaStatusMsg.textContent = `Could not initialize Authenticator enrollment: ${eErr?.message || "unknown error"}`;
+        return;
+      }
+
+      enrolledFactorId = enrollData.id;
+      if (totpQrImg) totpQrImg.src = enrollData.totp.qr_code;
+      if (totpSecretEl) totpSecretEl.textContent = enrollData.totp.secret;
+      if (totpEnrollBox) totpEnrollBox.hidden = false;
+    }
+
+    async function evaluateAdminGate() {
+      const status = await getAdminAuthStatus();
+      if (navEmail) navEmail.textContent = status.email || "Signed Out";
+      if (navSignoutBtn) navSignoutBtn.style.display = status.authenticated ? "inline-flex" : "none";
+
+      if (!status.authenticated) {
+        if (navMfaBadge) {
+          navMfaBadge.textContent = "Signed Out";
+          navMfaBadge.className = "status-badge is-verify";
+        }
+        showOnly("signin");
+        return;
+      }
+
+      if (!status.is_admin_email) {
+        if (navMfaBadge) {
+          navMfaBadge.textContent = "Unauthorized";
+          navMfaBadge.className = "status-badge is-retired";
+        }
+        if (deniedMsg) {
+          deniedMsg.textContent = `Account ${status.email} is not authorized in public.admin_users.`;
+        }
+        showOnly("denied");
+        return;
+      }
+
+      if (!status.mfa_verified) {
+        if (navMfaBadge) {
+          navMfaBadge.textContent = "AAL1 · MFA Required";
+          navMfaBadge.className = "status-badge is-verify";
+        }
+        showOnly("mfa");
+        await setupMfaUi();
+        return;
+      }
+
+      if (navMfaBadge) {
+        navMfaBadge.textContent = "AAL2 · MFA Verified";
+        navMfaBadge.className = "status-badge is-active";
+      }
+      showOnly("workspace");
+      await loadSnapshot();
+    }
+
+    async function loadSnapshot() {
+      const days = Number(windowSelect?.value || 30);
+      const res = await fetchAdminSnapshot(days);
+      if (!res.ok || !res.data) {
+        if (res.reason === "mfa-required") {
+          showOnly("mfa");
+          await setupMfaUi();
+        } else if (res.reason === "forbidden") {
+          showOnly("denied");
+        } else {
+          setText("exec-generated-at", `Error loading executive snapshot: ${res.message || "unknown"}`);
+        }
+        return;
+      }
+      renderSnapshot(res.data);
+    }
+
     function renderSnapshot(snap: AdminDashboardSnapshot) {
       currentSnapshot = snap;
-      if (workspace) workspace.hidden = false;
+      const s = snap.summary;
+      const actRate = s.total_learners > 0 ? Math.round((s.activated_learners / s.total_learners) * 100) : 0;
+      const stickiness = s.active_30d > 0 ? Math.round((s.active_7d / s.active_30d) * 100) : 0;
+      const aiRate = s.chat_queries_window > 0 ? `${Math.round((s.chat_internal_hits_window / s.chat_queries_window) * 100)}%` : "—";
 
-      const total = snap.summary.total_learners;
-      const actRate = total > 0 ? Math.round((snap.summary.activated_learners / total) * 100) : 0;
-
-      setText("kpi-total", String(total));
-      setText("kpi-wau", String(snap.summary.active_7d));
-      setText("kpi-mau", `30d MAU: ${snap.summary.active_30d}`);
+      setText("exec-generated-at", `Window: ${snap.window_days >= 3650 ? "All Time" : `Last ${snap.window_days}d`} · Snapshot ${snap.generated_at.slice(0, 19).replace("T", " ")} UTC`);
+      setText("kpi-total", String(s.total_learners));
+      setText("kpi-new-sub", `+${s.new_learners_window} new in window`);
+      setText("kpi-wau", String(s.active_7d));
+      setText("kpi-stickiness", `MAU: ${s.active_30d} · DAU: ${s.active_24h} · ${stickiness}% WAU/MAU`);
       setText("kpi-activation", `${actRate}%`);
-      setText("kpi-activated-sub", `${snap.summary.activated_learners} learners with >=1 module`);
-      setText("kpi-modules", String(snap.summary.total_modules_completed));
-      setText("kpi-help", String(snap.summary.open_help_requests));
-      setText("kpi-projects", String(snap.summary.submitted_projects));
+      setText("kpi-power", `${s.power_learners_3plus} power learners (>=3 mods)`);
+      setText("kpi-modules", String(s.total_modules_completed));
+      setText("kpi-views", String(s.page_views_window));
+      setText("kpi-sessions", `${s.site_sessions_window} unique sessions`);
+      setText("kpi-ai-rate", aiRate);
+      setText("kpi-ai-sub", `${s.chat_queries_window} queries (${s.chat_internal_hits_window} internal)`);
+      setText("kpi-help", String(s.open_help_requests));
+      setText("kpi-help-sub", `${s.resolved_help_requests} resolved`);
+      setText("kpi-projects", String(s.submitted_projects));
+      setText("kpi-certs-passed", `${s.certs_passed_total} certs passed · ${s.reviewed_projects} reviewed`);
 
-      // Track Funnel Table
-      const trackBody = document.getElementById("admin-track-tbody");
-      if (trackBody) {
-        trackBody.innerHTML = "";
-        for (const t of snap.track_stats) {
-          const tr = document.createElement("tr");
-          const avg = t.learners > 0 ? (t.completed_modules / t.learners).toFixed(1) : "0.0";
-          const label = trackNameMap.get(t.track_id) || t.track_id;
-          tr.innerHTML = `
-            <td style="font-weight:600; color:var(--text-primary);">${label}</td>
-            <td class="mono">${t.learners}</td>
-            <td class="mono">${t.completed_modules}</td>
-            <td class="mono">${avg}</td>
-          `;
-          trackBody.appendChild(tr);
-        }
-      }
-
-      // Providers
-      const provEl = document.getElementById("admin-providers-list");
-      if (provEl) {
-        provEl.innerHTML = "";
-        for (const p of snap.provider_breakdown) {
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:0.55rem 0.75rem; border-radius:10px; background:var(--bg-secondary); font-size:0.86rem;";
-          const name = document.createElement("span");
-          name.className = "mono";
-          name.textContent = p.provider;
-          const cnt = document.createElement("strong");
-          cnt.className = "mono";
-          cnt.textContent = String(p.count);
-          row.appendChild(name);
-          row.appendChild(cnt);
-          provEl.appendChild(row);
-        }
-      }
-
-      // Cert Pipeline
-      const certsEl = document.getElementById("admin-certs-list");
-      if (certsEl) {
-        certsEl.innerHTML = "";
-        for (const c of snap.cert_pipeline) {
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.55rem 0.75rem; border-radius:10px; background:var(--bg-secondary); font-size:0.84rem;";
-          const code = document.createElement("strong");
-          code.className = "mono";
-          code.style.color = "var(--accent)";
-          code.textContent = c.cert_code;
-          const counts = document.createElement("span");
-          counts.className = "mono";
-          counts.style.fontSize = "0.75rem";
-          counts.textContent = `${c.planned} plan · ${c.scheduled} sched · ${c.passed} pass`;
-          row.appendChild(code);
-          row.appendChild(counts);
-          certsEl.appendChild(row);
-        }
-      }
-
+      renderTrendChart(snap.daily_trend);
+      renderFunnel(snap);
+      renderTracks(snap);
+      renderTopPages(snap.top_pages);
+      renderCertPipeline(snap.cert_pipeline);
+      renderChatInsights(snap.chat_insights);
       renderHelpQueue();
       renderMilestones();
+      renderProviders(snap.provider_breakdown);
+      renderAuditLogs(snap.audit_logs);
       renderRoster();
+    }
+
+    function renderTrendChart(days: AdminDashboardSnapshot["daily_trend"]) {
+      const box = document.getElementById("exec-trend-chart");
+      if (!box) return;
+      const maxVal = Math.max(1, ...days.map((d) => Math.max(d.views, d.completions * 3, d.signups * 3)));
+      const w = 640;
+      const h = 160;
+      const barW = Math.floor((w - 20) / Math.max(1, days.length));
+
+      const bars = days
+        .map((d, idx) => {
+          const x = 10 + idx * barW;
+          const vH = Math.round((d.views / maxVal) * 115);
+          const cH = Math.round(((d.completions * 3) / maxVal) * 115);
+          return `
+            <rect x="${x + 2}" y="${130 - vH}" width="${Math.max(4, barW - 10)}" height="${vH}" rx="3" fill="var(--border-strong)"></rect>
+            <rect x="${x + 4}" y="${130 - cH}" width="${Math.max(4, barW - 14)}" height="${cH}" rx="3" fill="var(--accent)"></rect>
+            <text x="${x + barW / 2 - 2}" y="150" text-anchor="middle" font-size="9" fill="var(--text-muted)">${d.day.slice(5)}</text>
+          `;
+        })
+        .join("");
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="14-day views and completions trend">
+          ${bars}
+        </svg>
+        <div class="mono" style="display:flex; gap:1rem; font-size:0.72rem; color:var(--text-muted); margin-top:0.4rem;">
+          <span>■ Gray: Page Views</span>
+          <span style="color:var(--accent);">■ Blue: Module Completions</span>
+        </div>
+      `;
+    }
+
+    function renderFunnel(snap: AdminDashboardSnapshot) {
+      const box = document.getElementById("exec-funnel-bars");
+      if (!box) return;
+      const s = snap.summary;
+      const steps = [
+        { label: "Site Sessions (Window)", val: s.site_sessions_window },
+        { label: "Registered Learners", val: s.total_learners },
+        { label: "Activated (>=1 Module)", val: s.activated_learners },
+        { label: "Power Learners (>=3 Modules)", val: s.power_learners_3plus },
+        { label: "Capstones Submitted", val: s.submitted_projects },
+        { label: "Certifications Passed", val: s.certs_passed_total }
+      ];
+      const topVal = Math.max(1, ...steps.map((st) => st.val));
+      box.innerHTML = "";
+      for (const st of steps) {
+        const pct = Math.round((st.val / topVal) * 100);
+        const row = document.createElement("div");
+        row.innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.2rem;">
+            <span>${st.label}</span>
+            <strong class="mono">${st.val}</strong>
+          </div>
+          <div style="height:8px; border-radius:999px; background:var(--bg-secondary); overflow:hidden;">
+            <div style="height:100%; width:${pct}%; background:var(--accent);"></div>
+          </div>
+        `;
+        box.appendChild(row);
+      }
+    }
+
+    function renderTracks(snap: AdminDashboardSnapshot) {
+      const tbody = document.getElementById("admin-track-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      for (const t of snap.track_stats) {
+        const meta = trackMap.get(t.track_id);
+        const tr = document.createElement("tr");
+        const avg = t.learners > 0 ? (t.completed_modules / t.learners).toFixed(1) : "0.0";
+        tr.innerHTML = `
+          <td><span class="meta-chip">${meta ? meta.domain.toUpperCase() : "OTHER"}</span></td>
+          <td style="font-weight:600; color:var(--text-primary);">${meta ? meta.ecosystem : t.track_id}</td>
+          <td class="mono">${t.learners}</td>
+          <td class="mono">${t.completed_modules}</td>
+          <td class="mono">${avg}</td>
+          <td class="mono">${t.projects}</td>
+          <td class="mono">${t.open_help}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderTopPages(pages: AdminDashboardSnapshot["top_pages"]) {
+      const box = document.getElementById("admin-top-pages");
+      if (!box) return;
+      box.innerHTML = "";
+      if (pages.length === 0) {
+        box.innerHTML = `<span class="mono" style="font-size:0.78rem; color:var(--text-muted);">No page telemetry recorded yet.</span>`;
+        return;
+      }
+      for (const p of pages) {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; padding:0.42rem 0.65rem; border-radius:8px; background:var(--bg-secondary); font-size:0.8rem;";
+        const pathEl = document.createElement("span");
+        pathEl.className = "mono";
+        pathEl.textContent = p.path;
+        const cntEl = document.createElement("strong");
+        cntEl.className = "mono";
+        cntEl.textContent = String(p.views);
+        row.append(pathEl, cntEl);
+        box.appendChild(row);
+      }
+    }
+
+    function renderCertPipeline(certs: AdminDashboardSnapshot["cert_pipeline"]) {
+      const box = document.getElementById("admin-certs-list");
+      if (!box) return;
+      box.innerHTML = "";
+      if (certs.length === 0) {
+        box.innerHTML = `<span class="mono" style="font-size:0.78rem; color:var(--text-muted);">No certification statuses logged yet.</span>`;
+        return;
+      }
+      for (const c of certs) {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; padding:0.42rem 0.65rem; border-radius:8px; background:var(--bg-secondary); font-size:0.8rem;";
+        const code = document.createElement("strong");
+        code.className = "mono";
+        code.style.color = "var(--accent)";
+        code.textContent = c.cert_code;
+        const counts = document.createElement("span");
+        counts.className = "mono";
+        counts.textContent = `${c.planned}p · ${c.scheduled}s · ${c.passed} pass`;
+        row.append(code, counts);
+        box.appendChild(row);
+      }
+    }
+
+    function renderChatInsights(items: AdminDashboardSnapshot["chat_insights"]) {
+      const tbody = document.getElementById("admin-chat-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="mono">No PathGuide AI queries recorded in this window yet.</td></tr>`;
+        return;
+      }
+      for (const item of items) {
+        const tr = document.createElement("tr");
+        const tdQ = document.createElement("td");
+        tdQ.textContent = item.query;
+        const tdTier = document.createElement("td");
+        tdTier.innerHTML = `<span class="status-badge ${item.source_tier === "official_fallback" ? "is-verify" : "is-active"}"></span>`;
+        (tdTier.querySelector("span") as HTMLElement).textContent = item.source_tier;
+        const tdHits = document.createElement("td");
+        tdHits.className = "mono";
+        tdHits.textContent = String(item.hits);
+        const tdTime = document.createElement("td");
+        tdTime.className = "mono";
+        tdTime.textContent = item.last_asked_at.slice(0, 10);
+        tr.append(tdQ, tdTier, tdHits, tdTime);
+        tbody.appendChild(tr);
+      }
+    }
+
+    function renderProviders(list: AdminDashboardSnapshot["provider_breakdown"]) {
+      const box = document.getElementById("admin-providers-list");
+      if (!box) return;
+      box.innerHTML = "";
+      for (const p of list) {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex; justify-content:space-between; padding:0.5rem 0.7rem; border-radius:8px; background:var(--bg-secondary); font-size:0.84rem;";
+        const name = document.createElement("span");
+        name.className = "mono";
+        name.textContent = p.provider;
+        const cnt = document.createElement("strong");
+        cnt.className = "mono";
+        cnt.textContent = String(p.count);
+        row.append(name, cnt);
+        box.appendChild(row);
+      }
+    }
+
+    function renderAuditLogs(logs: AdminDashboardSnapshot["audit_logs"]) {
+      const tbody = document.getElementById("admin-audit-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+      for (const l of logs) {
+        const tr = document.createElement("tr");
+        const tdTime = document.createElement("td");
+        tdTime.className = "mono";
+        tdTime.textContent = l.created_at.slice(0, 19).replace("T", " ");
+        const tdActor = document.createElement("td");
+        tdActor.className = "mono";
+        tdActor.textContent = l.actor_email;
+        const tdAction = document.createElement("td");
+        tdAction.textContent = l.action;
+        const tdTarget = document.createElement("td");
+        tdTarget.className = "mono";
+        tdTarget.textContent = l.target_id || "—";
+        tr.append(tdTime, tdActor, tdAction, tdTarget);
+        tbody.appendChild(tr);
+      }
     }
 
     function renderHelpQueue() {
@@ -451,43 +778,37 @@ const trackMeta = tracks.map((t) => ({
       const filter = helpFilter?.value || "all";
       const list = currentSnapshot.help_requests.filter((h) => filter === "all" || h.status === filter);
       container.innerHTML = "";
-
       if (list.length === 0) {
-        container.innerHTML = `<p style="margin:0; font-size:0.88rem; color:var(--text-muted);">No help requests match this filter.</p>`;
+        container.innerHTML = `<p style="margin:0; font-size:0.86rem; color:var(--text-muted);">No help requests match this filter.</p>`;
         return;
       }
-
       for (const h of list) {
         const card = document.createElement("div");
-        card.style.cssText = "padding:1rem 1.15rem; border-radius:12px; background:var(--bg-secondary); border:1px solid var(--border); display:grid; gap:0.6rem;";
-
+        card.style.cssText = "padding:0.95rem 1.1rem; border-radius:12px; background:var(--bg-secondary); border:1px solid var(--border); display:grid; gap:0.55rem;";
         const head = document.createElement("div");
-        head.style.cssText = "display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;";
+        head.style.cssText = "display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem;";
         const who = document.createElement("strong");
         who.textContent = `${h.learner_name} (${h.learner_email || "no email"})`;
         const meta = document.createElement("span");
         meta.className = "meta-chip";
-        meta.textContent = `${trackNameMap.get(h.track_id) || h.track_id} · ${h.category} · ${h.status}`;
-        head.appendChild(who);
-        head.appendChild(meta);
+        meta.textContent = `${trackMap.get(h.track_id)?.ecosystem || h.track_id} · ${h.category} · ${h.status}`;
+        head.append(who, meta);
 
         const body = document.createElement("p");
-        body.style.cssText = "margin:0; font-size:0.9rem; color:var(--text-secondary);";
+        body.style.cssText = "margin:0; font-size:0.88rem; color:var(--text-secondary);";
         body.textContent = h.message;
 
         const controls = document.createElement("div");
         controls.style.cssText = "display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;";
-
         const replyInput = document.createElement("input");
         replyInput.type = "text";
         replyInput.value = h.admin_reply || "";
-        replyInput.placeholder = "Write mentor guidance or solution...";
+        replyInput.placeholder = "Write mentor guidance...";
         replyInput.className = "field-control";
-        replyInput.style.cssText = "flex:1; min-width:220px; padding:0.42rem 0.7rem; font-size:0.84rem;";
+        replyInput.style.cssText = "flex:1; min-width:210px;";
 
         const statusSel = document.createElement("select");
         statusSel.className = "field-control";
-        statusSel.style.cssText = "padding:0.42rem 0.65rem; font-size:0.84rem;";
         for (const optVal of ["open", "in_progress", "resolved"]) {
           const opt = document.createElement("option");
           opt.value = optVal;
@@ -499,29 +820,21 @@ const trackMeta = tracks.map((t) => ({
         const saveBtn = document.createElement("button");
         saveBtn.type = "button";
         saveBtn.className = "pill-primary";
-        saveBtn.style.cssText = "padding:0.42rem 0.9rem; font-size:0.82rem;";
         saveBtn.textContent = "Save Reply";
         saveBtn.addEventListener("click", async () => {
           const nextStatus = statusSel.value as "open" | "in_progress" | "resolved";
-          h.status = nextStatus;
-          h.admin_reply = replyInput.value.trim();
-          if (!isDemoMode) {
-            const ok = await updateHelpRequestAdmin(h.id, nextStatus, h.admin_reply);
-            saveBtn.textContent = ok ? "Saved" : "Error";
-          } else {
-            saveBtn.textContent = "Saved (Demo)";
+          const ok = await updateHelpRequestAdmin(h.id, nextStatus, replyInput.value.trim());
+          saveBtn.textContent = ok ? "Saved" : "Error";
+          if (ok) {
+            h.status = nextStatus;
+            h.admin_reply = replyInput.value.trim();
+            meta.textContent = `${trackMap.get(h.track_id)?.ecosystem || h.track_id} · ${h.category} · ${h.status}`;
           }
           setTimeout(() => { saveBtn.textContent = "Save Reply"; }, 1400);
-          meta.textContent = `${trackNameMap.get(h.track_id) || h.track_id} · ${h.category} · ${h.status}`;
         });
 
-        controls.appendChild(replyInput);
-        controls.appendChild(statusSel);
-        controls.appendChild(saveBtn);
-
-        card.appendChild(head);
-        card.appendChild(body);
-        card.appendChild(controls);
+        controls.append(replyInput, statusSel, saveBtn);
+        card.append(head, body, controls);
         container.appendChild(card);
       }
     }
@@ -530,25 +843,22 @@ const trackMeta = tracks.map((t) => ({
       const container = document.getElementById("admin-projects-list");
       if (!container || !currentSnapshot) return;
       container.innerHTML = "";
-
       if (currentSnapshot.milestones.length === 0) {
-        container.innerHTML = `<p style="margin:0; font-size:0.88rem; color:var(--text-muted);">No capstone milestones submitted yet.</p>`;
+        container.innerHTML = `<p style="margin:0; font-size:0.86rem; color:var(--text-muted);">No capstone milestones submitted yet.</p>`;
         return;
       }
-
       for (const m of currentSnapshot.milestones) {
         const card = document.createElement("div");
-        card.style.cssText = "padding:1rem 1.15rem; border-radius:12px; background:var(--bg-secondary); border:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem;";
-
+        card.style.cssText = "padding:0.95rem 1.1rem; border-radius:12px; background:var(--bg-secondary); border:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem;";
         const info = document.createElement("div");
         info.style.cssText = "flex:1; min-width:240px;";
         const title = document.createElement("strong");
         title.textContent = `${m.title} — ${m.learner_name}`;
         const notes = document.createElement("div");
-        notes.style.cssText = "font-size:0.85rem; color:var(--text-secondary); margin-top:0.2rem;";
-        notes.textContent = `${trackNameMap.get(m.track_id) || m.track_id}${m.notes ? ` · ${m.notes}` : ""}`;
+        notes.style.cssText = "font-size:0.84rem; color:var(--text-secondary); margin-top:0.2rem;";
+        notes.textContent = `${trackMap.get(m.track_id)?.ecosystem || m.track_id}${m.notes ? ` · ${m.notes}` : ""}`;
         const links = document.createElement("div");
-        links.style.cssText = "display:flex; flex-wrap:wrap; gap:0.75rem; margin-top:0.35rem; font-size:0.82rem; font-weight:600;";
+        links.style.cssText = "display:flex; gap:0.75rem; margin-top:0.3rem; font-size:0.82rem; font-weight:600;";
         if (m.project_url) {
           const a = document.createElement("a");
           a.href = m.project_url;
@@ -562,32 +872,27 @@ const trackMeta = tracks.map((t) => ({
           d.href = m.demo_url;
           d.target = "_blank";
           d.rel = "noopener noreferrer";
-          d.textContent = "Walkthrough Demo ↗";
+          d.textContent = "Demo ↗";
           links.appendChild(d);
         }
+        info.append(title, notes, links);
 
-        info.appendChild(title);
-        info.appendChild(notes);
-        info.appendChild(links);
-
-        const actionSel = document.createElement("select");
-        actionSel.className = "field-control";
-        actionSel.style.cssText = "padding:0.4rem 0.7rem; font-size:0.83rem;";
+        const sel = document.createElement("select");
+        sel.className = "field-control";
         for (const st of ["submitted", "reviewed", "draft"]) {
           const opt = document.createElement("option");
           opt.value = st;
           opt.textContent = st;
           if (m.status === st) opt.selected = true;
-          actionSel.appendChild(opt);
+          sel.appendChild(opt);
         }
-        actionSel.addEventListener("change", async () => {
-          const next = actionSel.value as "draft" | "submitted" | "reviewed";
-          m.status = next;
-          if (!isDemoMode) await updateMilestoneStatusAdmin(m.id, next);
+        sel.addEventListener("change", async () => {
+          const next = sel.value as "draft" | "submitted" | "reviewed";
+          const ok = await updateMilestoneStatusAdmin(m.id, next);
+          if (ok) m.status = next;
         });
 
-        card.appendChild(info);
-        card.appendChild(actionSel);
+        card.append(info, sel);
         container.appendChild(card);
       }
     }
@@ -611,11 +916,8 @@ const trackMeta = tracks.map((t) => ({
       tbody.innerHTML = "";
       for (const l of rows) {
         const tr = document.createElement("tr");
-        const lastSeen = l.last_seen_at ? l.last_seen_at.slice(0, 10) : "—";
-        const trackLabel = l.selected_track_id ? (trackNameMap.get(l.selected_track_id) || l.selected_track_id) : "Unassigned";
-
         const tdLearner = document.createElement("td");
-        tdLearner.innerHTML = `<strong style="color:var(--text-primary); display:block;"></strong><span class="mono" style="font-size:0.75rem; color:var(--text-muted);"></span>`;
+        tdLearner.innerHTML = `<strong style="color:var(--text-primary); display:block;"></strong><span class="mono" style="font-size:0.72rem; color:var(--text-muted);"></span>`;
         (tdLearner.querySelector("strong") as HTMLElement).textContent = l.display_name;
         (tdLearner.querySelector("span") as HTMLElement).textContent = l.email || l.user_id;
 
@@ -624,7 +926,7 @@ const trackMeta = tracks.map((t) => ({
         (tdProv.querySelector("span") as HTMLElement).textContent = l.auth_provider;
 
         const tdTrack = document.createElement("td");
-        tdTrack.textContent = trackLabel;
+        tdTrack.textContent = l.selected_track_id ? (trackMap.get(l.selected_track_id)?.ecosystem || l.selected_track_id) : "Unassigned";
 
         const tdMods = document.createElement("td");
         tdMods.className = "mono";
@@ -656,50 +958,120 @@ const trackMeta = tracks.map((t) => ({
 
         const tdSeen = document.createElement("td");
         tdSeen.className = "mono";
-        tdSeen.textContent = lastSeen;
+        tdSeen.textContent = l.last_seen_at ? l.last_seen_at.slice(0, 10) : "—";
 
         tr.append(tdLearner, tdProv, tdTrack, tdMods, tdPace, tdCerts, tdCap, tdHelp, tdSeen);
         tbody.appendChild(tr);
       }
     }
 
-    async function loadLiveAdmin() {
-      isDemoMode = false;
-      const res = await fetchAdminSnapshot();
-      if (res.ok && res.data) {
-        if (gateEl) gateEl.hidden = true;
-        if (modeBadge) {
-          modeBadge.textContent = "Live Admin Verified";
-          modeBadge.className = "status-badge is-active";
+    // Admin Sign-In Handlers
+    document.getElementById("admin-google-btn")?.addEventListener("click", async () => {
+      if (!supabase) return;
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: window.location.origin + window.location.pathname,
+          scopes: "email profile"
         }
-        renderSnapshot(res.data);
-      } else {
-        if (gateEl) gateEl.hidden = false;
-        if (workspace) workspace.hidden = true;
-        if (gateMsg) gateMsg.textContent = res.message || "Admin privileges required.";
-        if (modeBadge) {
-          modeBadge.textContent = res.reason === "signed-out" ? "Sign In Required" : "Restricted";
-          modeBadge.className = "status-badge is-verify";
-        }
-      }
-    }
-
-    demoBtn?.addEventListener("click", () => {
-      isDemoMode = true;
-      if (gateEl) gateEl.hidden = true;
-      if (modeBadge) {
-        modeBadge.textContent = "Demo Telemetry Preview";
-        modeBadge.className = "status-badge is-beta";
-      }
-      renderSnapshot(buildDemoSnapshot());
+      });
+      if (error && signinMsg) signinMsg.textContent = error.message;
     });
 
-    refreshBtn?.addEventListener("click", loadLiveAdmin);
+    document.getElementById("admin-magic-form")?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!supabase) return;
+      const email = (document.getElementById("admin-magic-email") as HTMLInputElement | null)?.value.trim();
+      if (!email) return;
+      if (signinMsg) signinMsg.textContent = `Sending admin sign-in link to ${email}...`;
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.origin + window.location.pathname }
+      });
+      if (signinMsg) {
+        signinMsg.textContent = error ? error.message : `Magic link sent to ${email}. Open it to continue to MFA verification.`;
+      }
+    });
+
+    // TOTP Enrollment & Verification Handlers
+    document.getElementById("totp-enroll-form")?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!supabase || !enrolledFactorId) return;
+      const code = (document.getElementById("totp-enroll-code") as HTMLInputElement | null)?.value.trim() || "";
+      if (mfaStatusMsg) mfaStatusMsg.textContent = "Verifying Authenticator code...";
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: enrolledFactorId, code });
+      if (error) {
+        if (mfaStatusMsg) mfaStatusMsg.textContent = `Verification failed: ${error.message}`;
+        return;
+      }
+      await logAdminAction("mfa_enrolled_and_verified");
+      await evaluateAdminGate();
+    });
+
+    document.getElementById("totp-verify-form")?.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (!supabase || !challengeFactorId) return;
+      const code = (document.getElementById("totp-verify-code") as HTMLInputElement | null)?.value.trim() || "";
+      if (mfaStatusMsg) mfaStatusMsg.textContent = "Verifying Authenticator code...";
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: challengeFactorId, code });
+      if (error) {
+        if (mfaStatusMsg) mfaStatusMsg.textContent = `Invalid code: ${error.message}`;
+        return;
+      }
+      await logAdminAction("mfa_verified_login");
+      await evaluateAdminGate();
+    });
+
+    // Executive Tabs & Toolbar Handlers
+    document.querySelectorAll<HTMLButtonElement>(".exec-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.tab || "all";
+        document.querySelectorAll<HTMLButtonElement>(".exec-tab").forEach((b) => b.classList.toggle("is-active", b === tab));
+        document.querySelectorAll<HTMLElement>(".exec-section").forEach((sec) => {
+          sec.style.display = target === "all" || sec.dataset.section === target ? "grid" : "none";
+        });
+      });
+    });
+
+    navSignoutBtn?.addEventListener("click", doSignOut);
+    document.getElementById("denied-signout-btn")?.addEventListener("click", doSignOut);
+    windowSelect?.addEventListener("change", loadSnapshot);
+    document.getElementById("admin-refresh-btn")?.addEventListener("click", loadSnapshot);
+    document.getElementById("admin-print-btn")?.addEventListener("click", () => window.print());
     helpFilter?.addEventListener("change", renderHelpQueue);
     learnerSearch?.addEventListener("input", renderRoster);
     learnerSegment?.addEventListener("change", renderRoster);
 
-    exportCsvBtn?.addEventListener("click", () => {
+    document.getElementById("admin-brief-btn")?.addEventListener("click", async () => {
+      if (!currentSnapshot) return;
+      const s = currentSnapshot.summary;
+      const actRate = s.total_learners > 0 ? Math.round((s.activated_learners / s.total_learners) * 100) : 0;
+      const md = [
+        `# FDE Pathfinder — Executive Brief (${currentSnapshot.generated_at.slice(0, 10)})`,
+        "",
+        `- **Window:** ${currentSnapshot.window_days >= 3650 ? "All Time" : `Last ${currentSnapshot.window_days} days`}`,
+        `- **Registered Learners:** ${s.total_learners} (+${s.new_learners_window} in window)`,
+        `- **Active Learners:** ${s.active_24h} (24h DAU) / ${s.active_7d} (7d WAU) / ${s.active_30d} (30d MAU)`,
+        `- **Activation Rate:** ${actRate}% (${s.power_learners_3plus} power learners >=3 modules)`,
+        `- **Total Modules Completed:** ${s.total_modules_completed}`,
+        `- **Site Traffic (Window):** ${s.page_views_window} views across ${s.site_sessions_window} sessions`,
+        `- **PathGuide AI:** ${s.chat_queries_window} queries (${s.chat_internal_hits_window} internal matches)`,
+        `- **Support & Proof:** ${s.open_help_requests} open help requests, ${s.submitted_projects} capstones submitted, ${s.certs_passed_total} certs passed`,
+        "",
+        "## Track Adoption",
+        ...currentSnapshot.track_stats.map((t) => `- ${t.track_id}: ${t.learners} learners, ${t.completed_modules} completions, ${t.projects} projects, ${t.open_help} open help`)
+      ].join("\n");
+      const blob = new Blob([md], { type: "text/markdown;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fde-pathfinder-executive-brief-${new Date().toISOString().slice(0, 10)}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      await logAdminAction("download_executive_brief");
+    });
+
+    document.getElementById("admin-export-csv")?.addEventListener("click", async () => {
       if (!currentSnapshot) return;
       const headers = ["name", "email", "provider", "track", "modules_completed", "weekly_hours", "certs_passed", "capstone_status", "open_help", "last_seen"];
       const lines = [
@@ -728,14 +1100,14 @@ const trackMeta = tracks.map((t) => ({
       a.download = `fde-pathfinder-learners-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
+      await logAdminAction("export_cohort_csv", undefined, { row_count: currentSnapshot.learners.length });
     });
 
-    const supabase = getSupabaseClient();
     if (supabase) {
       supabase.auth.onAuthStateChange(() => {
-        loadLiveAdmin();
+        evaluateAdminGate();
       });
     }
-    loadLiveAdmin();
+    evaluateAdminGate();
   </script>
-</BaseLayout>
+</AdminLayout>

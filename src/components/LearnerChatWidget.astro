@@ -189,7 +189,7 @@
 </style>
 
 <script>
-  import { getLocalCertMap, getLocalCompletedIds, getLocalWeeklyHours, getSupabaseClient } from "../lib/supabaseClient";
+  import { getLocalCertMap, getLocalCompletedIds, getLocalWeeklyHours, getSupabaseClient, trackSiteEvent } from "../lib/supabaseClient";
 
   interface KnowledgeDoc {
     id: string;
@@ -394,6 +394,7 @@
           { label: "Certification Radar", href: "/certifications" }
         ]
       );
+      trackSiteEvent("chat_query", { path: window.location.pathname, meta: { query: question, source_tier: "personal_db" } });
       return;
     }
 
@@ -424,6 +425,7 @@
         [...top.details, ...(related.length ? [`Also relevant: ${related.join(" · ")}`] : [])],
         links
       );
+      trackSiteEvent("chat_query", { path: window.location.pathname, meta: { query: question, source_tier: "internal", doc_id: top.id } });
       return;
     }
 
@@ -454,6 +456,7 @@
         { label: "Ask a Mentor on Dashboard", href: "/dashboard" }
       ]
     );
+    trackSiteEvent("chat_query", { path: window.location.pathname, meta: { query: question, source_tier: "official_fallback" } });
   }
 
   form?.addEventListener("submit", async (ev) => {

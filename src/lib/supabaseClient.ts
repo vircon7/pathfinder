@@ -5,6 +5,7 @@ export const PACE_KEY = "fde_pathfinder_weekly_hours_v1";
 export const CERTS_KEY = "fde_pathfinder_certs_v1";
 export const MILESTONES_KEY = "fde_pathfinder_milestones_v1";
 export const HELP_REQUESTS_KEY = "fde_pathfinder_help_v1";
+export const SESSION_ID_KEY = "fde_pathfinder_session_id_v1";
 
 export type LearnerCertStage = "none" | "planned" | "scheduled" | "passed";
 
@@ -29,19 +30,41 @@ export interface LocalHelpRequest {
   created_at: string;
 }
 
+export interface AdminAuthStatus {
+  authenticated: boolean;
+  email: string;
+  is_admin_email: boolean;
+  aal: "aal1" | "aal2" | string;
+  mfa_verified: boolean;
+}
+
 export interface AdminDashboardSnapshot {
   generated_at: string;
+  window_days: number;
   summary: {
     total_learners: number;
+    new_learners_window: number;
+    active_24h: number;
     active_7d: number;
     active_30d: number;
     activated_learners: number;
+    power_learners_3plus: number;
     total_modules_completed: number;
     open_help_requests: number;
+    resolved_help_requests: number;
     submitted_projects: number;
+    reviewed_projects: number;
+    certs_passed_total: number;
+    site_sessions_window: number;
+    page_views_window: number;
+    chat_queries_window: number;
+    chat_internal_hits_window: number;
   };
+  daily_trend: Array<{ day: string; completions: number; views: number; signups: number }>;
   provider_breakdown: Array<{ provider: string; count: number }>;
-  track_stats: Array<{ track_id: string; learners: number; completed_modules: number }>;
+  track_stats: Array<{ track_id: string; learners: number; completed_modules: number; projects: number; open_help: number }>;
+  top_pages: Array<{ path: string; views: number }>;
+  chat_insights: Array<{ query: string; source_tier: string; hits: number; last_asked_at: string }>;
   cert_pipeline: Array<{ cert_code: string; planned: number; scheduled: number; passed: number }>;
   learners: Array<{
     user_id: string;
@@ -53,6 +76,7 @@ export interface AdminDashboardSnapshot {
     capstone_status: string;
     capstone_repo_url: string | null;
     last_seen_at: string;
+    created_at: string;
     modules_completed: number;
     certs_passed: number;
     open_help: number;
@@ -83,6 +107,14 @@ export interface AdminDashboardSnapshot {
     status: "draft" | "submitted" | "reviewed";
     created_at: string;
   }>;
+  audit_logs: Array<{
+    id: string;
+    actor_email: string;
+    action: string;
+    target_id: string | null;
+    details: Record<string, unknown>;
+    created_at: string;
+  }>;
 }
 
 let cachedClient: SupabaseClient | null = null;
@@ -104,6 +136,41 @@ export function getSupabaseClient(): SupabaseClient | null {
   });
 
   return cachedClient;
+}
+
+function getSessionId(): string {
+  try {
+    let sid = sessionStorage.getItem(SESSION_ID_KEY);
+    if (!sid) {
+      sid = `s-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
+      sessionStorage.setItem(SESSION_ID_KEY, sid);
+    }
+    return sid;
+  } catch {
+    return "s-anon";
+  }
+}
+
+export async function trackSiteEvent(
+  eventType: string,
+  opts?: { trackId?: string; path?: string; meta?: Record<string, unknown> }
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+  try {
+    const { data } = await supabase.auth.getSession();
+    const userId = data?.session?.user?.id ?? null;
+    await supabase.from("site_events").insert({
+      user_id: userId,
+      session_id: getSessionId(),
+      event_type: eventType,
+      track_id: opts?.trackId ?? null,
+      path: opts?.path ?? (typeof window !== "undefined" ? window.location.pathname : null),
+      meta: opts?.meta ?? {}
+    });
+  } catch {
+    // Non-blocking telemetry
+  }
 }
 
 export function getLocalCompletedIds(): string[] {
@@ -405,7 +472,6 @@ export async function syncLocalToSupabase(userId: string, defaultTrackId?: strin
     { onConflict: "user_id" }
   );
 
-  // Pull cloud milestones & help requests so learner sees admin replies/reviews
   const { data: remoteMilestones } = await supabase
     .from("learner_milestones")
     .select("*")
@@ -496,28 +562,74 @@ export async function saveWeeklyHoursCloud(hours: number): Promise<number> {
   return clamped;
 }
 
-export async function fetchAdminSnapshot(): Promise<{
+export async function getAdminAuthStatus(): Promise<AdminAuthStatus> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    return { authenticated: false, email: "", is_admin_email: false, aal: "aal1", mfa_verified: false };
+  }
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData?.session?.user;
+  if (!user) {
+    return { authenticated: false, email: "", is_admin_email: false, aal: "aal1", mfa_verified: false };
+  }
+
+  const { data, error } = await supabase.rpc("get_admin_auth_status");
+  if (error || !data) {
+    return {
+      authenticated: true,
+      email: user.email || "",
+      is_admin_email: false,
+      aal: "aal1",
+      mfa_verified: false
+    };
+  }
+  return data as AdminAuthStatus;
+}
+
+export async function fetchAdminSnapshot(windowDays = 30): Promise<{
   ok: boolean;
-  reason?: "no-client" | "signed-out" | "forbidden" | "schema-missing";
+  reason?: "no-client" | "signed-out" | "forbidden" | "mfa-required" | "schema-missing";
   message?: string;
   data?: AdminDashboardSnapshot;
 }> {
   const supabase = getSupabaseClient();
   if (!supabase) return { ok: false, reason: "no-client", message: "Supabase client is not configured." };
 
-  const { data: authData } = await supabase.auth.getUser();
-  if (!authData?.user) return { ok: false, reason: "signed-out", message: "Sign in with an admin account to view live learner telemetry." };
+  const { data: sessionData } = await supabase.auth.getSession();
+  const user = sessionData?.session?.user;
+  if (!user) return { ok: false, reason: "signed-out", message: "Sign in with an authorized admin account." };
 
-  const { data, error } = await supabase.rpc("get_admin_dashboard_snapshot");
+  const { data, error } = await supabase.rpc("get_admin_dashboard_snapshot", { p_days: windowDays });
   if (error) {
     const msg = error.message || "";
+    if (msg.includes("MFA_REQUIRED")) {
+      return { ok: false, reason: "mfa-required", message: msg };
+    }
     if (msg.toLowerCase().includes("forbidden") || msg.toLowerCase().includes("admin")) {
-      return { ok: false, reason: "forbidden", message: `Account ${authData.user.email || ""} is not listed in public.admin_users.` };
+      return { ok: false, reason: "forbidden", message: `Account ${user.email || ""} is not authorized for the Executive Admin Portal.` };
     }
     return { ok: false, reason: "schema-missing", message: msg };
   }
 
   return { ok: true, data: data as AdminDashboardSnapshot };
+}
+
+export async function logAdminAction(
+  action: string,
+  targetId?: string,
+  details?: Record<string, unknown>
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return;
+  try {
+    await supabase.rpc("log_admin_action", {
+      p_action: action,
+      p_target_id: targetId ?? null,
+      p_details: details ?? {}
+    });
+  } catch {
+    // Non-blocking
+  }
 }
 
 export async function updateHelpRequestAdmin(
@@ -537,6 +649,9 @@ export async function updateHelpRequestAdmin(
       resolved_at: status === "resolved" ? nowIso : null
     })
     .eq("id", requestId);
+  if (!error) {
+    await logAdminAction("mentor_reply", requestId, { status });
+  }
   return !error;
 }
 
@@ -550,5 +665,8 @@ export async function updateMilestoneStatusAdmin(
     .from("learner_milestones")
     .update({ status, updated_at: new Date().toISOString() })
     .eq("id", milestoneId);
+  if (!error) {
+    await logAdminAction("milestone_review", milestoneId, { status });
+  }
   return !error;
 }
