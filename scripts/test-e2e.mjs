@@ -192,10 +192,18 @@ try {
 
   const robotsRes = await fetch(`${baseUrl}/robots.txt`);
   const robotsTxt = await robotsRes.text();
-  if (robotsRes.status !== 200 || !robotsTxt.includes("Sitemap: https://fdepathfinder.pages.dev/sitemap.xml") || !robotsTxt.includes("Disallow: /admin/")) {
-    errors.push("/robots.txt missing expected Sitemap or Disallow directives");
+  if (robotsRes.status !== 200 || !robotsTxt.includes("Sitemap: https://fdepathfinder.pages.dev/sitemap-index.xml") || !robotsTxt.includes("Disallow: /admin/")) {
+    errors.push("/robots.txt missing expected Sitemap (sitemap-index.xml) or Disallow directives");
   } else {
-    passed.push("Verified /robots.txt points to production sitemap and disallows /admin/");
+    passed.push("Verified /robots.txt points to https://fdepathfinder.pages.dev/sitemap-index.xml and disallows /admin/");
+  }
+
+  const smIndexRes = await fetch(`${baseUrl}/sitemap-index.xml`);
+  const smIndexXml = await smIndexRes.text();
+  if (smIndexRes.status !== 200 || !smIndexXml.includes("https://fdepathfinder.pages.dev/sitemap.xml")) {
+    errors.push("/sitemap-index.xml missing https://fdepathfinder.pages.dev/sitemap.xml");
+  } else {
+    passed.push("Verified /sitemap-index.xml resolves HTTP 200 and references /sitemap.xml");
   }
 
   const sitemapRes = await fetch(`${baseUrl}/sitemap.xml`);
@@ -210,6 +218,22 @@ try {
   } else {
     passed.push("Verified /sitemap.xml includes public & track URLs on https://fdepathfinder.pages.dev without /admin");
   }
+
+  for (const seoRoute of ["/", "/certifications", ...trackSlugs.map((s) => `/tracks/${s}`)]) {
+    const h = htmlByRoute[seoRoute] || "";
+    const titleMatch = h.match(/<title>([^<]+)<\/title>/i);
+    const descMatch = h.match(/<meta name="description" content="([^"]+)"/i);
+    const titleText = (titleMatch?.[1] || "").replace(/&amp;|&#38;/g, "&");
+    const descText = (descMatch?.[1] || "").replace(/&amp;|&#38;/g, "&");
+    if (!titleText || titleText.length >= 60) {
+      errors.push(`${seoRoute} <title> must be under 60 chars, got ${titleText.length}: "${titleText}"`);
+    }
+    if (!descText || descText.length < 140 || descText.length > 155) {
+      errors.push(`${seoRoute} meta description must be 140-155 chars, got ${descText.length}: "${descText}"`);
+    }
+  }
+  assertIncludes("/", home, '"@type":"ItemList"', "Home ItemList JSON-LD");
+  assertIncludes("/tracks/microsoft", htmlByRoute["/tracks/microsoft"] || "", '"@type":"Course"', "Track Course JSON-LD");
 
   const news = htmlByRoute["/news"] || "";
   assertIncludes("/news", news, 'id="news-cat-filter"', "#news-cat-filter");

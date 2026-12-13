@@ -200,17 +200,30 @@ const faqJsonLd = {
   }))
 };
 
+const certListJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "FDE & Quantum Certification Guides",
+  numberOfItems: allCerts.length,
+  itemListElement: allCerts.map((c, idx) => ({
+    "@type": "ListItem",
+    position: idx + 1,
+    name: `${c.code} (${c.name})`,
+    url: `https://fdepathfinder.pages.dev/certifications/#${c.anchorId}`
+  }))
+};
+
 const ecosystems = [...new Set(allCerts.map((c) => c.ecosystem))];
 const retiredCount = allCerts.filter((c) => c.status === "retired").length;
 const verifyCount = allCerts.filter((c) => c.status === "verify").length;
 const activeCount = allCerts.filter((c) => c.status === "active").length;
 ---
 <BaseLayout
-  title="Certification Radar: AI-103, AB-100 (AB100), GH-300 (GH300), Qiskit C1000-179"
-  description="Exam prep overviews, prerequisites, and retirement guides for Forward Deployed Engineer (FDE) and Quantum certifications: Microsoft AI-103, AB-100 (AB100), GH-300 (GH300), AB-104 / AZ-104 clarification, Anthropic CCAR-F, NVIDIA NCA-GENL / NCP-GENL, AWS AIP-C01, and IBM Qiskit C1000-179."
-  keywords="AB-100, AB100, AB-104, AB104, AZ-104, GH-300, GH300, AI-103, AI103, AI-102, Qiskit, C1000-179, C1000179, FDE, Forward Deployed Engineer, NCA-GENL, NCP-GENL, CCAR-F, AIF-C01, AIP-C01"
+  exactTitle="AB-100, AB-104, GH-300, AI-103 Certs | FDE Pathfinder"
+  description="Prep guides for Microsoft AB-100 (AB100), AB-104 (AB104), GH-300 (GH300), AI-103 (AI103), IBM Qiskit C1000-179, AWS, NVIDIA & Anthropic FDE certs."
+  keywords="AB-100, AB100, AB-104, AB104, AZ-104, GH-300, GH300, AI-103, AI103, AI-102, FDE roadmap, IBM Qiskit roadmap, Qiskit, C1000-179, C1000179, FDE, Forward Deployed Engineer, NCA-GENL, NCP-GENL, CCAR-F, AIF-C01, AIP-C01"
   canonicalPath="/certifications"
-  structuredData={faqJsonLd}
+  structuredData={[faqJsonLd, certListJsonLd]}
   fullBleed={true}
 >
   <section class="band-alt hero-ambient" style="padding: 2.5rem 0 2.75rem;">
@@ -397,6 +410,28 @@ const activeCount = allCerts.filter((c) => c.status === "active").length;
           </article>
         ))}
       </div>
+
+      <!-- Ecosystem Roadmap Cross-Links -->
+      <section class="bento-card-static" style="padding: 1.75rem; margin-bottom: 1.5rem;">
+        <div style="margin-bottom: 1rem;">
+          <div class="mono" style="font-size: 0.72rem; font-weight: 700; color: var(--accent);">STRUCTURED CURRICULUM LINKS</div>
+          <h2 style="margin: 0.25rem 0 0; font-size: 1.3rem; font-weight: 700;">Prepare Inside Each Ecosystem Roadmap</h2>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 0.85rem;">
+          {tracks.map((tr) => (
+            <a
+              href={`/tracks/${tr.slug}`}
+              style="display: grid; gap: 0.28rem; padding: 0.95rem 1.05rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border); text-decoration: none;"
+            >
+              <span class="mono" style="font-size: 0.7rem; font-weight: 700; color: var(--accent);">{tr.domain.toUpperCase()} · {tr.totalHours}h</span>
+              <strong style="font-size: 0.95rem; color: var(--text-primary);">{tr.ecosystem}</strong>
+              <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">
+                {tr.certifications.map((c) => c.code).join(" · ")}
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
 
       <!-- Frequently Asked Questions (Backed by FAQPage JSON-LD) -->
       <section id="cert-faq" class="bento-card-static" style="padding: 1.85rem;">

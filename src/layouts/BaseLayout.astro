@@ -4,6 +4,7 @@ import LearnerChatWidget from "../components/LearnerChatWidget.astro";
 
 interface Props {
   title?: string;
+  exactTitle?: string;
   description?: string;
   keywords?: string;
   canonicalPath?: string;
@@ -16,6 +17,7 @@ interface Props {
 const brand = getBrand();
 const {
   title,
+  exactTitle,
   description,
   keywords,
   canonicalPath,
@@ -37,7 +39,7 @@ const normCanonicalPath = canonicalPath
 const canonicalUrl = `${siteBase}${normCanonicalPath}`;
 const ogImageUrl = `${siteBase}/og-cover.svg`;
 
-const pageTitle = title ? `${title} — ${brand.name}` : brand.name;
+const pageTitle = exactTitle ? exactTitle : title ? `${title} — ${brand.name}` : brand.name;
 const metaDescription =
   description ||
   `${brand.tagline}. Free open-source Forward Deployed Engineer (FDE) syllabi across Microsoft (AI-103, AB-100, GH-300), Anthropic, OpenAI, NVIDIA, AWS, Google Cloud, Databricks, and dedicated IBM Qiskit Quantum Computing.`;

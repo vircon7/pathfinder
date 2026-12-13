@@ -39,27 +39,65 @@ const certCodeForms = track.certifications.flatMap((c) => {
   const noHyphen = c.code.replace(/-/g, "");
   return noHyphen !== c.code ? [c.code, noHyphen] : [c.code];
 });
-const seoDescription = `${track.overview || track.title} Covers ${track.totalHours}h across ${track.moduleCount} structured modules${certCodeForms.length ? ` plus credential prep (${certCodeForms.join(", ")})` : ""}.`;
+const TRACK_SEO_MAP: Record<string, { title: string; description: string }> = {
+  microsoft: {
+    title: "Microsoft FDE: AB-100, AI-103, GH-300 | FDE Pathfinder",
+    description: "Forward Deployed Engineer FDE roadmap for Microsoft Azure AI Foundry: AI-103 (AI103), AB-100 (AB100), AB-104 clarity & GH-300 (GH300) exam prep."
+  },
+  "quantum-ibm-qiskit": {
+    title: "IBM Qiskit Roadmap & C1000-179 | FDE Pathfinder",
+    description: "Beginner-to-developer IBM Qiskit roadmap: 70h covering qubits, circuits, SamplerV2, algorithms, PQC security, Qiskit C1000-179 exam & capstone."
+  },
+  "anthropic-claude": {
+    title: "Anthropic Claude FDE Roadmap & CCAR-F | FDE Pathfinder",
+    description: "Forward Deployed Engineer FDE roadmap for Anthropic Claude: API tool use, MCP servers, evals, 2-week POCs & CCAR-F exam prep across 60 study hours."
+  },
+  aws: {
+    title: "AWS FDE Roadmap: AIF-C01 & AIP-C01 | FDE Pathfinder",
+    description: "Forward Deployed Engineer FDE roadmap for AWS Amazon Bedrock, Knowledge Bases, Agents, Guardrails & AIF-C01, MLA-C01, AIP-C01 exam preparation."
+  },
+  databricks: {
+    title: "Databricks FDE Roadmap & GenAI Certs | FDE Pathfinder",
+    description: "Forward Deployed Engineer FDE roadmap for Databricks Lakehouse AI, Vector Search, Unity Catalog, MLflow evals & DBX GenAI / Context exam prep."
+  },
+  "google-cloud": {
+    title: "Google Cloud FDE: GAIL, ACE & PMLE | FDE Pathfinder",
+    description: "Forward Deployed Engineer FDE roadmap for Google Cloud Vertex AI, Cloud Run, grounding, evals, 2-week POCs & GAIL, ACE, PMLE certification prep."
+  },
+  nvidia: {
+    title: "NVIDIA FDE Roadmap: NIM & NCA-GENL | FDE Pathfinder",
+    description: "Forward Deployed Engineer FDE roadmap for NVIDIA NIM, TensorRT-LLM, NeMo, GPU POC scoping & NCA-GENL / NCP-GENL certification preparation guide."
+  },
+  openai: {
+    title: "OpenAI FDE Roadmap: APIs & Evals | FDE Pathfinder",
+    description: "Forward Deployed Engineer FDE roadmap for OpenAI Responses API, Structured Outputs, Agents, automated Evals, 2-week POCs & OpenAI Academy badges."
+  }
+};
+
+const mappedSeo = TRACK_SEO_MAP[track.slug];
+const rawFallbackDesc = `${track.overview || track.title} Covers ${track.totalHours}h across ${track.moduleCount} structured modules and credentials.`;
+const seoTitle = mappedSeo?.title || `${track.ecosystem} FDE Roadmap | FDE Pathfinder`.slice(0, 59);
+const seoDescription = mappedSeo?.description || (rawFallbackDesc.length > 155 ? `${rawFallbackDesc.slice(0, 152)}...` : rawFallbackDesc.padEnd(140, " "));
 const seoKeywords = [
   "FDE",
+  "FDE roadmap",
   "Forward Deployed Engineer",
   track.ecosystem,
-  track.domain === "quantum" ? "Quantum Computing, Qiskit" : "AI Engineering",
+  track.domain === "quantum" ? "IBM Qiskit roadmap, Quantum Computing, Qiskit" : "AI Engineering",
   ...certCodeForms,
   ...(track.slug === "microsoft" ? ["AB-104", "AB104", "AZ-104", "AZ104"] : []),
   ...track.outcomes.targetRoles
 ].join(", ");
----
-<BaseLayout
-  title={track.title}
-  description={seoDescription}
-  keywords={seoKeywords}
-  canonicalPath={`/tracks/${track.slug}`}
-  structuredData={{
+
+const trackSchemas = [
+  {
     "@context": "https://schema.org",
     "@type": "Course",
     name: track.title,
     description: seoDescription,
+    url: `https://fdepathfinder.pages.dev/tracks/${track.slug}/`,
+    courseCode: certCodeForms.join(", ") || track.id,
+    teaches: orderedModules.map((m) => m.title),
     provider: {
       "@type": "Organization",
       name: "FDE Pathfinder",
@@ -67,7 +105,27 @@ const seoKeywords = [
     },
     isAccessibleForFree: true,
     educationalLevel: track.level || "Structured"
-  }}
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: `${track.ecosystem} Curriculum Modules`,
+    numberOfItems: orderedModules.length,
+    itemListElement: orderedModules.map((m, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: m.title,
+      url: `https://fdepathfinder.pages.dev/tracks/${track.slug}/`
+    }))
+  }
+];
+---
+<BaseLayout
+  exactTitle={seoTitle}
+  description={seoDescription}
+  keywords={seoKeywords}
+  canonicalPath={`/tracks/${track.slug}`}
+  structuredData={trackSchemas}
   fullBleed={true}
 >
   <!-- Microsoft Learn Style Top Syllabus Banner -->
@@ -228,27 +286,28 @@ const seoKeywords = [
                     style="padding: 1.25rem 1.35rem; border-radius: 16px; background: var(--bg-secondary); border: 1px solid var(--border); transition: border-color 0.15s ease; display: grid; gap: 0.95rem;"
                   >
                     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem;">
-                      <label style="display: flex; align-items: flex-start; gap: 0.9rem; cursor: pointer; flex: 1; min-width: min(100%, 240px);">
+                      <div style="display: flex; align-items: flex-start; gap: 0.9rem; flex: 1; min-width: min(100%, 240px);">
                         <input
+                          id={`cb-${mod.id}`}
                           type="checkbox"
                           class="mod-check"
                           data-module-id={mod.id}
                           style="margin-top: 0.3rem; width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer;"
                         />
-                        <span style="display: grid; gap: 0.38rem;">
+                        <div style="display: grid; gap: 0.38rem;">
                           <span class="mono" style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">
                             MODULE {sIdx + 1}.{mIdx + 1}{mod.level ? ` · ${mod.level.toUpperCase()}` : ""}
                           </span>
-                          <strong style="display: block; font-size: 1.04rem; font-weight: 700; color: var(--text-primary); line-height: 1.35;">
-                            {mod.title}
-                          </strong>
+                          <h3 style="margin: 0; font-size: 1.04rem; font-weight: 700; color: var(--text-primary); line-height: 1.35;">
+                            <label for={`cb-${mod.id}`} style="cursor: pointer;">{mod.title}</label>
+                          </h3>
                           <span class="meta-row mono" style="font-size: 0.75rem;">
                             <span>{mod.provider}</span>
                             <span>{mod.hours}h ({mod.hourSource})</span>
                             <span>Verified {mod.lastVerified}</span>
                           </span>
-                        </span>
-                      </label>
+                        </div>
+                      </div>
 
                       <a
                         href={mod.url}
@@ -326,7 +385,9 @@ const seoKeywords = [
                 <tbody>
                   {track.certifications.map((cert) => (
                     <tr>
-                      <td class="mono" style="font-weight: 700; color: var(--accent); white-space: nowrap;">{cert.code}</td>
+                      <td class="mono" style="font-weight: 700; color: var(--accent); white-space: nowrap;">
+                        <a href={`/certifications/#exam-${cert.code.toLowerCase()}`} style="color: var(--accent);">{cert.code}</a>
+                      </td>
                       <td>
                         <strong style="color: var(--text-primary);">{cert.name}</strong>
                         {cert.prerequisites && cert.prerequisites.length > 0 && (

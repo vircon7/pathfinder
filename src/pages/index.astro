@@ -11,19 +11,46 @@ const totalModules = allTracks.reduce((sum, t) => sum + t.moduleCount, 0);
 const totalHours = allTracks.reduce((sum, t) => sum + t.totalHours, 0);
 const totalCerts = allTracks.reduce((sum, t) => sum + t.certifications.length, 0);
 const featured = fdeTracks[0] || allTracks[0];
----
-<BaseLayout
-  title="Forward Deployed Engineer (FDE) & Quantum Learning Hub"
-  description="Free, open-source Forward Deployed Engineer (FDE) and IBM Qiskit Quantum Computing roadmaps across Microsoft (AI-103, AB-100, GH-300), Anthropic Claude, OpenAI, NVIDIA, AWS, Google Cloud, and Databricks."
-  keywords="FDE, Forward Deployed Engineer, Microsoft AI-103, AB-100, AB100, AB-104, AB104, GH-300, GH300, Anthropic Claude CCAR-F, NVIDIA NCA-GENL, AWS AIP-C01, Google Cloud PMLE, Databricks, IBM Qiskit C1000-179, Quantum Computing"
-  canonicalPath="/"
-  structuredData={{
+
+const homeSchemas = [
+  {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: brand.name,
     url: "https://fdepathfinder.pages.dev/",
-    description: `${brand.tagline}. Free structured syllabi for Forward Deployed Engineers (FDE) and Quantum Computing learners.`
-  }}
+    description: "Free Forward Deployed Engineer (FDE) and IBM Qiskit Quantum Computing roadmaps and certification guides."
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "FDE Pathfinder Learning Roadmaps",
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: allTracks.length,
+    itemListElement: allTracks.map((t, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      item: {
+        "@type": "Course",
+        name: t.title,
+        url: `https://fdepathfinder.pages.dev/tracks/${t.slug}/`,
+        description: t.overview || t.title,
+        provider: {
+          "@type": "Organization",
+          name: brand.name,
+          url: "https://fdepathfinder.pages.dev/"
+        },
+        isAccessibleForFree: true
+      }
+    }))
+  }
+];
+---
+<BaseLayout
+  exactTitle="FDE Pathfinder: Forward Deployed Engineer & Qiskit Hub"
+  description="Free Forward Deployed Engineer FDE and IBM Qiskit roadmap covering AB-100, AB-104, GH-300, AI-103, AWS, Claude, OpenAI, NVIDIA and Databricks."
+  keywords="FDE, FDE roadmap, Forward Deployed Engineer, Microsoft AI-103, AI103, AB-100, AB100, AB-104, AB104, GH-300, GH300, IBM Qiskit roadmap, C1000-179, Anthropic Claude CCAR-F, NVIDIA NCA-GENL, AWS AIP-C01, Google Cloud PMLE, Databricks"
+  canonicalPath="/"
+  structuredData={homeSchemas}
   fullBleed={true}
 >
   <!-- Band 1: Apple Keynote Hero & Asymmetric Bento Architecture -->
