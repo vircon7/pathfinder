@@ -65,7 +65,7 @@ const activeCount = allCerts.filter((c) => c.status === "active").length;
       <div class="bento-card-static" style="padding: 1.2rem 1.45rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center;">
         <label style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; font-weight: 600;">
           <span>Ecosystem</span>
-          <select id="filter-eco" class="field-control" style="padding: 0.42rem 0.75rem;">
+          <select id="filter-eco" class="field-control-inline" style="padding: 0.42rem 0.75rem;">
             <option value="all">All Ecosystems</option>
             {ecosystems.map((eco) => (
               <option value={eco}>{eco}</option>
@@ -75,7 +75,7 @@ const activeCount = allCerts.filter((c) => c.status === "active").length;
 
         <label style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; font-weight: 600;">
           <span>Status</span>
-          <select id="filter-status" class="field-control" style="padding: 0.42rem 0.75rem;">
+          <select id="filter-status" class="field-control-inline" style="padding: 0.42rem 0.75rem;">
             <option value="all">All Statuses</option>
             <option value="active">Active</option>
             <option value="beta">Beta</option>
@@ -109,7 +109,7 @@ const activeCount = allCerts.filter((c) => c.status === "active").length;
               <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary);">
                 <span>My Status</span>
                 <select
-                  class="cert-progress-select field-control"
+                  class="cert-progress-select field-control-inline"
                   data-cert-code={cert.code}
                   style="padding: 0.4rem 0.68rem; font-size: 0.85rem;"
                 >

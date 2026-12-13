@@ -211,8 +211,8 @@ const featured = fdeTracks[0] || allTracks[0];
             id="path-search"
             type="search"
             placeholder="Search tracks or exam codes..."
-            class="field-control"
-            style="min-width: 230px; border-radius: 999px; padding: 0.48rem 0.95rem;"
+            class="field-control-inline"
+            style="min-width: min(100%, 220px); border-radius: 999px; padding: 0.48rem 0.95rem;"
           />
         </div>
       </div>
@@ -223,7 +223,7 @@ const featured = fdeTracks[0] || allTracks[0];
           <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Engineering · Discovery · POC Scoping · Delivery</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.25rem;">
           {fdeTracks.map((track) => (
             <article
               class="bento-card searchable-track"
@@ -264,7 +264,7 @@ const featured = fdeTracks[0] || allTracks[0];
           <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">Qubits · Qiskit · Algorithms · PQC · Capstone Notebook</span>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.25rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.25rem;">
           {quantumTracks.map((track) => (
             <article
               class="bento-card searchable-track"
@@ -352,7 +352,7 @@ const featured = fdeTracks[0] || allTracks[0];
         <a href="/news" style="font-weight: 600; font-size: 0.9rem;">All briefings →</a>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.2rem;">
         {news.items.slice(0, 2).map((item) => (
           <article class="bento-card">
             <div class="meta-row mono" style="margin-bottom: 0.45rem;">

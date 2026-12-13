@@ -14,20 +14,20 @@ const trackMeta = tracks.map((t) => ({
 ---
 <AdminLayout title="Executive Operations & MFA Admin Portal">
   <div class="wrap">
-    <!-- 1. Admin Sign-In Gate (Hidden once signed in) -->
-    <section id="admin-signin-card" class="bento-card" style="max-width: 640px; margin: 2.5rem auto; padding: 2rem;">
+    <!-- 1. Admin Sign-In Gate -->
+    <section id="admin-signin-card" class="bento-card" style="max-width: 620px; margin: 2.5rem auto; padding: 2rem;">
       <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.35rem;">
-        RESTRICTED ACCESS · STEP 1 OF 2
+        RESTRICTED EXECUTIVE ACCESS · STEP 1 OF 2
       </div>
       <h1 style="margin:0 0 0.5rem; font-size:1.6rem; font-weight:800; letter-spacing:-0.025em;">
         Executive Admin Sign-In
       </h1>
       <p style="margin:0 0 1.35rem; font-size:0.92rem; color:var(--text-secondary);">
-        This portal is strictly restricted to authorized administrators in <code class="mono">public.admin_users</code> and enforces Authenticator App TOTP MFA (AAL2) before any learner data is accessible.
+        Isolated from public learner accounts. Requires an allowlisted email in <code class="mono">public.admin_users</code> plus Authenticator App TOTP MFA (AAL2).
       </p>
 
       <div style="display:grid; gap:1rem;">
-        <button type="button" id="admin-google-btn" class="pill-primary" style="justify-content:center; padding:0.68rem 1.25rem;">
+        <button type="button" id="admin-google-btn" class="pill-primary" style="justify-content:center; padding:0.7rem 1.25rem;">
           Sign in with Google (Authorized Admin)
         </button>
 
@@ -38,7 +38,7 @@ const trackMeta = tracks.map((t) => ({
             required
             placeholder="admin@company.com"
             class="field-control"
-            style="flex:1; min-width:220px;"
+            style="flex:1; min-width:min(100%, 220px);"
           />
           <button type="submit" class="pill-secondary">Send Admin Magic Link</button>
         </form>
@@ -47,8 +47,8 @@ const trackMeta = tracks.map((t) => ({
       </div>
     </section>
 
-    <!-- 2. Unauthorized Email Gate -->
-    <section id="admin-denied-card" hidden class="bento-card" style="max-width: 640px; margin: 2.5rem auto; padding: 2rem;">
+    <!-- 2. Unauthorized Identity Gate -->
+    <section id="admin-denied-card" hidden class="bento-card" style="max-width: 620px; margin: 2.5rem auto; padding: 2rem;">
       <div class="status-badge is-retired" style="margin-bottom:0.65rem;">403 · Unauthorized Identity</div>
       <h2 style="margin:0 0 0.5rem; font-size:1.35rem; font-weight:800;">Executive Portal Access Denied</h2>
       <p id="admin-denied-msg" style="margin:0 0 1.15rem; font-size:0.92rem; color:var(--text-secondary);">
@@ -61,41 +61,39 @@ const trackMeta = tracks.map((t) => ({
     </section>
 
     <!-- 3. TOTP Authenticator MFA Gate (AAL1 -> AAL2) -->
-    <section id="admin-mfa-gate" hidden class="bento-card" style="max-width: 640px; margin: 2.5rem auto; padding: 2rem;">
+    <section id="admin-mfa-gate" hidden class="bento-card" style="max-width: 620px; margin: 2.5rem auto; padding: 2rem;">
       <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.35rem;">
         TWO-FACTOR VERIFICATION · STEP 2 OF 2 (AAL2)
       </div>
       <h2 style="margin:0 0 0.5rem; font-size:1.45rem; font-weight:800;">Authenticator App Verification Required</h2>
       <p style="margin:0 0 1.25rem; font-size:0.9rem; color:var(--text-secondary);">
-        PostgreSQL Row-Level Security blocks all executive telemetry until your session reaches <strong>AAL2</strong> via a TOTP Authenticator App (Google Authenticator, Microsoft Authenticator, or 1Password).
+        PostgreSQL Row-Level Security blocks all executive telemetry until your session reaches <strong>AAL2</strong> via a TOTP Authenticator App.
       </p>
 
-      <!-- First-time TOTP Enrollment -->
       <div id="admin-totp-enroll" hidden style="display:grid; gap:1rem; padding:1.15rem; border-radius:14px; background:var(--bg-secondary); border:1px solid var(--border);">
         <div>
           <strong style="display:block; font-size:0.96rem;">First-Time Setup: Scan QR Code in Your Authenticator App</strong>
           <span style="font-size:0.84rem; color:var(--text-secondary);">
-            Scan the QR code below or enter the setup secret manually, then enter the 6-digit code to lock MFA onto your admin account.
+            Scan with Google Authenticator, Microsoft Authenticator, or 1Password, then enter the 6-digit code.
           </span>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:1.25rem; align-items:center;">
           <img id="totp-qr-img" alt="TOTP Authenticator QR Code" width="164" height="164" style="background:#ffffff; padding:8px; border-radius:12px; border:1px solid var(--border);" />
-          <div style="flex:1; min-width:210px;">
+          <div style="flex:1; min-width:min(100%, 200px);">
             <div class="mono" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.25rem;">MANUAL SETUP SECRET</div>
             <code id="totp-secret" style="display:block; word-break:break-all; padding:0.55rem 0.7rem; border-radius:8px; background:var(--surface); border:1px solid var(--border); font-size:0.8rem;"></code>
           </div>
         </div>
         <form id="totp-enroll-form" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
-          <input id="totp-enroll-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" class="field-control mono" style="width:150px; letter-spacing:0.15em;" />
+          <input id="totp-enroll-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="6-digit code" class="field-control-inline mono" style="width:155px; letter-spacing:0.15em;" />
           <button type="submit" class="pill-primary">Verify &amp; Activate MFA</button>
         </form>
       </div>
 
-      <!-- Existing TOTP Challenge -->
       <div id="admin-totp-verify" hidden style="display:grid; gap:0.85rem; padding:1.15rem; border-radius:14px; background:var(--bg-secondary); border:1px solid var(--border);">
         <strong style="font-size:0.96rem;">Enter 6-Digit Code from Your Authenticator App</strong>
         <form id="totp-verify-form" style="display:flex; flex-wrap:wrap; gap:0.6rem; align-items:center;">
-          <input id="totp-verify-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" class="field-control mono" style="width:160px; letter-spacing:0.18em;" />
+          <input id="totp-verify-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" class="field-control-inline mono" style="width:165px; letter-spacing:0.18em;" />
           <button type="submit" class="pill-primary">Unlock Executive Portal</button>
         </form>
       </div>
@@ -103,249 +101,310 @@ const trackMeta = tracks.map((t) => ({
       <p id="mfa-status-msg" class="mono" style="margin:0.9rem 0 0; font-size:0.8rem; color:var(--accent);"></p>
     </section>
 
-    <!-- 4. Executive CEO / Leadership Workspace (Unlocked ONLY at AAL2) -->
-    <div id="admin-workspace" hidden style="display:grid; gap:1.5rem;">
-      <!-- Executive Toolbar -->
-      <section class="bento-card" style="padding:1.4rem 1.55rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
+    <!-- 4. Executive CEO Command Center (Unlocked ONLY at AAL2) -->
+    <div id="admin-workspace" hidden class="exec-shell" style="display:grid; grid-template-columns: 245px minmax(0, 1fr); gap:1.35rem; align-items:start;">
+      <!-- Executive Left Sidebar -->
+      <aside class="exec-sidebar bento-card no-print" style="position:sticky; top:76px; padding:1.1rem; display:grid; gap:1rem;">
         <div>
-          <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent);">EXECUTIVE COMMAND CENTER</div>
-          <h1 style="margin:0.15rem 0 0.25rem; font-size:1.55rem; font-weight:800; letter-spacing:-0.025em;">
-            Platform Growth, Learning Health &amp; Operations
-          </h1>
-          <div id="exec-generated-at" class="mono" style="font-size:0.76rem; color:var(--text-muted);">Loading snapshot...</div>
+          <div class="mono" style="font-size:0.68rem; font-weight:700; color:var(--text-muted); margin-bottom:0.5rem; letter-spacing:0.06em;">
+            EXECUTIVE VIEWS
+          </div>
+          <div style="display:grid; gap:0.35rem;">
+            <button type="button" class="exec-tab is-active" data-tab="all">Command Overview (All)</button>
+            <button type="button" class="exec-tab" data-tab="overview">Growth &amp; Funnel</button>
+            <button type="button" class="exec-tab" data-tab="curriculum">Curriculum &amp; PathGuide AI</button>
+            <button type="button" class="exec-tab" data-tab="ops">
+              <span>Mentor &amp; Capstones</span>
+              <span id="badge-open-help" class="mono" style="font-size:0.7rem;">0</span>
+            </button>
+            <button type="button" class="exec-tab" data-tab="governance">
+              <span>Cohort &amp; Audit Log</span>
+              <span id="badge-stalled" class="mono" style="font-size:0.7rem;">0</span>
+            </button>
+          </div>
         </div>
 
-        <div class="no-print" style="display:flex; flex-wrap:wrap; gap:0.55rem; align-items:center;">
-          <select id="exec-window-select" class="field-control" style="padding:0.44rem 0.75rem; font-size:0.83rem;">
+        <div style="padding-top:0.85rem; border-top:1px solid var(--border); display:grid; gap:0.55rem;">
+          <div class="mono" style="font-size:0.68rem; font-weight:700; color:var(--text-muted); letter-spacing:0.06em;">
+            REPORTING WINDOW
+          </div>
+          <select id="exec-window-select" class="field-control" style="padding:0.45rem 0.7rem; font-size:0.84rem;">
             <option value="7">Last 7 Days</option>
             <option value="30" selected>Last 30 Days</option>
             <option value="90">Last 90 Days</option>
             <option value="3650">All Time</option>
           </select>
-          <button type="button" id="admin-refresh-btn" class="pill-secondary">Refresh</button>
-          <button type="button" id="admin-brief-btn" class="pill-secondary">Download Brief (.md)</button>
-          <button type="button" id="admin-export-csv" class="pill-secondary">Export Cohort CSV</button>
-          <button type="button" id="admin-print-btn" class="pill-primary">Print / Save PDF</button>
+          <button type="button" id="admin-refresh-btn" class="pill-primary" style="width:100%;">Refresh Snapshot</button>
+          <button type="button" id="admin-brief-btn" class="pill-secondary" style="width:100%;">Download Brief (.md)</button>
+          <button type="button" id="admin-export-csv" class="pill-secondary" style="width:100%;">Export Cohort CSV</button>
+          <button type="button" id="admin-print-btn" class="pill-secondary" style="width:100%;">Print / Save PDF</button>
         </div>
-      </section>
+      </aside>
 
-      <!-- Section Tabs -->
-      <div class="no-print" style="display:flex; flex-wrap:wrap; gap:0.45rem;">
-        <button type="button" class="exec-tab is-active" data-tab="all">All Executive Views</button>
-        <button type="button" class="exec-tab" data-tab="overview">Growth &amp; Funnel</button>
-        <button type="button" class="exec-tab" data-tab="curriculum">Curriculum &amp; PathGuide AI</button>
-        <button type="button" class="exec-tab" data-tab="ops">Mentor Queue &amp; Capstones</button>
-        <button type="button" class="exec-tab" data-tab="governance">Cohort Roster &amp; Audit Log</button>
-      </div>
+      <!-- Main Executive Canvas -->
+      <div style="display:grid; gap:1.25rem; min-width:0;">
+        <!-- CEO Health Score & Live Narrative Briefing -->
+        <section class="bento-card" style="padding:1.45rem 1.65rem; background:linear-gradient(135deg, var(--surface) 0%, var(--surface-muted) 100%);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.25rem;">
+            <div style="flex:1; min-width:min(100%, 260px);">
+              <div class="mono" style="font-size:0.72rem; font-weight:700; color:var(--accent); margin-bottom:0.25rem;">
+                EXECUTIVE HEALTH BRIEFING
+              </div>
+              <h1 style="margin:0 0 0.35rem; font-size:1.5rem; font-weight:800; letter-spacing:-0.025em;">
+                FDE Pathfinder · Platform Command Center
+              </h1>
+              <div id="exec-generated-at" class="mono" style="font-size:0.76rem; color:var(--text-muted); margin-bottom:0.85rem;">
+                Loading live telemetry...
+              </div>
+              <div id="exec-narrative-list" style="display:grid; gap:0.4rem; font-size:0.88rem; color:var(--text-secondary);"></div>
+            </div>
 
-      <!-- VIEW 1: North-Star KPIs, Funnel & 14-Day Trend -->
-      <div class="exec-section" data-section="overview" style="display:grid; gap:1.15rem;">
-        <div class="bento-grid">
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">REGISTERED LEARNERS</div>
-            <div id="kpi-total" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
-            <div id="kpi-new-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">+0 in window</div>
+            <div style="display:flex; align-items:center; gap:1rem; padding:1rem 1.2rem; border-radius:14px; background:var(--bg-primary); border:1px solid var(--border);">
+              <svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">
+                <circle cx="37" cy="37" r="30" fill="none" stroke="var(--border-strong)" stroke-width="7" />
+                <circle
+                  id="health-ring"
+                  cx="37"
+                  cy="37"
+                  r="30"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                  transform="rotate(-90 37 37)"
+                  stroke-dasharray="188.5"
+                  stroke-dashoffset="188.5"
+                />
+              </svg>
+              <div>
+                <div class="mono" style="font-size:0.68rem; color:var(--text-muted);">HEALTH INDEX</div>
+                <div id="health-score-val" class="mono" style="font-size:1.65rem; font-weight:800; line-height:1.1;">—</div>
+                <div id="health-score-label" class="mono" style="font-size:0.74rem; color:var(--accent); margin-top:0.15rem;">Evaluating</div>
+              </div>
+            </div>
           </div>
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">ACTIVE LEARNERS (WAU / MAU)</div>
-            <div id="kpi-wau" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
-            <div id="kpi-stickiness" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">MAU: 0 · DAU: 0</div>
+        </section>
+
+        <!-- SECTION 1: Growth, KPIs, 14-Day Momentum & Funnel -->
+        <div class="exec-section" data-section="overview" style="display:grid; gap:1.15rem;">
+          <div class="bento-grid">
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">REGISTERED LEARNERS</div>
+              <div id="kpi-total" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+              <div id="kpi-new-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">+0 in window</div>
+            </div>
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">ACTIVE LEARNERS (WAU)</div>
+              <div id="kpi-wau" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+              <div id="kpi-stickiness" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">MAU: 0 · DAU: 0</div>
+            </div>
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">ACTIVATION RATE</div>
+              <div id="kpi-activation" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0%</div>
+              <div id="kpi-power" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 power learners</div>
+            </div>
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">MODULES COMPLETED</div>
+              <div id="kpi-modules" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+              <div id="kpi-hours-est" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">~0h study logged</div>
+            </div>
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">SITE TRAFFIC (WINDOW)</div>
+              <div id="kpi-views" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+              <div id="kpi-sessions" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 unique sessions</div>
+            </div>
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">PATHGUIDE AI HIT RATE</div>
+              <div id="kpi-ai-rate" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">—</div>
+              <div id="kpi-ai-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 queries</div>
+            </div>
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">MENTOR HELP QUEUE</div>
+              <div id="kpi-help" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem; color:var(--accent);">0</div>
+              <div id="kpi-help-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 resolved</div>
+            </div>
+            <div class="bento-card bento-span-3">
+              <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">CAPSTONES &amp; CERTS</div>
+              <div id="kpi-projects" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
+              <div id="kpi-certs-passed" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 certs passed</div>
+            </div>
           </div>
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">ACTIVATION RATE</div>
-            <div id="kpi-activation" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0%</div>
-            <div id="kpi-power" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 power learners (&ge;3 mods)</div>
-          </div>
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">MODULES COMPLETED</div>
-            <div id="kpi-modules" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
-            <div class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">Verified syllabus completions</div>
-          </div>
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">SITE TRAFFIC (WINDOW)</div>
-            <div id="kpi-views" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
-            <div id="kpi-sessions" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 unique sessions</div>
-          </div>
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">PATHGUIDE AI HIT RATE</div>
-            <div id="kpi-ai-rate" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">—</div>
-            <div id="kpi-ai-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 queries in window</div>
-          </div>
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">MENTOR HELP SLA</div>
-            <div id="kpi-help" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem; color:var(--accent);">0</div>
-            <div id="kpi-help-sub" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 resolved</div>
-          </div>
-          <div class="bento-card bento-span-3">
-            <div class="mono" style="font-size:0.7rem; color:var(--text-muted);">CAPSTONES &amp; CERTS</div>
-            <div id="kpi-projects" style="font-size:1.85rem; font-weight:800; margin-top:0.2rem;">0</div>
-            <div id="kpi-certs-passed" class="mono" style="font-size:0.74rem; color:var(--text-secondary); margin-top:0.2rem;">0 certs passed</div>
+
+          <div class="bento-grid">
+            <section class="bento-card bento-span-7">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+                <div>
+                  <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">14-DAY MOMENTUM</div>
+                  <h2 style="margin:0.15rem 0 0; font-size:1.1rem; font-weight:700;">Daily Traffic vs Syllabus Completions</h2>
+                </div>
+                <span id="exec-peak-day" class="meta-chip">Peak: —</span>
+              </div>
+              <div id="exec-trend-chart" style="min-height:175px;"></div>
+            </section>
+
+            <section class="bento-card bento-span-5">
+              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">CONVERSION FUNNEL</div>
+              <h2 style="margin:0.15rem 0 0.85rem; font-size:1.1rem; font-weight:700;">Learner Lifecycle &amp; Drop-Off</h2>
+              <div id="exec-funnel-bars" style="display:grid; gap:0.65rem;"></div>
+            </section>
           </div>
         </div>
 
-        <div class="bento-grid">
-          <section class="bento-card bento-span-7" style="grid-column: span 7;">
-            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">14-DAY MOMENTUM</div>
-            <h2 style="margin:0.2rem 0 0.8rem; font-size:1.12rem; font-weight:700;">Daily Page Views, Sign-Ups &amp; Completions</h2>
-            <div id="exec-trend-chart" style="min-height:170px;"></div>
-          </section>
+        <!-- SECTION 2: Curriculum Depth, Top Routes, Cert Pipeline & PathGuide Content Gaps -->
+        <div class="exec-section" data-section="curriculum" style="display:grid; gap:1.15rem;">
+          <div class="bento-grid">
+            <section class="bento-card bento-span-8">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+                <div>
+                  <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">ECOSYSTEM PERFORMANCE</div>
+                  <h2 style="margin:0.15rem 0 0; font-size:1.12rem; font-weight:700;">Track Adoption, Depth &amp; Blocker Signals</h2>
+                </div>
+                <span id="domain-split-badge" class="meta-chip">FDE vs Quantum</span>
+              </div>
+              <div class="learn-table-wrap">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th>Domain</th>
+                      <th>Ecosystem</th>
+                      <th>Learners</th>
+                      <th>Completions</th>
+                      <th>Depth</th>
+                      <th>Capstones</th>
+                      <th>Help</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-track-tbody"></tbody>
+                </table>
+              </div>
+            </section>
 
-          <section class="bento-card bento-span-5" style="grid-column: span 5;">
-            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">CONVERSION FUNNEL</div>
-            <h2 style="margin:0.2rem 0 0.8rem; font-size:1.12rem; font-weight:700;">Learner Lifecycle Stages</h2>
-            <div id="exec-funnel-bars" style="display:grid; gap:0.65rem;"></div>
-          </section>
-        </div>
-      </div>
+            <div class="bento-span-4" style="display:grid; gap:1rem;">
+              <section class="bento-card">
+                <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">TOP DESTINATIONS</div>
+                <h2 style="margin:0.15rem 0 0.7rem; font-size:1.05rem; font-weight:700;">Most Visited Routes</h2>
+                <div id="admin-top-pages" style="display:grid; gap:0.48rem;"></div>
+              </section>
 
-      <!-- VIEW 2: Curriculum, Top Pages, Cert Pipeline & PathGuide AI Content Gaps -->
-      <div class="exec-section" data-section="curriculum" style="display:grid; gap:1.15rem;">
-        <div class="bento-grid">
-          <section class="bento-card bento-span-8">
-            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">ECOSYSTEM PERFORMANCE</div>
-            <h2 style="margin:0.2rem 0 0.85rem; font-size:1.14rem; font-weight:700;">Track Adoption, Depth &amp; Blocker Signals</h2>
+              <section class="bento-card">
+                <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">CREDENTIAL PIPELINE</div>
+                <h2 style="margin:0.15rem 0 0.7rem; font-size:1.05rem; font-weight:700;">Certification Intent &amp; Passes</h2>
+                <div id="admin-certs-list" style="display:grid; gap:0.48rem;"></div>
+              </section>
+            </div>
+          </div>
+
+          <section class="bento-card">
+            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">AI ASSISTANT &amp; CONTENT GAPS</div>
+            <h2 style="margin:0.15rem 0 0.8rem; font-size:1.12rem; font-weight:700;">Top PathGuide Learner Questions</h2>
             <div class="learn-table-wrap">
               <table class="learn-table">
                 <thead>
                   <tr>
-                    <th>Domain</th>
-                    <th>Track / Ecosystem</th>
-                    <th>Learners</th>
-                    <th>Completions</th>
-                    <th>Avg / Learner</th>
-                    <th>Capstones</th>
-                    <th>Open Help</th>
+                    <th>Question Asked</th>
+                    <th>Resolution Tier</th>
+                    <th>Queries</th>
+                    <th>Last Asked</th>
                   </tr>
                 </thead>
-                <tbody id="admin-track-tbody"></tbody>
-              </table>
-            </div>
-          </section>
-
-          <div class="bento-span-4" style="display:grid; gap:1rem;">
-            <section class="bento-card">
-              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">TOP DESTINATIONS</div>
-              <h2 style="margin:0.2rem 0 0.7rem; font-size:1.06rem; font-weight:700;">Most Visited Routes</h2>
-              <div id="admin-top-pages" style="display:grid; gap:0.45rem;"></div>
-            </section>
-
-            <section class="bento-card">
-              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">CREDENTIAL PIPELINE</div>
-              <h2 style="margin:0.2rem 0 0.7rem; font-size:1.06rem; font-weight:700;">Certification Intent &amp; Passes</h2>
-              <div id="admin-certs-list" style="display:grid; gap:0.45rem;"></div>
-            </section>
-          </div>
-        </div>
-
-        <section class="bento-card">
-          <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">AI ASSISTANT INTELLIGENCE</div>
-          <h2 style="margin:0.2rem 0 0.8rem; font-size:1.14rem; font-weight:700;">Top PathGuide Learner Questions &amp; Content Gaps</h2>
-          <div class="learn-table-wrap">
-            <table class="learn-table">
-              <thead>
-                <tr>
-                  <th>Question Asked</th>
-                  <th>Resolution Tier</th>
-                  <th>Queries</th>
-                  <th>Last Asked</th>
-                </tr>
-              </thead>
-              <tbody id="admin-chat-tbody"></tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      <!-- VIEW 3: Mentor Support & Capstone Review -->
-      <div class="exec-section" data-section="ops" style="display:grid; gap:1.15rem;">
-        <section class="bento-card">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem; margin-bottom:0.9rem;">
-            <div>
-              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">LEARNER INTERVENTION</div>
-              <h2 style="margin:0.2rem 0 0; font-size:1.16rem; font-weight:700;">Mentor Help Queue</h2>
-            </div>
-            <select id="admin-help-filter" class="field-control" style="padding:0.4rem 0.75rem;">
-              <option value="all">All Requests</option>
-              <option value="open">Open Only</option>
-              <option value="in_progress">In Progress</option>
-              <option value="resolved">Resolved</option>
-            </select>
-          </div>
-          <div id="admin-help-list" style="display:grid; gap:0.8rem;"></div>
-        </section>
-
-        <section class="bento-card">
-          <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">PORTFOLIO PROOF</div>
-          <h2 style="margin:0.2rem 0 0.9rem; font-size:1.16rem; font-weight:700;">Capstone Submissions &amp; Review</h2>
-          <div id="admin-projects-list" style="display:grid; gap:0.8rem;"></div>
-        </section>
-      </div>
-
-      <!-- VIEW 4: Cohort Roster, Identity Mix & Admin Security Audit Log -->
-      <div class="exec-section" data-section="governance" style="display:grid; gap:1.15rem;">
-        <div class="bento-grid">
-          <section class="bento-card bento-span-4">
-            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">IDENTITY MIX</div>
-            <h2 style="margin:0.2rem 0 0.75rem; font-size:1.08rem; font-weight:700;">Sign-Ins by Provider</h2>
-            <div id="admin-providers-list" style="display:grid; gap:0.5rem;"></div>
-          </section>
-
-          <section class="bento-card bento-span-8">
-            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">SECURITY &amp; GOVERNANCE</div>
-            <h2 style="margin:0.2rem 0 0.75rem; font-size:1.08rem; font-weight:700;">Executive Admin Audit Trail</h2>
-            <div class="learn-table-wrap">
-              <table class="learn-table">
-                <thead>
-                  <tr>
-                    <th>Timestamp</th>
-                    <th>Admin Email</th>
-                    <th>Action</th>
-                    <th>Target</th>
-                  </tr>
-                </thead>
-                <tbody id="admin-audit-tbody"></tbody>
+                <tbody id="admin-chat-tbody"></tbody>
               </table>
             </div>
           </section>
         </div>
 
-        <section class="bento-card">
-          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem; margin-bottom:0.9rem;">
-            <div>
-              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">COHORT DIRECTORY</div>
-              <h2 style="margin:0.2rem 0 0; font-size:1.16rem; font-weight:700;">All Learners &amp; Individual Progress</h2>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
-              <input id="admin-learner-search" type="search" placeholder="Search name, email, or track..." class="field-control" style="min-width:210px;" />
-              <select id="admin-learner-segment" class="field-control">
-                <option value="all">All Learners</option>
-                <option value="active">Active (&ge;1 module)</option>
-                <option value="stalled">Stalled (0 modules)</option>
-                <option value="help">Needs Help</option>
-                <option value="capstone">Has Capstone</option>
+        <!-- SECTION 3: Mentor Help SLA Queue & Capstone Review Studio -->
+        <div class="exec-section" data-section="ops" style="display:grid; gap:1.15rem;">
+          <section class="bento-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem; margin-bottom:0.9rem;">
+              <div>
+                <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">LEARNER INTERVENTION</div>
+                <h2 style="margin:0.15rem 0 0; font-size:1.14rem; font-weight:700;">Mentor Help SLA Desk</h2>
+              </div>
+              <select id="admin-help-filter" class="field-control-inline">
+                <option value="all">All Requests</option>
+                <option value="open">Open Only</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
               </select>
             </div>
+            <div id="admin-help-list" style="display:grid; gap:0.8rem;"></div>
+          </section>
+
+          <section class="bento-card">
+            <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">PORTFOLIO PROOF</div>
+            <h2 style="margin:0.15rem 0 0.9rem; font-size:1.14rem; font-weight:700;">Capstone Submissions &amp; Review Studio</h2>
+            <div id="admin-projects-list" style="display:grid; gap:0.8rem;"></div>
+          </section>
+        </div>
+
+        <!-- SECTION 4: Cohort Directory, Identity Mix & Security Audit Log -->
+        <div class="exec-section" data-section="governance" style="display:grid; gap:1.15rem;">
+          <div class="bento-grid">
+            <section class="bento-card bento-span-4">
+              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">IDENTITY MIX</div>
+              <h2 style="margin:0.15rem 0 0.75rem; font-size:1.06rem; font-weight:700;">Sign-Ins by Provider</h2>
+              <div id="admin-providers-list" style="display:grid; gap:0.55rem;"></div>
+            </section>
+
+            <section class="bento-card bento-span-8">
+              <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">SECURITY &amp; GOVERNANCE</div>
+              <h2 style="margin:0.15rem 0 0.75rem; font-size:1.06rem; font-weight:700;">Executive Admin Audit Trail</h2>
+              <div class="learn-table-wrap">
+                <table class="learn-table">
+                  <thead>
+                    <tr>
+                      <th>Timestamp (UTC)</th>
+                      <th>Admin Email</th>
+                      <th>Action</th>
+                      <th>Target</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-audit-tbody"></tbody>
+                </table>
+              </div>
+            </section>
           </div>
 
-          <div class="learn-table-wrap">
-            <table class="learn-table">
-              <thead>
-                <tr>
-                  <th>Learner</th>
-                  <th>Provider</th>
-                  <th>Track</th>
-                  <th>Modules</th>
-                  <th>Pace</th>
-                  <th>Certs</th>
-                  <th>Capstone</th>
-                  <th>Open Help</th>
-                  <th>Last Seen</th>
-                </tr>
-              </thead>
-              <tbody id="admin-roster-tbody"></tbody>
-            </table>
-          </div>
-        </section>
+          <section class="bento-card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem; margin-bottom:0.9rem;">
+              <div>
+                <div class="mono" style="font-size:0.7rem; color:var(--accent); font-weight:600;">COHORT DIRECTORY</div>
+                <h2 style="margin:0.15rem 0 0; font-size:1.14rem; font-weight:700;">All Learners &amp; Outreach Actions</h2>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
+                <input id="admin-learner-search" type="search" placeholder="Search name, email, or track..." class="field-control-inline" style="min-width:min(100%, 210px);" />
+                <select id="admin-learner-segment" class="field-control-inline">
+                  <option value="all">All Learners</option>
+                  <option value="active">Active (&ge;1 module)</option>
+                  <option value="stalled">Stalled (0 modules)</option>
+                  <option value="help">Needs Help</option>
+                  <option value="capstone">Has Capstone</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="learn-table-wrap">
+              <table class="learn-table">
+                <thead>
+                  <tr>
+                    <th>Learner</th>
+                    <th>Provider</th>
+                    <th>Track</th>
+                    <th>Modules</th>
+                    <th>Pace</th>
+                    <th>Certs</th>
+                    <th>Capstone</th>
+                    <th>Help</th>
+                    <th>Last Seen</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-roster-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   </div>
@@ -353,25 +412,32 @@ const trackMeta = tracks.map((t) => ({
   <style>
     .exec-tab {
       appearance: none;
-      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      background: transparent;
       color: var(--text-secondary);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.44rem 0.95rem;
-      font-size: 0.83rem;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 0.52rem 0.72rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .exec-tab.is-active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
+    .exec-tab:hover {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
     }
-    @media (max-width: 960px) {
-      .bento-grid > section[style*="span 7"],
-      .bento-grid > section[style*="span 5"] {
-        grid-column: span 12 !important;
-      }
+    .exec-tab.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--border);
+    }
+    @media (max-width: 1024px) {
+      .exec-shell { grid-template-columns: 1fr !important; }
+      .exec-sidebar { position: static !important; }
     }
   </style>
 
@@ -391,7 +457,7 @@ const trackMeta = tracks.map((t) => ({
 
     const trackList =
       (window as unknown as {
-        __FDE_ADMIN_TRACKS__?: Array<{ id: string; domain: string; ecosystem: string; title: string }>;
+        __FDE_ADMIN_TRACKS__?: Array<{ id: string; domain: string; ecosystem: string; title: string; moduleCount: number }>;
       }).__FDE_ADMIN_TRACKS__ || [];
     const trackMap = new Map(trackList.map((t) => [t.id, t]));
 
@@ -424,7 +490,10 @@ const trackMeta = tracks.map((t) => ({
       if (signinCard) signinCard.hidden = panel !== "signin";
       if (deniedCard) deniedCard.hidden = panel !== "denied";
       if (mfaGate) mfaGate.hidden = panel !== "mfa";
-      if (workspace) workspace.hidden = panel !== "workspace";
+      if (workspace) {
+        workspace.hidden = panel !== "workspace";
+        workspace.style.display = panel === "workspace" ? "grid" : "none";
+      }
     }
 
     function setText(id: string, val: string) {
@@ -460,7 +529,6 @@ const trackMeta = tracks.map((t) => ({
         return;
       }
 
-      // Clean up any stale unverified TOTP factor before enrolling fresh
       for (const stale of (factorsData?.all || []).filter((f) => f.factor_type === "totp" && f.status !== "verified")) {
         await supabase.auth.mfa.unenroll({ factorId: stale.id });
       }
@@ -546,24 +614,64 @@ const trackMeta = tracks.map((t) => ({
       const s = snap.summary;
       const actRate = s.total_learners > 0 ? Math.round((s.activated_learners / s.total_learners) * 100) : 0;
       const stickiness = s.active_30d > 0 ? Math.round((s.active_7d / s.active_30d) * 100) : 0;
-      const aiRate = s.chat_queries_window > 0 ? `${Math.round((s.chat_internal_hits_window / s.chat_queries_window) * 100)}%` : "—";
+      const aiPct = s.chat_queries_window > 0 ? Math.round((s.chat_internal_hits_window / s.chat_queries_window) * 100) : 100;
+      const stalledCount = snap.learners.filter((l) => l.modules_completed === 0).length;
 
-      setText("exec-generated-at", `Window: ${snap.window_days >= 3650 ? "All Time" : `Last ${snap.window_days}d`} · Snapshot ${snap.generated_at.slice(0, 19).replace("T", " ")} UTC`);
+      // Health Score (0-100): weighted Activation (35%) + WAU Stickiness (30%) + AI Coverage (20%) + Help SLA Resolution (15%)
+      const slaTotal = s.open_help_requests + s.resolved_help_requests;
+      const slaRate = slaTotal > 0 ? Math.round((s.resolved_help_requests / slaTotal) * 100) : 100;
+      const healthScore = Math.min(
+        100,
+        Math.round(actRate * 0.35 + stickiness * 0.3 + aiPct * 0.2 + slaRate * 0.15)
+      );
+      const ring = document.getElementById("health-ring") as SVGCircleElement | null;
+      if (ring) {
+        const circ = 188.5;
+        ring.style.strokeDashoffset = String(circ - (healthScore / 100) * circ);
+      }
+      setText("health-score-val", String(healthScore));
+      setText("health-score-label", healthScore >= 75 ? "Strong Momentum" : healthScore >= 45 ? "Growing Cohort" : "Early Stage");
+
+      setText("badge-open-help", String(s.open_help_requests));
+      setText("badge-stalled", String(stalledCount));
+
+      // Narrative Briefing
+      const narrEl = document.getElementById("exec-narrative-list");
+      if (narrEl) {
+        const topTrack = snap.track_stats[0];
+        const topTrackName = topTrack ? (trackMap.get(topTrack.track_id)?.ecosystem || topTrack.track_id) : "None yet";
+        const fallbackCount = Math.max(0, s.chat_queries_window - s.chat_internal_hits_window);
+        const bullets = [
+          `• Cohort Engagement: ${s.active_7d} of ${s.total_learners} learners active in last 7d (${stickiness}% WAU/MAU stickiness); ${actRate}% have completed >=1 module.`,
+          `• Leading Ecosystem: ${topTrackName} leads adoption (${topTrack?.learners || 0} learners, ${topTrack?.completed_modules || 0} completions).`,
+          `• PathGuide AI Coverage: ${s.chat_queries_window} queries in window (${fallbackCount} needed external vendor portal fallback).`,
+          `• Intervention Signals: ${s.open_help_requests} open help request(s) and ${stalledCount} stalled learner(s) at 0 modules.`
+        ];
+        narrEl.innerHTML = "";
+        for (const b of bullets) {
+          const div = document.createElement("div");
+          div.textContent = b;
+          narrEl.appendChild(div);
+        }
+      }
+
+      setText("exec-generated-at", `Window: ${snap.window_days >= 3650 ? "All Time" : `Last ${snap.window_days}d`} · Updated ${snap.generated_at.slice(0, 19).replace("T", " ")} UTC`);
       setText("kpi-total", String(s.total_learners));
       setText("kpi-new-sub", `+${s.new_learners_window} new in window`);
       setText("kpi-wau", String(s.active_7d));
-      setText("kpi-stickiness", `MAU: ${s.active_30d} · DAU: ${s.active_24h} · ${stickiness}% WAU/MAU`);
+      setText("kpi-stickiness", `MAU: ${s.active_30d} · DAU: ${s.active_24h} · ${stickiness}%`);
       setText("kpi-activation", `${actRate}%`);
       setText("kpi-power", `${s.power_learners_3plus} power learners (>=3 mods)`);
       setText("kpi-modules", String(s.total_modules_completed));
+      setText("kpi-hours-est", `~${s.total_modules_completed * 14}h est. study logged`);
       setText("kpi-views", String(s.page_views_window));
       setText("kpi-sessions", `${s.site_sessions_window} unique sessions`);
-      setText("kpi-ai-rate", aiRate);
+      setText("kpi-ai-rate", s.chat_queries_window > 0 ? `${aiPct}%` : "—");
       setText("kpi-ai-sub", `${s.chat_queries_window} queries (${s.chat_internal_hits_window} internal)`);
       setText("kpi-help", String(s.open_help_requests));
       setText("kpi-help-sub", `${s.resolved_help_requests} resolved`);
       setText("kpi-projects", String(s.submitted_projects));
-      setText("kpi-certs-passed", `${s.certs_passed_total} certs passed · ${s.reviewed_projects} reviewed`);
+      setText("kpi-certs-passed", `${s.certs_passed_total} certs · ${s.reviewed_projects} reviewed`);
 
       renderTrendChart(snap.daily_trend);
       renderFunnel(snap);
@@ -581,31 +689,35 @@ const trackMeta = tracks.map((t) => ({
     function renderTrendChart(days: AdminDashboardSnapshot["daily_trend"]) {
       const box = document.getElementById("exec-trend-chart");
       if (!box) return;
+      const peakDay = days.reduce((best, cur) => (cur.views + cur.completions > best.views + best.completions ? cur : best), days[0] || { day: "—", views: 0, completions: 0, signups: 0 });
+      setText("exec-peak-day", `Peak: ${peakDay.day.slice(5)} (${peakDay.views} views)`);
+
       const maxVal = Math.max(1, ...days.map((d) => Math.max(d.views, d.completions * 3, d.signups * 3)));
       const w = 640;
-      const h = 160;
-      const barW = Math.floor((w - 20) / Math.max(1, days.length));
+      const h = 170;
+      const barW = Math.floor((w - 24) / Math.max(1, days.length));
 
       const bars = days
         .map((d, idx) => {
-          const x = 10 + idx * barW;
+          const x = 12 + idx * barW;
           const vH = Math.round((d.views / maxVal) * 115);
           const cH = Math.round(((d.completions * 3) / maxVal) * 115);
           return `
-            <rect x="${x + 2}" y="${130 - vH}" width="${Math.max(4, barW - 10)}" height="${vH}" rx="3" fill="var(--border-strong)"></rect>
-            <rect x="${x + 4}" y="${130 - cH}" width="${Math.max(4, barW - 14)}" height="${cH}" rx="3" fill="var(--accent)"></rect>
-            <text x="${x + barW / 2 - 2}" y="150" text-anchor="middle" font-size="9" fill="var(--text-muted)">${d.day.slice(5)}</text>
+            <rect x="${x + 2}" y="${132 - vH}" width="${Math.max(5, barW - 10)}" height="${vH}" rx="4" fill="var(--border-strong)"></rect>
+            <rect x="${x + 5}" y="${132 - cH}" width="${Math.max(4, barW - 16)}" height="${cH}" rx="4" fill="var(--accent)"></rect>
+            <text x="${x + barW / 2 - 2}" y="152" text-anchor="middle" font-size="9" fill="var(--text-muted)">${d.day.slice(5)}</text>
           `;
         })
         .join("");
 
       box.innerHTML = `
         <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;" role="img" aria-label="14-day views and completions trend">
+          <line x1="12" y1="132" x2="${w - 12}" y2="132" stroke="var(--border)" stroke-width="1" />
           ${bars}
         </svg>
-        <div class="mono" style="display:flex; gap:1rem; font-size:0.72rem; color:var(--text-muted); margin-top:0.4rem;">
+        <div class="mono" style="display:flex; flex-wrap:wrap; gap:1rem; font-size:0.72rem; color:var(--text-muted); margin-top:0.35rem;">
           <span>■ Gray: Page Views</span>
-          <span style="color:var(--accent);">■ Blue: Module Completions</span>
+          <span style="color:var(--accent);">■ Blue: Module Completions (3x scale)</span>
         </div>
       `;
     }
@@ -615,7 +727,7 @@ const trackMeta = tracks.map((t) => ({
       if (!box) return;
       const s = snap.summary;
       const steps = [
-        { label: "Site Sessions (Window)", val: s.site_sessions_window },
+        { label: "Site Sessions", val: s.site_sessions_window },
         { label: "Registered Learners", val: s.total_learners },
         { label: "Activated (>=1 Module)", val: s.activated_learners },
         { label: "Power Learners (>=3 Modules)", val: s.power_learners_3plus },
@@ -630,7 +742,7 @@ const trackMeta = tracks.map((t) => ({
         row.innerHTML = `
           <div style="display:flex; justify-content:space-between; font-size:0.8rem; margin-bottom:0.2rem;">
             <span>${st.label}</span>
-            <strong class="mono">${st.val}</strong>
+            <strong class="mono">${st.val} (${pct}%)</strong>
           </div>
           <div style="height:8px; border-radius:999px; background:var(--bg-secondary); overflow:hidden;">
             <div style="height:100%; width:${pct}%; background:var(--accent);"></div>
@@ -644,21 +756,35 @@ const trackMeta = tracks.map((t) => ({
       const tbody = document.getElementById("admin-track-tbody");
       if (!tbody) return;
       tbody.innerHTML = "";
+      let fdeLearners = 0;
+      let qLearners = 0;
+
       for (const t of snap.track_stats) {
         const meta = trackMap.get(t.track_id);
-        const tr = document.createElement("tr");
+        if (meta?.domain === "quantum") qLearners += t.learners;
+        else if (meta?.domain === "fde") fdeLearners += t.learners;
+
         const avg = t.learners > 0 ? (t.completed_modules / t.learners).toFixed(1) : "0.0";
+        const depthPct = meta?.moduleCount ? Math.min(100, Math.round((Number(avg) / meta.moduleCount) * 100)) : 0;
+
+        const tr = document.createElement("tr");
         tr.innerHTML = `
           <td><span class="meta-chip">${meta ? meta.domain.toUpperCase() : "OTHER"}</span></td>
           <td style="font-weight:600; color:var(--text-primary);">${meta ? meta.ecosystem : t.track_id}</td>
           <td class="mono">${t.learners}</td>
           <td class="mono">${t.completed_modules}</td>
-          <td class="mono">${avg}</td>
+          <td style="min-width:110px;">
+            <div class="mono" style="font-size:0.74rem;">${avg} (${depthPct}%)</div>
+            <div style="height:5px; border-radius:999px; background:var(--bg-secondary); overflow:hidden; margin-top:0.2rem;">
+              <div style="height:100%; width:${depthPct}%; background:var(--accent);"></div>
+            </div>
+          </td>
           <td class="mono">${t.projects}</td>
           <td class="mono">${t.open_help}</td>
         `;
         tbody.appendChild(tr);
       }
+      setText("domain-split-badge", `FDE: ${fdeLearners} · Quantum: ${qLearners}`);
     }
 
     function renderTopPages(pages: AdminDashboardSnapshot["top_pages"]) {
@@ -669,16 +795,24 @@ const trackMeta = tracks.map((t) => ({
         box.innerHTML = `<span class="mono" style="font-size:0.78rem; color:var(--text-muted);">No page telemetry recorded yet.</span>`;
         return;
       }
+      const maxViews = Math.max(1, ...pages.map((p) => p.views));
       for (const p of pages) {
+        const pct = Math.round((p.views / maxViews) * 100);
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; justify-content:space-between; padding:0.42rem 0.65rem; border-radius:8px; background:var(--bg-secondary); font-size:0.8rem;";
+        row.style.cssText = "padding:0.42rem 0.65rem; border-radius:8px; background:var(--bg-secondary); font-size:0.8rem;";
+        const top = document.createElement("div");
+        top.style.cssText = "display:flex; justify-content:space-between; gap:0.5rem;";
         const pathEl = document.createElement("span");
         pathEl.className = "mono";
         pathEl.textContent = p.path;
         const cntEl = document.createElement("strong");
         cntEl.className = "mono";
         cntEl.textContent = String(p.views);
-        row.append(pathEl, cntEl);
+        top.append(pathEl, cntEl);
+        const bar = document.createElement("div");
+        bar.style.cssText = "height:4px; border-radius:999px; background:var(--border); margin-top:0.3rem; overflow:hidden;";
+        bar.innerHTML = `<div style="height:100%; width:${pct}%; background:var(--accent);"></div>`;
+        row.append(top, bar);
         box.appendChild(row);
       }
     }
@@ -693,7 +827,7 @@ const trackMeta = tracks.map((t) => ({
       }
       for (const c of certs) {
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; justify-content:space-between; padding:0.42rem 0.65rem; border-radius:8px; background:var(--bg-secondary); font-size:0.8rem;";
+        row.style.cssText = "display:flex; justify-content:space-between; padding:0.44rem 0.65rem; border-radius:8px; background:var(--bg-secondary); font-size:0.8rem;";
         const code = document.createElement("strong");
         code.className = "mono";
         code.style.color = "var(--accent)";
@@ -736,16 +870,20 @@ const trackMeta = tracks.map((t) => ({
       const box = document.getElementById("admin-providers-list");
       if (!box) return;
       box.innerHTML = "";
+      const total = Math.max(1, list.reduce((acc, p) => acc + p.count, 0));
       for (const p of list) {
+        const pct = Math.round((p.count / total) * 100);
         const row = document.createElement("div");
-        row.style.cssText = "display:flex; justify-content:space-between; padding:0.5rem 0.7rem; border-radius:8px; background:var(--bg-secondary); font-size:0.84rem;";
-        const name = document.createElement("span");
-        name.className = "mono";
-        name.textContent = p.provider;
-        const cnt = document.createElement("strong");
-        cnt.className = "mono";
-        cnt.textContent = String(p.count);
-        row.append(name, cnt);
+        row.style.cssText = "padding:0.5rem 0.7rem; border-radius:8px; background:var(--bg-secondary); font-size:0.83rem;";
+        row.innerHTML = `
+          <div style="display:flex; justify-content:space-between;">
+            <span class="mono">${p.provider}</span>
+            <strong class="mono">${p.count} (${pct}%)</strong>
+          </div>
+          <div style="height:4px; border-radius:999px; background:var(--border); margin-top:0.3rem; overflow:hidden;">
+            <div style="height:100%; width:${pct}%; background:var(--accent);"></div>
+          </div>
+        `;
         box.appendChild(row);
       }
     }
@@ -790,7 +928,7 @@ const trackMeta = tracks.map((t) => ({
         const who = document.createElement("strong");
         who.textContent = `${h.learner_name} (${h.learner_email || "no email"})`;
         const meta = document.createElement("span");
-        meta.className = "meta-chip";
+        meta.className = `status-badge ${h.status === "resolved" ? "is-active" : h.status === "in_progress" ? "is-beta" : "is-verify"}`;
         meta.textContent = `${trackMap.get(h.track_id)?.ecosystem || h.track_id} · ${h.category} · ${h.status}`;
         head.append(who, meta);
 
@@ -805,10 +943,10 @@ const trackMeta = tracks.map((t) => ({
         replyInput.value = h.admin_reply || "";
         replyInput.placeholder = "Write mentor guidance...";
         replyInput.className = "field-control";
-        replyInput.style.cssText = "flex:1; min-width:210px;";
+        replyInput.style.cssText = "flex:1; min-width:min(100%, 210px);";
 
         const statusSel = document.createElement("select");
-        statusSel.className = "field-control";
+        statusSel.className = "field-control-inline";
         for (const optVal of ["open", "in_progress", "resolved"]) {
           const opt = document.createElement("option");
           opt.value = optVal;
@@ -828,6 +966,7 @@ const trackMeta = tracks.map((t) => ({
           if (ok) {
             h.status = nextStatus;
             h.admin_reply = replyInput.value.trim();
+            meta.className = `status-badge ${h.status === "resolved" ? "is-active" : h.status === "in_progress" ? "is-beta" : "is-verify"}`;
             meta.textContent = `${trackMap.get(h.track_id)?.ecosystem || h.track_id} · ${h.category} · ${h.status}`;
           }
           setTimeout(() => { saveBtn.textContent = "Save Reply"; }, 1400);
@@ -851,7 +990,7 @@ const trackMeta = tracks.map((t) => ({
         const card = document.createElement("div");
         card.style.cssText = "padding:0.95rem 1.1rem; border-radius:12px; background:var(--bg-secondary); border:1px solid var(--border); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.85rem;";
         const info = document.createElement("div");
-        info.style.cssText = "flex:1; min-width:240px;";
+        info.style.cssText = "flex:1; min-width:min(100%, 220px);";
         const title = document.createElement("strong");
         title.textContent = `${m.title} — ${m.learner_name}`;
         const notes = document.createElement("div");
@@ -878,7 +1017,7 @@ const trackMeta = tracks.map((t) => ({
         info.append(title, notes, links);
 
         const sel = document.createElement("select");
-        sel.className = "field-control";
+        sel.className = "field-control-inline";
         for (const st of ["submitted", "reviewed", "draft"]) {
           const opt = document.createElement("option");
           opt.value = st;
@@ -960,12 +1099,36 @@ const trackMeta = tracks.map((t) => ({
         tdSeen.className = "mono";
         tdSeen.textContent = l.last_seen_at ? l.last_seen_at.slice(0, 10) : "—";
 
-        tr.append(tdLearner, tdProv, tdTrack, tdMods, tdPace, tdCerts, tdCap, tdHelp, tdSeen);
+        const tdAction = document.createElement("td");
+        if (l.email) {
+          const nudgeBtn = document.createElement("button");
+          nudgeBtn.type = "button";
+          nudgeBtn.className = "pill-secondary";
+          nudgeBtn.style.cssText = "padding:0.28rem 0.65rem; font-size:0.74rem;";
+          nudgeBtn.textContent = l.modules_completed === 0 ? "Copy Check-In" : "Copy Email";
+          nudgeBtn.addEventListener("click", async () => {
+            const msg =
+              l.modules_completed === 0
+                ? `Hi ${l.display_name}, welcome to FDE Pathfinder! Need help picking your first module or scoping a 2-week POC? Reply or drop a note in your Dashboard.`
+                : l.email!;
+            try {
+              await navigator.clipboard.writeText(msg);
+              nudgeBtn.textContent = "Copied!";
+              setTimeout(() => {
+                nudgeBtn.textContent = l.modules_completed === 0 ? "Copy Check-In" : "Copy Email";
+              }, 1400);
+            } catch {}
+          });
+          tdAction.appendChild(nudgeBtn);
+        } else {
+          tdAction.textContent = "—";
+        }
+
+        tr.append(tdLearner, tdProv, tdTrack, tdMods, tdPace, tdCerts, tdCap, tdHelp, tdSeen, tdAction);
         tbody.appendChild(tr);
       }
     }
 
-    // Admin Sign-In Handlers
     document.getElementById("admin-google-btn")?.addEventListener("click", async () => {
       if (!supabase) return;
       const { error } = await supabase.auth.signInWithOAuth({
@@ -993,7 +1156,6 @@ const trackMeta = tracks.map((t) => ({
       }
     });
 
-    // TOTP Enrollment & Verification Handlers
     document.getElementById("totp-enroll-form")?.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       if (!supabase || !enrolledFactorId) return;
@@ -1022,7 +1184,6 @@ const trackMeta = tracks.map((t) => ({
       await evaluateAdminGate();
     });
 
-    // Executive Tabs & Toolbar Handlers
     document.querySelectorAll<HTMLButtonElement>(".exec-tab").forEach((tab) => {
       tab.addEventListener("click", () => {
         const target = tab.dataset.tab || "all";

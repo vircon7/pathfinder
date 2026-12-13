@@ -28,7 +28,7 @@ const categories = [...new Set(feed.items.map((i) => i.category))];
       <div class="bento-card-static" style="padding: 1.15rem 1.45rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
         <label style="display: flex; align-items: center; gap: 0.6rem; font-size: 0.88rem; font-weight: 600;">
           <span>Topic Filter</span>
-          <select id="news-cat-filter" class="field-control" style="padding: 0.42rem 0.75rem;">
+          <select id="news-cat-filter" class="field-control-inline" style="padding: 0.42rem 0.75rem;">
             <option value="all">All Topics ({feed.items.length})</option>
             {categories.map((cat) => (
               <option value={cat}>{cat}</option>

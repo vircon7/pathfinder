@@ -353,13 +353,14 @@ const navLinks = [
         gap: 1.15rem;
         grid-template-columns: repeat(12, minmax(0, 1fr));
       }
+      .bento-grid > * { min-width: 0; }
       .bento-span-12 { grid-column: span 12; }
       .bento-span-8 { grid-column: span 8; }
       .bento-span-6 { grid-column: span 6; }
       .bento-span-4 { grid-column: span 4; }
       .bento-span-3 { grid-column: span 3; }
 
-      @media (max-width: 900px) {
+      @media (max-width: 960px) {
         .bento-span-8, .bento-span-6, .bento-span-4, .bento-span-3 {
           grid-column: span 12;
         }
@@ -370,6 +371,9 @@ const navLinks = [
         border: 1px solid var(--border);
         border-radius: var(--radius-card);
         padding: 1.65rem;
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
         box-shadow: var(--shadow-sm);
         transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
       }
@@ -384,6 +388,9 @@ const navLinks = [
         border: 1px solid var(--border);
         border-radius: var(--radius-card);
         padding: 1.65rem;
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
         box-shadow: var(--shadow-sm);
       }
 
@@ -392,6 +399,9 @@ const navLinks = [
         border: 1px solid var(--border);
         border-radius: var(--radius-card);
         padding: 1.5rem;
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: break-word;
       }
 
       .meta-row {
@@ -446,6 +456,8 @@ const navLinks = [
 
       .learn-table-wrap {
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
         overflow-x: auto;
         border: 1px solid var(--border);
         border-radius: var(--radius-card);
@@ -486,11 +498,16 @@ const navLinks = [
       .field-label {
         display: grid;
         gap: 0.42rem;
+        min-width: 0;
+        width: 100%;
         font-size: 0.88rem;
         font-weight: 600;
         color: var(--text-primary);
       }
       .field-control {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
         padding: 0.56rem 0.8rem;
         border-radius: 10px;
         border: 1px solid var(--border-strong);
@@ -498,6 +515,24 @@ const navLinks = [
         color: var(--text-primary);
         font-family: inherit;
         font-size: 0.9rem;
+        text-overflow: ellipsis;
+      }
+      .field-control-inline {
+        width: auto;
+        max-width: 100%;
+        min-width: 0;
+        padding: 0.44rem 0.78rem;
+        border-radius: 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--surface-muted);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.88rem;
+      }
+      pre {
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
       }
 
       .pill-primary {

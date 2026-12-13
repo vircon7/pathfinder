@@ -82,7 +82,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
               data-modules={JSON.stringify(track.stages.flatMap((s) => s.modules.map((m) => ({ id: m.id, hours: m.hours }))))}
               style="padding:1.35rem 1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"
             >
-              <div style="flex:1; min-width:240px;">
+              <div style="flex:1; min-width:min(100%, 220px);">
                 <div class="meta-row" style="margin-bottom:0.35rem;">
                   <span class="meta-chip" style="color:var(--accent); font-weight:600;">{track.ecosystem}</span>
                   <span class="mono" style="font-size:0.74rem;">{track.domain.toUpperCase()}</span>
@@ -110,7 +110,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
               data-modules={JSON.stringify(track.stages.flatMap((s) => s.modules.map((m) => ({ id: m.id, hours: m.hours }))))}
               style="padding:1.35rem 1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"
             >
-              <div style="flex:1; min-width:240px;">
+              <div style="flex:1; min-width:min(100%, 220px);">
                 <div class="meta-row" style="margin-bottom:0.35rem;">
                   <span class="meta-chip" style="color:var(--accent); font-weight:600;">{track.ecosystem}</span>
                   <span class="mono" style="font-size:0.74rem;">{track.domain.toUpperCase()}</span>

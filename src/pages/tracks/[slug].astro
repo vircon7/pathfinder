@@ -37,8 +37,8 @@ const orderedModules = track.stages.flatMap((stage) =>
         <a href="/#catalog" style="font-size: 0.86rem; font-weight: 500; color: var(--text-secondary);">← All Learning Paths</a>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 2rem; align-items: end;">
-        <div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 2rem; align-items: end;">
+        <div style="min-width: 0;">
           <div class="mono" style="font-size: 0.76rem; font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">
             {domainLabel} · {track.ecosystem.toUpperCase()}
           </div>
@@ -61,8 +61,8 @@ const orderedModules = track.stages.flatMap((stage) =>
           <div style="height: 8px; background: var(--bg-secondary); border-radius: 999px; overflow: hidden;">
             <div id="progress-bar" style="height: 100%; width: 0%; background: var(--accent); transition: width 0.25s ease;"></div>
           </div>
-          <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;">
-            <span id="next-up-title" style="font-size: 0.84rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+          <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; min-width: 0;">
+            <span id="next-up-title" style="flex: 1; min-width: 0; font-size: 0.84rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
               Loading next module...
             </span>
             <a id="next-up-cta" href="#" target="_blank" rel="noopener noreferrer" class="pill-primary" style="padding: 0.45rem 0.95rem; font-size: 0.82rem; white-space: nowrap;">
@@ -106,7 +106,7 @@ const orderedModules = track.stages.flatMap((stage) =>
         </aside>
 
         <!-- Right Syllabus Content -->
-        <div style="display: grid; gap: 1.75rem;">
+        <div style="display: grid; gap: 1.75rem; min-width: 0;">
           {track.stages.map((stage, sIdx) => (
             <section id={`stage-${stage.id}`} class="bento-card-static" style="padding: 1.75rem;">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; padding-bottom: 1.05rem; border-bottom: 1px solid var(--border); margin-bottom: 1.15rem;">
@@ -130,7 +130,7 @@ const orderedModules = track.stages.flatMap((stage) =>
                     data-row-id={mod.id}
                     style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.05rem 1.2rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border); transition: border-color 0.15s ease;"
                   >
-                    <label style="display: flex; align-items: flex-start; gap: 0.9rem; cursor: pointer; flex: 1; min-width: 240px;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.9rem; cursor: pointer; flex: 1; min-width: min(100%, 220px);">
                       <input
                         type="checkbox"
                         class="mod-check"
