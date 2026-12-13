@@ -5,6 +5,7 @@ import { getAllTracks, type CertificationItem } from "../lib/content";
 
 interface AggregatedCert extends CertificationItem {
   ecosystem: string;
+  domain: string;
   trackTitle: string;
   trackSlug: string;
 }
@@ -14,6 +15,7 @@ const allCerts: AggregatedCert[] = tracks.flatMap((track) =>
   track.certifications.map((cert) => ({
     ...cert,
     ecosystem: track.ecosystem,
+    domain: track.domain,
     trackTitle: track.title,
     trackSlug: track.slug
   }))
@@ -22,101 +24,127 @@ const allCerts: AggregatedCert[] = tracks.flatMap((track) =>
 const ecosystems = [...new Set(allCerts.map((c) => c.ecosystem))];
 const retiredCount = allCerts.filter((c) => c.status === "retired").length;
 const verifyCount = allCerts.filter((c) => c.status === "verify").length;
+const activeCount = allCerts.filter((c) => c.status === "active").length;
 ---
-<BaseLayout title="Certification Radar">
-  <div class="page-head">
-    <p class="page-eyebrow">Certification Radar</p>
-    <h1 class="page-title">Credential Status, Retirements &amp; Readiness</h1>
-    <p class="page-lead">
-      Review mapped credentials across tracks, check retirement/replacement notes before booking exams, and log your personal status locally or via OAuth sync.
-    </p>
-    <div class="meta-row mono" style="margin-top: 1rem;">
-      <span>{allCerts.length} credentials</span>
-      <span>{retiredCount} retired</span>
-      <span>{verifyCount} pending verification</span>
+<BaseLayout title="Certification Radar" fullBleed={true}>
+  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+    <div class="wrap">
+      <div class="page-head" style="margin-bottom: 1.75rem; padding-bottom: 0; border-bottom: none;">
+        <p class="page-eyebrow">Certification Radar</p>
+        <h1 class="page-title">Credential Status, Retirements &amp; Readiness</h1>
+        <p class="page-lead">
+          Review mapped credentials across FDE and Quantum tracks, check retirement/replacement notes before booking exams, and log your personal status locally or via OAuth sync.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="bento-card-static bento-span-3" style="padding: 1.15rem 1.35rem;">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">MAPPED CREDENTIALS</div>
+          <div style="font-size: 1.55rem; font-weight: 800; margin-top: 0.2rem;">{allCerts.length}</div>
+        </div>
+        <div class="bento-card-static bento-span-3" style="padding: 1.15rem 1.35rem;">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">ACTIVE</div>
+          <div style="font-size: 1.55rem; font-weight: 800; margin-top: 0.2rem;">{activeCount}</div>
+        </div>
+        <div class="bento-card-static bento-span-3" style="padding: 1.15rem 1.35rem;">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">VERIFY PORTAL</div>
+          <div style="font-size: 1.55rem; font-weight: 800; margin-top: 0.2rem;">{verifyCount}</div>
+        </div>
+        <div class="bento-card-static bento-span-3" style="padding: 1.15rem 1.35rem;">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">RETIRED</div>
+          <div style="font-size: 1.55rem; font-weight: 800; margin-top: 0.2rem;">{retiredCount}</div>
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <AuthPanel />
+  <section class="band" style="padding: 2.5rem 0 5rem; border-bottom: none;">
+    <div class="wrap">
+      <AuthPanel />
 
-  <div class="bento-card" style="padding: 1.15rem 1.4rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;">
-    <label style="font-size: 0.88rem; font-weight: 600;">
-      Ecosystem:
-      <select id="filter-eco" style="margin-left: 0.45rem; padding: 0.4rem 0.65rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary);">
-        <option value="all">All Ecosystems</option>
-        {ecosystems.map((eco) => (
-          <option value={eco}>{eco}</option>
-        ))}
-      </select>
-    </label>
+      <div class="bento-card-static" style="padding: 1.2rem 1.45rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center;">
+        <label style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; font-weight: 600;">
+          <span>Ecosystem</span>
+          <select id="filter-eco" class="field-control" style="padding: 0.42rem 0.75rem;">
+            <option value="all">All Ecosystems</option>
+            {ecosystems.map((eco) => (
+              <option value={eco}>{eco}</option>
+            ))}
+          </select>
+        </label>
 
-    <label style="font-size: 0.88rem; font-weight: 600;">
-      Status:
-      <select id="filter-status" style="margin-left: 0.45rem; padding: 0.4rem 0.65rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary);">
-        <option value="all">All Statuses</option>
-        <option value="active">Active</option>
-        <option value="beta">Beta</option>
-        <option value="verify">Verify</option>
-        <option value="retired">Retired</option>
-      </select>
-    </label>
-  </div>
+        <label style="display: flex; align-items: center; gap: 0.55rem; font-size: 0.88rem; font-weight: 600;">
+          <span>Status</span>
+          <select id="filter-status" class="field-control" style="padding: 0.42rem 0.75rem;">
+            <option value="all">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="beta">Beta</option>
+            <option value="verify">Verify</option>
+            <option value="retired">Retired</option>
+          </select>
+        </label>
+      </div>
 
-  <div id="cert-list" style="display: grid; gap: 1rem;">
-    {allCerts.map((cert) => (
-      <article
-        class="bento-card cert-card"
-        data-ecosystem={cert.ecosystem}
-        data-status={cert.status}
-        style="padding: 1.5rem;"
-      >
-        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem;">
-          <div>
-            <div class="meta-row mono" style="margin-bottom: 0.35rem;">
-              <span style="color: var(--accent); font-weight: 600;">{cert.ecosystem}</span>
-              <span>Issuer: {cert.issuer}</span>
-              <span>Status: {cert.status.toUpperCase()}</span>
-              <span>{cert.required ? "Required" : "Optional"}</span>
+      <div id="cert-list" style="display: grid; gap: 1rem;">
+        {allCerts.map((cert) => (
+          <article
+            class="bento-card cert-card"
+            data-ecosystem={cert.ecosystem}
+            data-status={cert.status}
+            style="padding: 1.55rem;"
+          >
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+              <div>
+                <div class="meta-row" style="margin-bottom: 0.5rem;">
+                  <span class="meta-chip" style="color: var(--accent); font-weight: 600;">{cert.ecosystem}</span>
+                  <span class="meta-chip">{cert.domain.toUpperCase()}</span>
+                  <span class={`status-badge is-${cert.status}`}>{cert.status}</span>
+                  <span class="mono" style="font-size: 0.78rem;">{cert.required ? "Required" : "Optional"}</span>
+                </div>
+                <h2 style="margin: 0; font-size: 1.18rem; font-weight: 700;">
+                  <span class="mono" style="color: var(--accent);">{cert.code}</span> — {cert.name}
+                </h2>
+              </div>
+
+              <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.84rem; font-weight: 600; color: var(--text-secondary);">
+                <span>My Status</span>
+                <select
+                  class="cert-progress-select field-control"
+                  data-cert-code={cert.code}
+                  style="padding: 0.4rem 0.68rem; font-size: 0.85rem;"
+                >
+                  <option value="none">Not Started</option>
+                  <option value="planned">Planned</option>
+                  <option value="scheduled">Exam Scheduled</option>
+                  <option value="passed">Passed</option>
+                </select>
+              </label>
             </div>
-            <h2 style="margin: 0; font-size: 1.18rem; font-weight: 700;">
-              <span class="mono" style="color: var(--accent);">{cert.code}</span> — {cert.name}
-            </h2>
-          </div>
 
-          <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-secondary);">
-            My Status:
-            <select
-              class="cert-progress-select"
-              data-cert-code={cert.code}
-              style="margin-left: 0.4rem; padding: 0.38rem 0.6rem; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary);"
-            >
-              <option value="none">Not Started</option>
-              <option value="planned">Planned</option>
-              <option value="scheduled">Exam Scheduled</option>
-              <option value="passed">Passed</option>
-            </select>
-          </label>
-        </div>
+            {cert.replacedBy && (
+              <div class="learn-callout" style="margin-top: 1rem;">
+                <strong>Replacement Note:</strong> {cert.replacedBy}
+              </div>
+            )}
 
-        {cert.replacedBy && (
-          <div style="margin-top: 0.95rem; padding: 0.8rem 1rem; border-radius: 10px; background: var(--bg-secondary); border: 1px solid var(--border-strong); font-size: 0.88rem; color: var(--text-secondary);">
-            <strong>Replacement Note:</strong> {cert.replacedBy}
-          </div>
-        )}
-
-        <div class="meta-row" style="margin-top: 0.95rem; padding-top: 0.85rem; border-top: 1px solid var(--border);">
-          <span>
-            <strong>Prerequisites:</strong>{" "}
-            {cert.prerequisites && cert.prerequisites.length > 0
-              ? cert.prerequisites.join("; ")
-              : "None listed"}
-          </span>
-          <span class="mono">Verified {cert.lastVerified}</span>
-          <a href={`/tracks/${cert.trackSlug}`} style="font-weight: 600;">View in {cert.trackTitle} →</a>
-        </div>
-      </article>
-    ))}
-  </div>
+            <div class="meta-row" style="margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); justify-content: space-between;">
+              <div class="meta-row">
+                <span><strong>Issuer:</strong> {cert.issuer}</span>
+                <span>
+                  <strong>Prerequisites:</strong>{" "}
+                  {cert.prerequisites && cert.prerequisites.length > 0
+                    ? cert.prerequisites.join("; ")
+                    : "None listed"}
+                </span>
+                <span class="mono">Verified {cert.lastVerified}</span>
+              </div>
+              <a href={`/tracks/${cert.trackSlug}`} style="font-weight: 600;">View in {cert.trackTitle} →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <script>
     import { getLocalCertMap, setCertStageCloud, type LearnerCertStage } from "../lib/supabaseClient";

@@ -1,49 +1,106 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { getAllTracks } from "../lib/content";
+import { getAllFdeTracks, getAllQuantumTracks, getAllTracks } from "../lib/content";
 
+const fdeTracks = getAllFdeTracks();
+const quantumTracks = getAllQuantumTracks();
 const tracks = getAllTracks();
 ---
-<BaseLayout title="Career Compass">
-  <div class="page-head">
-    <p class="page-eyebrow">Career Compass</p>
-    <h1 class="page-title">Select Your Starting Path &amp; Weekly Pace</h1>
-    <p class="page-lead">
-      Choose your current background, target ecosystem, and weekly study hours to estimate completion weeks and jump straight into a track.
-    </p>
-  </div>
-
-  <div class="bento-card" style="display: grid; gap: 1.15rem; max-width: 780px;">
-    <label style="display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.92rem;">
-      1. Background
-      <select id="bg-select" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary); font-size: 0.92rem;">
-        <option value="student">Student / New to AI &amp; Cloud</option>
-        <option value="developer">Software Developer (APIs, Git, coding)</option>
-        <option value="infra">Cloud / Infrastructure Engineer</option>
-        <option value="career-switcher">Working Professional / Career Switcher</option>
-      </select>
-    </label>
-
-    <label style="display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.92rem;">
-      2. Target Ecosystem Path
-      <select id="track-select" style="padding: 0.6rem 0.75rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary); font-size: 0.92rem;">
-        {tracks.map((t) => (
-          <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem}>{t.title} ({t.totalHours}h)</option>
-        ))}
-      </select>
-    </label>
-
-    <label style="display: grid; gap: 0.4rem; font-weight: 600; font-size: 0.92rem;">
-      3. Weekly Study Hours
-      <input id="pace-input" type="number" min="1" max="60" value="8" class="mono" style="max-width: 140px; padding: 0.55rem 0.75rem; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-muted); color: var(--text-primary); font-size: 0.92rem;" />
-    </label>
-
-    <div style="margin-top: 0.4rem; padding: 1.25rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border);">
-      <div class="mono" style="font-size: 0.75rem; font-weight: 600; color: var(--accent); margin-bottom: 0.3rem;">RECOMMENDED PLAN</div>
-      <p id="rec-text" style="margin: 0 0 1rem; font-size: 0.94rem; color: var(--text-secondary);"></p>
-      <a id="rec-link" href="/tracks/microsoft" class="pill-primary">Open Track →</a>
+<BaseLayout title="Career Compass" fullBleed={true}>
+  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+    <div class="wrap">
+      <div class="page-head" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+        <p class="page-eyebrow">Career Compass</p>
+        <h1 class="page-title">Select Your Starting Path &amp; Weekly Pace</h1>
+        <p class="page-lead">
+          Choose your current background, target ecosystem, and weekly study hours to estimate completion weeks and jump straight into a structured syllabus.
+        </p>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="band" style="padding: 2.5rem 0 5rem; border-bottom: none;">
+    <div class="wrap">
+      <div class="bento-grid" style="align-items: start;">
+        <div class="bento-card-static bento-span-6" style="display: grid; gap: 1.25rem; padding: 1.85rem;">
+          <div>
+            <div class="mono" style="font-size: 0.72rem; font-weight: 600; color: var(--accent);">STEP-BY-STEP PLANNER</div>
+            <h2 style="margin: 0.25rem 0 0; font-size: 1.24rem; font-weight: 700;">Configure Your Learning Plan</h2>
+          </div>
+
+          <label class="field-label">
+            1. Current Background
+            <select id="bg-select" class="field-control">
+              <option value="student">Student / New to AI &amp; Cloud</option>
+              <option value="developer">Software Developer (APIs, Git, coding)</option>
+              <option value="infra">Cloud / Infrastructure Engineer</option>
+              <option value="career-switcher">Working Professional / Career Switcher</option>
+            </select>
+          </label>
+
+          <label class="field-label">
+            2. Target Ecosystem Path
+            <select id="track-select" class="field-control">
+              <optgroup label="Forward Deployed Engineer (FDE) Tracks">
+                {fdeTracks.map((t) => (
+                  <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem}>{t.title} ({t.totalHours}h)</option>
+                ))}
+              </optgroup>
+              <optgroup label="Dedicated Quantum Computing Path">
+                {quantumTracks.map((t) => (
+                  <option value={t.slug} data-hours={t.totalHours} data-eco={t.ecosystem}>{t.title} ({t.totalHours}h)</option>
+                ))}
+              </optgroup>
+            </select>
+          </label>
+
+          <label class="field-label">
+            3. Weekly Study Hours
+            <input id="pace-input" type="number" min="1" max="60" value="8" class="field-control mono" style="max-width: 150px;" />
+          </label>
+
+          <div class="learn-callout" style="padding: 1.25rem;">
+            <div class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--accent); margin-bottom: 0.35rem;">RECOMMENDED PLAN</div>
+            <p id="rec-text" style="margin: 0 0 1rem; font-size: 0.94rem; color: var(--text-secondary);"></p>
+            <a id="rec-link" href="/tracks/anthropic-claude" class="pill-primary">Open Track →</a>
+          </div>
+        </div>
+
+        <div class="bento-card-static bento-span-6" style="padding: 1.85rem;">
+          <div style="margin-bottom: 1.1rem;">
+            <div class="mono" style="font-size: 0.72rem; font-weight: 600; color: var(--accent);">PACING REFERENCE</div>
+            <h2 style="margin: 0.25rem 0 0.25rem; font-size: 1.24rem; font-weight: 700;">Track Volume &amp; Baseline Timeline</h2>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--text-secondary);">Estimated completion time at a steady 8 hours/week cadence.</p>
+          </div>
+
+          <div class="learn-table-wrap">
+            <table class="learn-table">
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>Ecosystem</th>
+                  <th>Hours</th>
+                  <th>@ 8h/wk</th>
+                </tr>
+              </thead>
+              <tbody>
+                {tracks.map((t) => (
+                  <tr>
+                    <td><span class="meta-chip">{t.domain.toUpperCase()}</span></td>
+                    <td>
+                      <a href={`/tracks/${t.slug}`} style="font-weight: 600;">{t.ecosystem}</a>
+                    </td>
+                    <td class="mono">{t.totalHours}h</td>
+                    <td class="mono">~{Math.ceil(t.totalHours / 8)} wks</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <script>
     const bgSelect = document.getElementById("bg-select") as HTMLSelectElement | null;
@@ -62,9 +119,9 @@ const tracks = getAllTracks();
     function updateRec() {
       const bg = bgSelect?.value || "student";
       const opt = trackSelect?.selectedOptions?.[0];
-      const slug = trackSelect?.value || "microsoft";
-      const eco = opt?.dataset.eco || "Microsoft";
-      const hours = Number(opt?.dataset.hours || 80);
+      const slug = trackSelect?.value || "anthropic-claude";
+      const eco = opt?.dataset.eco || "Anthropic (Claude)";
+      const hours = Number(opt?.dataset.hours || 60);
       const pace = Math.max(1, Number(paceInput?.value || 8));
       const weeks = Math.ceil(hours / pace);
 

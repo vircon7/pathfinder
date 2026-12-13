@@ -17,6 +17,7 @@ interface Props {
 
 const { track } = Astro.props;
 const primaryRole = track.outcomes.targetRoles[0] || "Forward Deployed Engineer";
+const domainLabel = track.domain === "quantum" ? "QUANTUM LEARNING PATH" : "FDE LEARNING PATH";
 const orderedModules = track.stages.flatMap((stage) =>
   stage.modules.map((mod) => ({
     id: mod.id,
@@ -30,28 +31,31 @@ const orderedModules = track.stages.flatMap((stage) =>
 ---
 <BaseLayout title={track.title} fullBleed={true}>
   <!-- Microsoft Learn Style Top Syllabus Banner -->
-  <section style="background: var(--bg-secondary); border-bottom: 1px solid var(--border); padding: 2.75rem 0 3rem;">
+  <section class="band-alt" style="padding: 2.75rem 0 3rem;">
     <div class="wrap">
       <div style="margin-bottom: 1rem;">
-        <a href="/" style="font-size: 0.86rem; font-weight: 500; color: var(--text-secondary);">← All Learning Paths</a>
+        <a href="/#catalog" style="font-size: 0.86rem; font-weight: 500; color: var(--text-secondary);">← All Learning Paths</a>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; align-items: end;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 2rem; align-items: end;">
         <div>
-          <div class="mono" style="font-size: 0.78rem; font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">
-            LEARNING PATH · {track.ecosystem.toUpperCase()}
+          <div class="mono" style="font-size: 0.76rem; font-weight: 600; color: var(--accent); margin-bottom: 0.5rem;">
+            {domainLabel} · {track.ecosystem.toUpperCase()}
           </div>
-          <h1 style="margin: 0 0 0.75rem; font-size: clamp(1.85rem, 3.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12;">
+          <h1 style="margin: 0 0 0.9rem; font-size: clamp(1.85rem, 3.6vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.12;">
             {track.title}
           </h1>
-          <div class="mono" style="font-size: 0.84rem; color: var(--text-muted);">
-            {track.totalHours} hr total · {track.stages.length} stages · {track.moduleCount} modules · Verified {track.lastVerified}
+          <div class="meta-row">
+            <span class="meta-chip">{track.totalHours}h total</span>
+            <span class="meta-chip">{track.stages.length} stages</span>
+            <span class="meta-chip">{track.moduleCount} modules</span>
+            <span class="meta-chip">Verified {track.lastVerified}</span>
           </div>
         </div>
 
-        <div class="bento-card" style="padding: 1.35rem 1.5rem;">
-          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.55rem;">
-            <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">Your Track Progress</span>
+        <div class="bento-card-static" style="padding: 1.4rem 1.55rem;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6rem;">
+            <span style="font-size: 0.86rem; font-weight: 600; color: var(--text-secondary);">Your Track Progress</span>
             <span id="progress-label" class="mono" style="font-size: 0.88rem; font-weight: 700;">0 / {track.moduleCount} (0%)</span>
           </div>
           <div style="height: 8px; background: var(--bg-secondary); border-radius: 999px; overflow: hidden;">
@@ -71,125 +75,163 @@ const orderedModules = track.stages.flatMap((stage) =>
   </section>
 
   <!-- Two-Column Syllabus Body -->
-  <div class="wrap" style="padding-top: 2.5rem; padding-bottom: 5rem;">
-    <AuthPanel />
+  <section class="band" style="padding: 2.5rem 0 5rem; border-bottom: none;">
+    <div class="wrap">
+      <AuthPanel />
 
-    <div style="display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: 2.25rem; align-items: start;" class="syllabus-layout">
-      <!-- Left Sticky Outline -->
-      <aside style="position: sticky; top: 72px;" class="syllabus-nav">
-        <div class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.65rem;">
-          IN THIS LEARNING PATH
-        </div>
-        <nav style="display: grid; gap: 0.35rem; border-left: 2px solid var(--border); padding-left: 0.85rem;">
-          {track.stages.map((st, idx) => (
-            <a href={`#stage-${st.id}`} style="font-size: 0.86rem; color: var(--text-secondary); padding: 0.25rem 0;">
-              0{idx + 1}. {st.pillar}
-            </a>
-          ))}
-          <a href="#certifications-section" style="font-size: 0.86rem; color: var(--text-secondary); padding: 0.25rem 0;">
-            Certifications
-          </a>
-          <a href="#outcomes-section" style="font-size: 0.86rem; color: var(--text-secondary); padding: 0.25rem 0;">
-            Capstone &amp; Roles
-          </a>
-        </nav>
-      </aside>
+      <div style="display: grid; grid-template-columns: minmax(220px, 260px) minmax(0, 1fr); gap: 2.25rem; align-items: start;" class="syllabus-layout">
+        <!-- Left Sticky Outline -->
+        <aside style="position: sticky; top: 76px;" class="syllabus-nav">
+          <div class="bento-card-muted" style="padding: 1.25rem;">
+            <div class="mono" style="font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.75rem; letter-spacing: 0.05em;">
+              IN THIS LEARNING PATH
+            </div>
+            <nav aria-label="Syllabus Outline" style="display: grid; gap: 0.45rem; border-left: 2px solid var(--border); padding-left: 0.85rem;">
+              {track.stages.map((st, idx) => (
+                <a href={`#stage-${st.id}`} style="font-size: 0.85rem; color: var(--text-secondary); padding: 0.2rem 0; display: flex; justify-content: space-between; gap: 0.4rem;">
+                  <span>0{idx + 1}. {st.pillar}</span>
+                  <span class="mono" style="font-size: 0.74rem; color: var(--text-muted);">
+                    {st.modules.reduce((acc, m) => acc + m.hours, 0)}h
+                  </span>
+                </a>
+              ))}
+              <a href="#certifications-section" style="font-size: 0.85rem; color: var(--text-secondary); padding: 0.2rem 0;">
+                Mapped Certifications
+              </a>
+              <a href="#outcomes-section" style="font-size: 0.85rem; color: var(--text-secondary); padding: 0.2rem 0;">
+                Capstone &amp; Target Roles
+              </a>
+            </nav>
+          </div>
+        </aside>
 
-      <!-- Right Syllabus Content -->
-      <div style="display: grid; gap: 2rem;">
-        {track.stages.map((stage, sIdx) => (
-          <section id={`stage-${stage.id}`} class="bento-card" style="padding: 1.75rem;">
-            <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.1rem;">
-              <div>
-                <div class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--accent);">
-                  STAGE 0{sIdx + 1} · {stage.pillar.toUpperCase()}
+        <!-- Right Syllabus Content -->
+        <div style="display: grid; gap: 1.75rem;">
+          {track.stages.map((stage, sIdx) => (
+            <section id={`stage-${stage.id}`} class="bento-card-static" style="padding: 1.75rem;">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; padding-bottom: 1.05rem; border-bottom: 1px solid var(--border); margin-bottom: 1.15rem;">
+                <div>
+                  <div class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--accent);">
+                    STAGE 0{sIdx + 1} · {stage.pillar.toUpperCase()}
+                  </div>
+                  <h2 style="margin: 0.25rem 0 0; font-size: 1.28rem; font-weight: 700; letter-spacing: -0.015em;">
+                    {stage.title}
+                  </h2>
                 </div>
-                <h2 style="margin: 0.25rem 0 0; font-size: 1.28rem; font-weight: 700; letter-spacing: -0.015em;">
-                  {stage.title}
-                </h2>
+                <span class="meta-chip">
+                  {stage.modules.length} {stage.modules.length === 1 ? "module" : "modules"} · {stage.modules.reduce((acc, m) => acc + m.hours, 0)}h
+                </span>
               </div>
-              <span class="mono" style="font-size: 0.82rem; color: var(--text-muted);">
-                {stage.modules.reduce((acc, m) => acc + m.hours, 0)} hr
-              </span>
+
+              <div style="display: grid; gap: 0.8rem;">
+                {stage.modules.map((mod) => (
+                  <div
+                    class="module-row"
+                    data-row-id={mod.id}
+                    style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.05rem 1.2rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid var(--border); transition: border-color 0.15s ease;"
+                  >
+                    <label style="display: flex; align-items: flex-start; gap: 0.9rem; cursor: pointer; flex: 1; min-width: 240px;">
+                      <input
+                        type="checkbox"
+                        class="mod-check"
+                        data-module-id={mod.id}
+                        style="margin-top: 0.28rem; width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer;"
+                      />
+                      <span style="display: grid; gap: 0.4rem;">
+                        <strong style="display: block; font-size: 0.98rem; font-weight: 600; color: var(--text-primary); line-height: 1.38;">
+                          {mod.title}
+                        </strong>
+                        <span class="meta-row mono" style="font-size: 0.76rem;">
+                          <span>{mod.provider}</span>
+                          <span>{mod.hours}h ({mod.hourSource})</span>
+                          <span>Verified {mod.lastVerified}</span>
+                        </span>
+                      </span>
+                    </label>
+
+                    <a
+                      href={mod.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="pill-secondary"
+                      style="padding: 0.44rem 0.98rem; font-size: 0.82rem; white-space: nowrap;"
+                    >
+                      Start module ↗
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <section id="certifications-section" class="bento-card-static" style="padding: 1.75rem;">
+            <div style="margin-bottom: 1rem;">
+              <div class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--accent);">CREDENTIALS</div>
+              <h2 style="margin: 0.25rem 0 0; font-size: 1.28rem; font-weight: 700;">Mapped Certifications</h2>
             </div>
 
-            <div style="display: grid; gap: 0.75rem;">
-              {stage.modules.map((mod) => (
-                <div
-                  class="module-row"
-                  data-row-id={mod.id}
-                  style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.15rem; border-radius: 12px; background: var(--bg-secondary); border: 1px solid transparent; transition: border-color 0.15s ease;"
-                >
-                  <label style="display: flex; align-items: flex-start; gap: 0.85rem; cursor: pointer; flex: 1; min-width: 240px;">
-                    <input
-                      type="checkbox"
-                      class="mod-check"
-                      data-module-id={mod.id}
-                      style="margin-top: 0.28rem; width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer;"
-                    />
-                    <span>
-                      <strong style="display: block; font-size: 0.98rem; font-weight: 600; color: var(--text-primary);">
-                        {mod.title}
-                      </strong>
-                      <span class="mono" style="font-size: 0.78rem; color: var(--text-muted);">
-                        {mod.provider} · {mod.hours}h ({mod.hourSource}) · Verified {mod.lastVerified}
-                      </span>
-                    </span>
-                  </label>
-
-                  <a
-                    href={mod.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="pill-secondary"
-                    style="padding: 0.42rem 0.95rem; font-size: 0.82rem;"
-                  >
-                    Start module ↗
-                  </a>
-                </div>
-              ))}
+            <div class="learn-table-wrap">
+              <table class="learn-table">
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Credential</th>
+                    <th>Issuer</th>
+                    <th>Status</th>
+                    <th>Requirement</th>
+                    <th>Verified</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {track.certifications.map((cert) => (
+                    <tr>
+                      <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">{cert.code}</td>
+                      <td>
+                        <strong style="color: var(--text-primary);">{cert.name}</strong>
+                        {cert.replacedBy && (
+                          <div style="margin-top: 0.25rem; font-size: 0.82rem; color: var(--text-muted);">
+                            Replaced by: {cert.replacedBy}
+                          </div>
+                        )}
+                      </td>
+                      <td>{cert.issuer}</td>
+                      <td><span class={`status-badge is-${cert.status}`}>{cert.status}</span></td>
+                      <td class="mono">{cert.required ? "Required" : "Optional"}</td>
+                      <td class="mono" style="white-space: nowrap;">{cert.lastVerified}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </section>
-        ))}
 
-        <section id="certifications-section" class="bento-card" style="padding: 1.75rem;">
-          <h2 style="margin: 0 0 1rem; font-size: 1.28rem; font-weight: 700;">Mapped Certifications</h2>
-          <div style="display: grid; gap: 0.75rem;">
-            {track.certifications.map((cert) => (
-              <div style="padding: 1.05rem 1.15rem; border-radius: 12px; background: var(--bg-secondary);">
-                <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.5rem;">
-                  <strong style="font-size: 0.98rem;">
-                    <span class="mono" style="color: var(--accent);">{cert.code}</span> — {cert.name}
-                  </strong>
-                  <span class="mono" style="font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase;">
-                    {cert.status} · {cert.required ? "Required" : "Optional"}
-                  </span>
-                </div>
-                <p style="margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--text-secondary);">
-                  Issuer: {cert.issuer} · Verified {cert.lastVerified}
-                  {cert.replacedBy ? ` · Replacement: ${cert.replacedBy}` : ""}
-                </p>
-              </div>
-            ))}
-          </div>
-        </section>
+          <section id="outcomes-section" class="bento-card-static" style="padding: 1.75rem;">
+            <div style="margin-bottom: 1rem;">
+              <div class="mono" style="font-size: 0.74rem; font-weight: 600; color: var(--accent);">OUTCOMES &amp; PROOF</div>
+              <h2 style="margin: 0.25rem 0 0; font-size: 1.28rem; font-weight: 700;">Target Roles &amp; Capstone Readiness</h2>
+            </div>
 
-        <section id="outcomes-section" class="bento-card" style="padding: 1.75rem;">
-          <h2 style="margin: 0 0 0.7rem; font-size: 1.28rem; font-weight: 700;">Target Roles &amp; Capstone Readiness</h2>
-          <p style="margin: 0 0 0.9rem; font-size: 0.95rem; color: var(--text-secondary);">
-            <strong>Target Roles:</strong> {track.outcomes.targetRoles.join(" · ")}
-          </p>
-          <ul style="margin: 0; padding-left: 1.25rem; font-size: 0.94rem; color: var(--text-secondary); display: grid; gap: 0.45rem;">
-            {track.outcomes.capstoneChecklist.map((item) => (
-              <li>{item}</li>
-            ))}
-          </ul>
-        </section>
+            <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1.15rem;">
+              {track.outcomes.targetRoles.map((role) => (
+                <span class="meta-chip" style="color: var(--text-primary);">{role}</span>
+              ))}
+            </div>
 
-        <JobSearchLinks roleQuery={`${primaryRole} ${track.ecosystem}`} />
+            <div class="learn-callout">
+              <strong style="display: block; color: var(--text-primary); margin-bottom: 0.45rem;">Capstone Verification Checklist</strong>
+              <ul style="margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem;">
+                {track.outcomes.capstoneChecklist.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          <JobSearchLinks roleQuery={`${primaryRole} ${track.ecosystem}`} />
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
   <style>
     @media (max-width: 820px) {
@@ -238,7 +280,7 @@ const orderedModules = track.stages.flatMap((stage) =>
       for (const row of rows) {
         const rId = row.dataset.rowId;
         const isNext = Boolean(nextMod && rId === nextMod.id && !done.has(rId));
-        row.style.borderColor = isNext ? "var(--accent)" : "transparent";
+        row.style.borderColor = isNext ? "var(--accent)" : "var(--border)";
       }
 
       const pct = meta.totalModules > 0 ? Math.round((count / meta.totalModules) * 100) : 0;

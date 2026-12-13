@@ -1,38 +1,98 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
-<BaseLayout title="FDE Field Playbook">
-  <div class="page-head">
-    <p class="page-eyebrow">Field Playbook</p>
-    <h1 class="page-title">Forward Deployed Engineer Practices</h1>
-    <p class="page-lead">
-      Practical field workflows for customer discovery, 2-week proof-of-concept scoping, live demonstrations, and troubleshooting in client environments.
-    </p>
-  </div>
+<BaseLayout title="FDE Field Playbook" fullBleed={true}>
+  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+    <div class="wrap">
+      <div class="page-head" style="margin-bottom: 0; padding-bottom: 0; border-bottom: none;">
+        <p class="page-eyebrow">Field Playbook</p>
+        <h1 class="page-title">Forward Deployed Engineer Practices</h1>
+        <p class="page-lead">
+          Practical field workflows for customer discovery, 2-week proof-of-concept scoping, live demonstrations, and troubleshooting in client environments.
+        </p>
+      </div>
+    </div>
+  </section>
 
-  <div style="display: grid; gap: 1.15rem;">
-    <section class="bento-card">
-      <div class="mono" style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">01 · DISCOVERY</div>
-      <h2 style="margin: 0 0 0.45rem; font-size: 1.18rem; font-weight: 700;">Customer Discovery &amp; Problem Framing</h2>
-      <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary);">
-        Anchor every conversation on the target business workflow, data sensitivity rules, latency expectations, and human-in-the-loop review points before proposing an architecture.
-      </p>
-    </section>
+  <section class="band" style="padding: 2.5rem 0 5rem; border-bottom: none;">
+    <div class="wrap">
+      <div class="bento-grid" style="margin-bottom: 2.5rem;">
+        <section class="bento-card bento-span-6">
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">01 · DISCOVERY</div>
+          <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Customer Discovery &amp; Problem Framing</h2>
+          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
+            Anchor every conversation on the target business workflow, data sensitivity rules, latency expectations, and human-in-the-loop review points before proposing an architecture.
+          </p>
+        </section>
 
-    <section class="bento-card">
-      <div class="mono" style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">02 · POC SCOPING</div>
-      <h2 style="margin: 0 0 0.45rem; font-size: 1.18rem; font-weight: 700;">Scoping a 2-Week Proof of Concept</h2>
-      <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary);">
-        Document explicit in-scope scenarios, non-goals, test data requirements, and completion criteria upfront so stakeholders share a clear expectation of what the pilot proves.
-      </p>
-    </section>
+        <section class="bento-card bento-span-6">
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">02 · POC SCOPING</div>
+          <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Scoping a 2-Week Proof of Concept</h2>
+          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
+            Document explicit in-scope scenarios, non-goals, test data requirements, and completion criteria upfront so stakeholders share a clear expectation of what the pilot proves.
+          </p>
+        </section>
 
-    <section class="bento-card">
-      <div class="mono" style="font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 0.35rem;">03 · FIELD DELIVERY</div>
-      <h2 style="margin: 0 0 0.45rem; font-size: 1.18rem; font-weight: 700;">Live Demos &amp; Client Environment Debugging</h2>
-      <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary);">
-        Keep deterministic sample fixtures ready for live walkthroughs, and isolate client issues methodically across identity/permissions, network/firewall access, request payloads, and model responses.
-      </p>
-    </section>
-  </div>
+        <section class="bento-card bento-span-6">
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">03 · FIELD DELIVERY</div>
+          <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Live Demos &amp; Client Environment Debugging</h2>
+          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
+            Keep deterministic sample fixtures ready for live walkthroughs, and isolate client issues methodically across identity/permissions, network/firewall access, request payloads, and model responses.
+          </p>
+        </section>
+
+        <section class="bento-card bento-span-6">
+          <div class="mono" style="font-size: 0.74rem; color: var(--accent); font-weight: 600; margin-bottom: 0.4rem;">04 · PRODUCTION HANDOFF</div>
+          <h2 style="margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700;">Evaluation Suites, Fallbacks &amp; Runbooks</h2>
+          <p style="margin: 0; font-size: 0.94rem; color: var(--text-secondary); line-height: 1.65;">
+            Pair every pilot with automated eval checks, structured schema fallbacks, cost/latency baselines, and a clean operator runbook so customer teams can maintain the workflow after handoff.
+          </p>
+        </section>
+      </div>
+
+      <div class="section-head" style="margin-bottom: 1rem;">
+        <h2 class="section-title" style="font-size: 1.35rem;">Field Execution Reference</h2>
+        <p class="section-desc" style="font-size: 0.92rem;">Standard deliverables and checkpoints across a typical 2-week FDE customer engagement.</p>
+      </div>
+
+      <div class="learn-table-wrap">
+        <table class="learn-table">
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Primary Artifact</th>
+              <th>Core Engineering Focus</th>
+              <th>Exit Signal</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">01 · Discovery</td>
+              <td style="font-weight: 600; color: var(--text-primary);">Workflow &amp; Constraint Brief</td>
+              <td>Input/output schemas, latency budget, human review gates</td>
+              <td>Agreed success metric and sample dataset</td>
+            </tr>
+            <tr>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">02 · POC Scoping</td>
+              <td style="font-weight: 600; color: var(--text-primary);">2-Week Scope Sheet</td>
+              <td>In-scope vertical slice, explicit non-goals, API boundaries</td>
+              <td>Stakeholder sign-off on demo criteria</td>
+            </tr>
+            <tr>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">03 · Field Delivery</td>
+              <td style="font-weight: 600; color: var(--text-primary);">Working Prototype + Fixtures</td>
+              <td>Tool use, grounding, payload debugging, deterministic demo flow</td>
+              <td>Successful live customer walkthrough</td>
+            </tr>
+            <tr>
+              <td class="mono" style="font-weight: 600; color: var(--accent); white-space: nowrap;">04 · Handoff</td>
+              <td style="font-weight: 600; color: var(--text-primary);">Eval Report &amp; Runbook</td>
+              <td>Eval pass rate, fallback paths, cost/latency observations</td>
+              <td>Reproducible deployment by client team</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

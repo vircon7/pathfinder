@@ -1,19 +1,19 @@
-<div
-  id="oauth-panel"
-  style="background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:1.15rem 1.35rem; margin-bottom:1.5rem;"
->
+<div id="oauth-panel" class="bento-card-static" style="padding: 1.2rem 1.45rem; margin-bottom: 1.5rem;">
   <div id="signed-out-view" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;">
     <div>
+      <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.2rem;">
+        CLOUD PROGRESS SYNC
+      </div>
       <strong style="display:block; font-size:0.98rem;">Sync Progress Across Devices (Optional OAuth)</strong>
-      <span id="auth-hint" style="font-size:0.85rem; color:var(--muted);">
+      <span id="auth-hint" style="font-size:0.86rem; color:var(--text-secondary);">
         Your browser progress is saved locally. Sign in with an OAuth provider to back it up to Supabase.
       </span>
     </div>
-    <div style="display:flex; flex-wrap:wrap; gap:0.55rem;">
-      <button type="button" class="oauth-btn" data-provider="google">Google</button>
-      <button type="button" class="oauth-btn" data-provider="github">GitHub</button>
-      <button type="button" class="oauth-btn" data-provider="azure">Microsoft</button>
-      <button type="button" class="oauth-btn" data-provider="linkedin_oidc">LinkedIn</button>
+    <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+      <button type="button" class="pill-secondary oauth-btn" data-provider="google" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Google</button>
+      <button type="button" class="pill-secondary oauth-btn" data-provider="github" style="padding:0.44rem 0.95rem; font-size:0.84rem;">GitHub</button>
+      <button type="button" class="pill-secondary oauth-btn" data-provider="azure" style="padding:0.44rem 0.95rem; font-size:0.84rem;">Microsoft</button>
+      <button type="button" class="pill-secondary oauth-btn" data-provider="linkedin_oidc" style="padding:0.44rem 0.95rem; font-size:0.84rem;">LinkedIn</button>
     </div>
   </div>
 
@@ -22,33 +22,18 @@
       <strong style="display:block; font-size:0.98rem;">
         Signed in as <span id="user-display">Learner</span>
       </strong>
-      <span id="sync-status" style="font-size:0.84rem; color:var(--accent);">Synced with Supabase</span>
+      <span id="sync-status" class="mono" style="font-size:0.8rem; color:var(--accent);">Synced with Supabase</span>
     </div>
     <button
       type="button"
       id="sign-out-btn"
-      style="padding:0.45rem 0.85rem; border-radius:0.45rem; border:1px solid var(--border); background:transparent; color:var(--text); cursor:pointer; font-weight:600; font-size:0.85rem;"
+      class="pill-secondary"
+      style="padding:0.44rem 0.95rem; font-size:0.84rem;"
     >
       Sign out
     </button>
   </div>
 </div>
-
-<style>
-  .oauth-btn {
-    padding: 0.45rem 0.85rem;
-    border-radius: 0.45rem;
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--text);
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-  }
-  .oauth-btn:hover {
-    border-color: var(--accent);
-  }
-</style>
 
 <script>
   import { getSupabaseClient, syncLocalToSupabase } from "../lib/supabaseClient";

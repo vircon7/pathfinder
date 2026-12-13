@@ -2,100 +2,150 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AuthPanel from "../components/AuthPanel.astro";
 import JobSearchLinks from "../components/JobSearchLinks.astro";
-import { getAllTracks } from "../lib/content";
+import { getAllFdeTracks, getAllQuantumTracks, getAllTracks } from "../lib/content";
 
+const fdeTracks = getAllFdeTracks();
+const quantumTracks = getAllQuantumTracks();
 const tracks = getAllTracks();
 const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
 ---
-<BaseLayout title="Learner Dashboard">
-  <section class="panel" style="padding:1.6rem; margin-bottom:1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
-    <div>
-      <span class="mono" style="font-size:0.76rem; color:var(--accent); font-weight:600;">LEARNER WORKSPACE</span>
-      <h1 style="margin:0.2rem 0 0.4rem; font-size:1.75rem; letter-spacing:-0.015em;">My Learning Dashboard</h1>
-      <p style="margin:0; color:var(--muted); max-width:58ch; font-size:0.92rem;">
-        Check off modules on any track roadmap, tune your weekly study pace, and sync across devices with OAuth sign-in.
-      </p>
-    </div>
-
-    <div style="display:flex; align-items:center; gap:1rem; background:var(--surface-2); border:1px solid var(--border); padding:0.85rem 1.1rem; border-radius:0.8rem;">
-      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border)" stroke-width="6" />
-        <circle
-          id="overall-ring"
-          cx="32"
-          cy="32"
-          r="26"
-          fill="none"
-          stroke="var(--accent)"
-          stroke-width="6"
-          stroke-linecap="round"
-          transform="rotate(-90 32 32)"
-          stroke-dasharray="163.36"
-          stroke-dashoffset="163.36"
-        />
-      </svg>
-      <div>
-        <div id="overall-pct" class="mono" style="font-size:1.25rem; font-weight:700;">0%</div>
-        <div id="overall-sub" style="font-size:0.8rem; color:var(--muted);">0 / {totalAllModules} modules</div>
-      </div>
-    </div>
-  </section>
-
-  <AuthPanel />
-
-  <div class="panel" style="margin-bottom:1.5rem; padding:1.15rem 1.35rem; display:flex; flex-wrap:wrap; align-items:center; gap:1rem;">
-    <label for="weekly-hrs" style="font-weight:600; font-size:0.92rem;">Weekly study pace (hours/week):</label>
-    <input
-      id="weekly-hrs"
-      type="number"
-      min="1"
-      max="80"
-      value="8"
-      class="mono"
-      style="width:82px; padding:0.42rem 0.55rem; border-radius:0.45rem; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text);"
-    />
-    <span style="font-size:0.86rem; color:var(--muted);">Remaining week estimates update automatically for every track below.</span>
-  </div>
-
-  <div id="track-cards" style="display:grid; gap:1rem;">
-    {tracks.map((track) => (
-      <div
-        class="panel dash-track"
-        data-hours={track.totalHours}
-        data-modules={JSON.stringify(track.stages.flatMap((s) => s.modules.map((m) => ({ id: m.id, hours: m.hours }))))}
-        style="padding:1.25rem 1.4rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"
-      >
-        <div style="flex:1; min-width:240px;">
-          <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.25rem;">
-            <span style="font-size:0.78rem; font-weight:700; color:var(--accent);">{track.ecosystem}</span>
-            <span class="mono" style="font-size:0.74rem; color:var(--muted);">{track.domain.toUpperCase()}</span>
-          </div>
-          <h2 style="margin:0 0 0.3rem; font-size:1.12rem;">{track.title}</h2>
-          <p class="dash-stats" style="margin:0; font-size:0.86rem; color:var(--muted);">Loading progress...</p>
+<BaseLayout title="Learner Dashboard" fullBleed={true}>
+  <section class="band-alt" style="padding: 3rem 0 2.75rem;">
+    <div class="wrap">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1.5rem;">
+        <div style="max-width: 62ch;">
+          <p class="page-eyebrow">Learner Workspace</p>
+          <h1 class="page-title" style="margin-bottom: 0.5rem;">My Learning Dashboard</h1>
+          <p class="page-lead">
+            Check off modules on any track roadmap, tune your weekly study pace, and sync across devices with optional OAuth sign-in.
+          </p>
         </div>
-        <a href={`/tracks/${track.slug}`} class="btn-ghost">Continue Track →</a>
-      </div>
-    ))}
-  </div>
 
-  <section class="panel" style="margin-top:1.5rem; padding:1.35rem;">
-    <h2 style="margin:0 0 0.35rem; font-size:1.12rem;">Share Milestone on LinkedIn</h2>
-    <p style="margin:0 0 0.85rem; font-size:0.86rem; color:var(--muted);">
-      Copy a concise summary of your completed modules and study hours to post on LinkedIn.
-    </p>
-    <textarea
-      id="milestone-text"
-      rows="3"
-      readonly
-      style="width:100%; padding:0.7rem; border-radius:0.5rem; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:0.88rem;"
-    ></textarea>
-    <div style="margin-top:0.75rem; display:flex; flex-wrap:wrap; gap:0.65rem;">
-      <button type="button" id="copy-milestone-btn" class="btn-primary">Copy Milestone Post</button>
-      <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" class="btn-ghost">Open LinkedIn ↗</a>
+        <div class="bento-card-static" style="display:flex; align-items:center; gap:1.1rem; padding:1.05rem 1.35rem;">
+          <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" fill="none" stroke="var(--border-strong)" stroke-width="6" />
+            <circle
+              id="overall-ring"
+              cx="32"
+              cy="32"
+              r="26"
+              fill="none"
+              stroke="var(--accent)"
+              stroke-width="6"
+              stroke-linecap="round"
+              transform="rotate(-90 32 32)"
+              stroke-dasharray="163.36"
+              stroke-dashoffset="163.36"
+            />
+          </svg>
+          <div>
+            <div class="mono" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.15rem;">OVERALL COMPLETION</div>
+            <div id="overall-pct" class="mono" style="font-size:1.35rem; font-weight:800; line-height:1.15;">0%</div>
+            <div id="overall-sub" class="mono" style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">0 / {totalAllModules} modules</div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <JobSearchLinks roleQuery="Forward Deployed Engineer" />
+  <section class="band" style="padding: 2.5rem 0 5rem; border-bottom: none;">
+    <div class="wrap">
+      <AuthPanel />
+
+      <div class="bento-card-static" style="margin-bottom:1.75rem; padding:1.2rem 1.45rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.85rem;">
+          <label for="weekly-hrs" style="font-weight:600; font-size:0.9rem;">Weekly study pace (hours/week):</label>
+          <input
+            id="weekly-hrs"
+            type="number"
+            min="1"
+            max="80"
+            value="8"
+            class="field-control mono"
+            style="width:88px; padding:0.44rem 0.65rem;"
+          />
+        </div>
+        <span style="font-size:0.86rem; color:var(--text-muted);">Remaining week estimates update automatically for every track below.</span>
+      </div>
+
+      <div style="margin-bottom: 2.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <h2 style="margin:0; font-size:1.22rem; font-weight:700;">Forward Deployed Engineer (FDE) Tracks</h2>
+          <span class="mono" style="font-size:0.76rem; color:var(--text-muted);">{fdeTracks.length} paths</span>
+        </div>
+
+        <div id="track-cards" style="display:grid; gap:1rem;">
+          {fdeTracks.map((track) => (
+            <div
+              class="bento-card dash-track"
+              data-hours={track.totalHours}
+              data-modules={JSON.stringify(track.stages.flatMap((s) => s.modules.map((m) => ({ id: m.id, hours: m.hours }))))}
+              style="padding:1.35rem 1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"
+            >
+              <div style="flex:1; min-width:240px;">
+                <div class="meta-row" style="margin-bottom:0.35rem;">
+                  <span class="meta-chip" style="color:var(--accent); font-weight:600;">{track.ecosystem}</span>
+                  <span class="mono" style="font-size:0.74rem;">{track.domain.toUpperCase()}</span>
+                </div>
+                <h3 style="margin:0 0 0.35rem; font-size:1.12rem; font-weight:700;">{track.title}</h3>
+                <p class="dash-stats mono" style="margin:0; font-size:0.82rem; color:var(--text-muted);">Loading progress...</p>
+              </div>
+              <a href={`/tracks/${track.slug}`} class="pill-secondary" style="padding:0.48rem 1.05rem; font-size:0.85rem;">Continue Track →</a>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style="margin-bottom: 2rem;">
+        <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <h2 style="margin:0; font-size:1.22rem; font-weight:700;">Dedicated Quantum Computing Path</h2>
+          <span class="mono" style="font-size:0.76rem; color:var(--text-muted);">{quantumTracks.length} path</span>
+        </div>
+
+        <div style="display:grid; gap:1rem;">
+          {quantumTracks.map((track) => (
+            <div
+              class="bento-card dash-track"
+              data-hours={track.totalHours}
+              data-modules={JSON.stringify(track.stages.flatMap((s) => s.modules.map((m) => ({ id: m.id, hours: m.hours }))))}
+              style="padding:1.35rem 1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem;"
+            >
+              <div style="flex:1; min-width:240px;">
+                <div class="meta-row" style="margin-bottom:0.35rem;">
+                  <span class="meta-chip" style="color:var(--accent); font-weight:600;">{track.ecosystem}</span>
+                  <span class="mono" style="font-size:0.74rem;">{track.domain.toUpperCase()}</span>
+                </div>
+                <h3 style="margin:0 0 0.35rem; font-size:1.12rem; font-weight:700;">{track.title}</h3>
+                <p class="dash-stats mono" style="margin:0; font-size:0.82rem; color:var(--text-muted);">Loading progress...</p>
+              </div>
+              <a href={`/tracks/${track.slug}`} class="pill-secondary" style="padding:0.48rem 1.05rem; font-size:0.85rem;">Continue Track →</a>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <section class="bento-card-static" style="padding:1.55rem;">
+        <div class="mono" style="font-size:0.72rem; font-weight:600; color:var(--accent); margin-bottom:0.25rem;">COMMUNITY SHARING</div>
+        <h2 style="margin:0 0 0.35rem; font-size:1.15rem; font-weight:700;">Share Milestone on LinkedIn</h2>
+        <p style="margin:0 0 0.9rem; font-size:0.88rem; color:var(--text-secondary);">
+          Copy a concise summary of your completed modules and study hours to post on LinkedIn.
+        </p>
+        <textarea
+          id="milestone-text"
+          rows="3"
+          readonly
+          class="field-control"
+          style="width:100%; line-height:1.55;"
+        ></textarea>
+        <div style="margin-top:0.85rem; display:flex; flex-wrap:wrap; gap:0.65rem;">
+          <button type="button" id="copy-milestone-btn" class="pill-primary" style="padding:0.5rem 1.1rem; font-size:0.85rem;">Copy Milestone Post</button>
+          <a href="https://www.linkedin.com/feed/" target="_blank" rel="noopener noreferrer" class="pill-secondary" style="padding:0.48rem 1.1rem; font-size:0.85rem;">Open LinkedIn ↗</a>
+        </div>
+      </section>
+
+      <JobSearchLinks roleQuery="Forward Deployed Engineer" />
+    </div>
+  </section>
 
   <script>
     import { getLocalCompletedIds, getLocalWeeklyHours, saveWeeklyHoursCloud } from "../lib/supabaseClient";
@@ -147,7 +197,7 @@ const totalAllModules = tracks.reduce((sum, t) => sum + t.moduleCount, 0);
       }
 
       if (milestoneBox) {
-        milestoneBox.value = `Progress update on my Forward Deployed Engineer (FDE) learning journey: completed ${totalCompletedModules} modules (${totalCompletedHours}h logged) at ~${weekly}h/week across cloud/AI engineering, field scoping, and certification prep.`;
+        milestoneBox.value = `Progress update on my FDE Pathfinder learning journey: completed ${totalCompletedModules} modules (${totalCompletedHours}h logged) at ~${weekly}h/week across applied AI engineering, field scoping, and certification prep.`;
       }
     }
 
