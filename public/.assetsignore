@@ -1,0 +1,4 @@
+# Cloudflare Workers Static Assets ignore patterns
+# Astro copies public/.assetsignore into dist/.assetsignore during build.
+_worker.js
+_routes.json
